@@ -451,3 +451,66 @@
     animation: mo-card-settle 0.7s var(--ease) both;
   }
 }
+
+/* ============================================================
+   Pages restantes : paiement, messages, documents, formulaires, admin
+   ============================================================ */
+
+@keyframes mo-bubble-mine {
+  from { opacity: 0; translate: 10px 6px; scale: 0.97; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+@keyframes mo-bubble-theirs {
+  from { opacity: 0; translate: -10px 6px; scale: 0.97; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Paiement confirmé : la carte se pose, le sceau s'imprime (même geste que les tampons) */
+  .pay-card {
+    animation: mo-card-settle 0.6s var(--ease) both;
+  }
+
+  .pay-seal {
+    animation: mo-pop 0.55s var(--ease) 0.35s both;
+  }
+
+  /* Messages : les bulles arrivent du côté de leur auteur */
+  .mp-msg--mine {
+    animation: mo-bubble-mine 0.28s var(--ease) both;
+  }
+
+  .mp-msg--theirs {
+    animation: mo-bubble-theirs 0.28s var(--ease) both;
+  }
+
+  .mp-conv-item {
+    animation: mo-rise 0.4s var(--ease) backwards;
+  }
+
+  .mp-conv-item:nth-child(2) { animation-delay: 0.04s; }
+  .mp-conv-item:nth-child(3) { animation-delay: 0.08s; }
+  .mp-conv-item:nth-child(4) { animation-delay: 0.12s; }
+  .mp-conv-item:nth-child(5) { animation-delay: 0.16s; }
+  .mp-conv-item:nth-child(n+6) { animation-delay: 0.2s; }
+
+  /* Pages de texte (à propos, conditions…) : le titre s'installe puis le texte */
+  .doc-card h1 {
+    animation: mo-hero-rise 0.7s var(--ease) both;
+  }
+
+  .doc-card > :not(h1) {
+    animation: mo-rise 0.6s var(--ease) 0.15s backwards;
+  }
+
+  /* Mot de passe oublié : la carte se pose */
+  .fp-card {
+    animation: mo-card-settle 0.6s var(--ease) both;
+  }
+
+  /* Admin : le contenu apparaît d'un fondu, sans déplacement (tableaux, graphiques) */
+  .content-container {
+    animation: mo-fade 0.3s ease-out both;
+  }
+}

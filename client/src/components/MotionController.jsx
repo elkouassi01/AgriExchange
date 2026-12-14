@@ -23,16 +23,24 @@ const RISE = [
   '.product-card',
   '.product-detail-card',
   '.fd-section-label',
+  '.fd-action-card',
+  '.cd-stat',
+  '.cd-action-card',
+  '.cd-section-label',
+  '.profil-wrap',
+  '.apf-section',
+  '.set-panel',
+  '.site-footer__col',
 ];
 
-const STAMP = ['.hp-notice-stamp', '.hiw-stamp', '.popular-stamp', '.formule-badge'];
+const STAMP = ['.pay-seal', '.hp-notice-stamp', '.hiw-stamp', '.popular-stamp', '.formule-badge'];
 
 // Le masque (clip-path) est porté par le cadre enfant : l'élément observé reste donc visible
 // pour l'IntersectionObserver (un clip-path sur la cible elle-même la rendrait « invisible »).
 const WIPE = ['.hp-photo'];
 
 // Photos qui « se développent » : invisibles tant qu'elles ne sont pas chargées, puis nettes.
-const DEVELOP = ['.pp-image-wrap img', '.hp-card img', '.sp-card__img', '.pg-main__img', '.cart-row__img'];
+const DEVELOP = ['.pp-image-wrap img', 'img.product-image', '.product-image img', '.hp-card img', '.sp-card__img', '.pg-main__img', '.cart-row__img'];
 
 const MAX_STEP = 6;
 

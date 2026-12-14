@@ -52,7 +52,7 @@ const PaiementReussi = () => {
 
   return (
     <div style={styles.wrapper}>
-      <div style={styles.card}>
+      <div className="pay-card" style={styles.card}>
         {status === 'checking' && (
           <>
             <div style={styles.spinner} />
@@ -63,7 +63,7 @@ const PaiementReussi = () => {
 
         {status === 'paid' && (
           <>
-            <div style={{ fontSize: '3.5rem', marginBottom: '1rem' }}><CheckCircle2 size={56} aria-hidden="true" /></div>
+            <div className="pay-seal" style={{ fontSize: '3.5rem', marginBottom: '1rem' }}><CheckCircle2 size={56} aria-hidden="true" /></div>
             <h2 style={{ ...styles.title, color: '#27ae60' }}>Paiement confirmé !</h2>
             <p style={styles.sub}>
               Votre inscription sur <strong>VivriMarket</strong> a bien été prise en compte.
