@@ -1,55 +1,82 @@
 // src/components/Footer.jsx
-
 import React from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEnvelope } from '@fortawesome/free-solid-svg-icons';
 import { Link } from 'react-router-dom';
-import { FaYoutube, FaFacebook, FaInstagram, FaPhone } from 'react-icons/fa';
+import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa';
+import { Mail } from 'lucide-react';
 import './Footer.css';
+
+// Réseaux sociaux : renseigner les vraies adresses ici. Une entrée vide n'est pas
+// affichée (avant : liens factices "URL_OF_YOUR_FACEBOOK_PAGE" et "tel:" vide).
+const SOCIAL = {
+  facebook: '',
+  instagram: '',
+  whatsapp: 'https://wa.me/212614225951', // même numéro que le bouton Support de l'accueil
+  email: 'mailto:information@vivrimarket.com',
+};
 
 function Footer() {
   return (
-    <footer className="footer">
-      <div className="container">
-        <div className="row">
-          <div className="footer-col">
-            <h4>entreprise</h4>
+    <footer className="site-footer">
+      <div className="site-footer__inner">
+        <nav className="site-footer__cols" aria-label="Liens du pied de page">
+          <div className="site-footer__col">
+            <h3>Entreprise</h3>
             <ul>
-              <li><Link to="/Appropos">&aacute; propos de nous</Link></li>
-              <li><Link to="/noservice">nos services</Link></li>
+              <li><Link to="/Appropos">À propos de nous</Link></li>
+              <li><Link to="/noservice">Nos services</Link></li>
             </ul>
           </div>
-          
-          <div className="footer-col">
-            <h4>obtenir de l'aide</h4>
+
+          <div className="site-footer__col">
+            <h3>Obtenir de l'aide</h3>
             <ul>
-              <li><Link to="/paiement">méthode de paiement</Link></li>
-              <li><Link to="/condition">Termes & Conditions</Link></li>
+              <li><Link to="/offres">Tarifs et paiement</Link></li>
+              <li><Link to="/condition">Termes et conditions</Link></li>
             </ul>
           </div>
-          
-          <div className="footer-col">
-            <h4>achat en ligne</h4>
+
+          <div className="site-footer__col">
+            <h3>Acheter en ligne</h3>
             <ul>
-              <li><Link to="#">denrées agricoles</Link></li>
-              <li><Link to="#">élévage</Link></li>
+              <li><Link to="/produits">Toutes les denrées</Link></li>
+              <li><Link to="/recherche">Rechercher une denrée</Link></li>
             </ul>
           </div>
-          
-          <div className="footer-col">
-            <h4>suivez nous</h4>
-            <div className="social-links">
-              <a href="URL_OF_YOUR_FACEBOOK_PAGE"><FaFacebook className="icon facebook" /></a>
-              <a href="URL_OF_YOUR_INSTAGRAM_PAGE"><FaInstagram className="icon instagram" /></a>
-              <a href="mailto:information@vivrimarket.com"><FontAwesomeIcon icon={faEnvelope} className="icon" /></a>
-              <a href="tel:"><FaPhone className="icon instagram" /></a>
-              </div>
-                  &copy;2025 VivriMarket CI, tout droit Réservé 
+
+          <div className="site-footer__col">
+            <h3>Nous contacter</h3>
+            <ul className="site-footer__social">
+              {SOCIAL.facebook && (
+                <li>
+                  <a href={SOCIAL.facebook} aria-label="Facebook" target="_blank" rel="noopener noreferrer">
+                    <FaFacebook aria-hidden="true" />
+                  </a>
+                </li>
+              )}
+              {SOCIAL.instagram && (
+                <li>
+                  <a href={SOCIAL.instagram} aria-label="Instagram" target="_blank" rel="noopener noreferrer">
+                    <FaInstagram aria-hidden="true" />
+                  </a>
+                </li>
+              )}
+              <li>
+                <a href={SOCIAL.whatsapp} aria-label="WhatsApp" target="_blank" rel="noopener noreferrer">
+                  <FaWhatsapp aria-hidden="true" />
+                </a>
+              </li>
+              <li>
+                <a href={SOCIAL.email} aria-label="Écrire un e-mail">
+                  <Mail size={18} aria-hidden="true" />
+                </a>
+              </li>
+            </ul>
           </div>
-        </div>        
-        <div className="footer-col footer-bottom">
-         <p> &copy;2025 VivriMarket CI, tout droit Réservé</p>
-        </div>
+        </nav>
+
+        <p className="site-footer__legal">
+          © {new Date().getFullYear()} VivriMarket CI. Tous droits réservés.
+        </p>
       </div>
     </footer>
   );

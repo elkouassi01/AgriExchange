@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AlertCircle, ArrowLeft, CheckCircle2, Eye, EyeOff, KeyRound } from 'lucide-react';
 import api from '../services/axiosConfig';
 import './ForgotPassword.css';
 
@@ -49,48 +50,57 @@ const ForgotPassword = () => {
     }
   };
 
+  const errorBox = error && (
+    <p className="fp-error" role="alert">
+      <AlertCircle size={18} aria-hidden="true" />
+      <span>{error}</span>
+    </p>
+  );
+
   return (
-    <div className="forgot-container">
-      <div className="forgot-card">
-        <div className="forgot-icon">🔒</div>
-        <h2>Mot de passe oublié</h2>
+    <div className="fp-container">
+      <div className="fp-card">
+        <KeyRound className="fp-icon" size={36} aria-hidden="true" />
+        <h1>Mot de passe oublié</h1>
 
         {step === 'phone' && (
           <>
-            <p className="forgot-subtitle">
+            <p className="fp-subtitle">
               Entrez votre numéro WhatsApp. Vous recevrez un code de vérification.
             </p>
-            <form onSubmit={handleRequestOtp} className="forgot-form">
-              <div className="input-group">
+            <form onSubmit={handleRequestOtp} className="fp-form">
+              <div className="fp-field">
                 <label htmlFor="telephone">Numéro WhatsApp</label>
                 <input
                   id="telephone"
                   type="tel"
                   value={telephone}
                   onChange={(e) => setTelephone(e.target.value)}
-                  placeholder="ex: +2250700000000"
+                  placeholder="ex : +2250700000000"
                   required
                   disabled={loading}
                   autoComplete="tel"
                 />
               </div>
-              {error && <p className="forgot-error">{error}</p>}
-              <button type="submit" className="forgot-button" disabled={loading}>
-                {loading ? 'Envoi en cours...' : 'Recevoir le code'}
+              {errorBox}
+              <button type="submit" className="fp-submit" disabled={loading}>
+                {loading ? 'Envoi en cours…' : 'Recevoir le code'}
               </button>
-              <Link to="/connexion" className="back-link">← Retour à la connexion</Link>
+              <Link to="/connexion" className="fp-back">
+                <ArrowLeft size={16} aria-hidden="true" /> Retour à la connexion
+              </Link>
             </form>
           </>
         )}
 
         {step === 'otp' && (
           <>
-            <p className="forgot-subtitle">
+            <p className="fp-subtitle">
               Un code a été envoyé sur WhatsApp au <strong>{telephone}</strong>.
               Saisissez-le ci-dessous avec votre nouveau mot de passe.
             </p>
-            <form onSubmit={handleResetPassword} className="forgot-form">
-              <div className="input-group">
+            <form onSubmit={handleResetPassword} className="fp-form">
+              <div className="fp-field">
                 <label htmlFor="otp">Code reçu sur WhatsApp</label>
                 <input
                   id="otp"
@@ -102,11 +112,12 @@ const ForgotPassword = () => {
                   required
                   disabled={loading}
                   maxLength={6}
+                  autoComplete="one-time-code"
                 />
               </div>
-              <div className="input-group">
+              <div className="fp-field">
                 <label htmlFor="nouveau-mdp">Nouveau mot de passe</label>
-                <div className="password-input-container">
+                <div className="fp-password">
                   <input
                     id="nouveau-mdp"
                     type={showPassword ? 'text' : 'password'}
@@ -119,15 +130,16 @@ const ForgotPassword = () => {
                   />
                   <button
                     type="button"
-                    className="password-toggle"
+                    className="fp-toggle"
                     onClick={() => setShowPassword((v) => !v)}
-                    tabIndex={-1}
+                    aria-label={showPassword ? 'Masquer les mots de passe' : 'Afficher les mots de passe'}
+                    aria-pressed={showPassword}
                   >
-                    {showPassword ? '👁️' : '👁️‍🗨️'}
+                    {showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
                   </button>
                 </div>
               </div>
-              <div className="input-group">
+              <div className="fp-field">
                 <label htmlFor="confirm-mdp">Confirmer le mot de passe</label>
                 <input
                   id="confirm-mdp"
@@ -140,13 +152,13 @@ const ForgotPassword = () => {
                   autoComplete="new-password"
                 />
               </div>
-              {error && <p className="forgot-error">{error}</p>}
-              <button type="submit" className="forgot-button" disabled={loading}>
-                {loading ? 'Mise à jour...' : 'Changer le mot de passe'}
+              {errorBox}
+              <button type="submit" className="fp-submit" disabled={loading}>
+                {loading ? 'Mise à jour…' : 'Changer le mot de passe'}
               </button>
               <button
                 type="button"
-                className="back-link resend-link"
+                className="fp-back"
                 onClick={() => { setStep('phone'); setError(''); setOtp(''); }}
               >
                 Renvoyer un code
@@ -156,10 +168,10 @@ const ForgotPassword = () => {
         )}
 
         {step === 'success' && (
-          <div className="forgot-success">
-            <span className="success-icon">✅</span>
-            <p>Votre mot de passe a été mis à jour avec succès !</p>
-            <Link to="/connexion" className="forgot-button" style={{ textAlign: 'center', textDecoration: 'none' }}>
+          <div className="fp-success" role="status">
+            <CheckCircle2 size={44} aria-hidden="true" />
+            <p>Votre mot de passe a été mis à jour avec succès.</p>
+            <Link to="/connexion" className="fp-submit fp-submit--link">
               Se connecter
             </Link>
           </div>

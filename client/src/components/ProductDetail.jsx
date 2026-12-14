@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { Lock, MessageSquare } from 'lucide-react';
 import './ProductDetail.css';
 import api from '../services/axiosConfig';
 import { buildUploadUrl } from '../config/api';
@@ -392,7 +393,7 @@ function ProductDetail() {
                     to={`/messages?with=${produit.sellerId}&nom=${encodeURIComponent(seller.nom || seller.fermeNom || 'Vendeur')}`}
                     className="seller-contact-btn"
                   >
-                    💬 Contacter le vendeur
+                    <MessageSquare size={16} aria-hidden="true" style={{ verticalAlign: "-2px", marginRight: 6 }} />Contacter le vendeur
                   </Link>
                 )}
               </div>
@@ -400,7 +401,7 @@ function ProductDetail() {
 
             {(accessState === 'denied' || accessState === 'idle') && (
               <div className="paywall-card">
-                <div className="paywall-lock-icon">🔒</div>
+                <div className="paywall-lock-icon" aria-hidden="true"><Lock size={26} /></div>
                 <h3>Coordonnées du vendeur</h3>
                 <p className="paywall-desc">
                   Obtenez les coordonnées complètes du vendeur et de sa ferme pour le contacter directement.

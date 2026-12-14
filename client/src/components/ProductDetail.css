@@ -1,21 +1,27 @@
 /* =============================
    🎨 Variables design (couleurs, ombres, tailles, transitions)
 ============================= */
-:root {
-  --primary: #2ecc71;
-  --primary-dark: #27ae60;
-  --secondary: #3498db;
-  --secondary-dark: #2980b9;
-  --light-gray: #f8f9fa;
-  --dark-gray: #2c3e50;
-  --text-gray: #495057;
-  --danger: #e74c3c;
-  --warning: #f39c12;
-  --success: #2ecc71;
-  --border-radius: 12px;
-  --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  --transition: all 0.3s ease;
-  --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+/* =============================
+   Jetons locaux (scopés : l'ancien :root écrasait --primary, --danger, --success…
+   de toute l'application). Valeurs alignées sur l'identité « marché ».
+============================= */
+.product-detail-container,
+.loading-container,
+.error-container {
+  --primary: var(--stamp-red);
+  --primary-dark: var(--stamp-red-dark);
+  --secondary: var(--plantation);
+  --secondary-dark: var(--plantation-dark);
+  --light-gray: var(--chalk);
+  --dark-gray: var(--ink);
+  --text-gray: var(--ink-soft);
+  --danger: var(--vm-danger);
+  --warning: var(--vm-warning);
+  --success: var(--plantation);
+  --border-radius: var(--vm-radius-lg);
+  --box-shadow: none;
+  --transition: all 0.2s ease;
+  --font-main: var(--font-body);
 }
 
 /* =============================
@@ -778,4 +784,252 @@
   height: 20px;
   border-width: 3px;
   margin: 0;
+}
+
+
+/* ==========================================================================
+   IDENTITÉ « MARCHÉ » — surcharge de la fiche produit
+   (fond craie pleine largeur, infos alignées à gauche, bloc de paiement façon ticket)
+   ========================================================================== */
+.product-detail-container {
+  background: var(--chalk);
+  /* étend le fond craie à toute la largeur sans ajouter de défilement horizontal */
+  box-shadow: 0 0 0 100vmax var(--chalk);
+  clip-path: inset(0 -100vmax);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-7);
+  color: var(--ink);
+  text-align: left;
+}
+
+.product-detail-container .product-detail-card {
+  display: grid;
+  grid-template-columns: minmax(280px, 480px) 1fr;
+  gap: var(--space-6);
+  align-items: start;
+  padding: var(--space-5);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--vm-radius-md);
+  box-shadow: none;
+  overflow: visible;
+}
+
+.product-detail-container .product-image {
+  max-width: none;
+}
+
+.product-detail-container .pg-main {
+  background: var(--chalk-dim);
+  box-shadow: none;
+  border: 1px solid var(--line);
+  border-radius: var(--vm-radius-md);
+}
+
+.product-detail-container .pg-thumb {
+  background: var(--chalk-dim);
+  border-radius: var(--vm-radius-md);
+}
+
+.product-detail-container .pg-thumb--active {
+  border-color: var(--stamp-red);
+}
+
+.product-detail-container .product-info h1 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--ink);
+}
+
+.product-detail-container .info-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  font-size: 1rem;
+  color: var(--ink-soft);
+  border-bottom: 1px dashed var(--line);
+}
+
+.product-detail-container .info-line strong {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.product-detail-container .product-description {
+  border-top: none;
+  margin-top: var(--space-3);
+  padding-top: 0;
+}
+
+.product-detail-container .product-description h3 {
+  margin-bottom: var(--space-2);
+  font-size: 1rem;
+  text-align: left;
+}
+
+.product-detail-container .product-description p {
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.product-detail-container .tag {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  background: var(--chalk);
+  border: 1px solid var(--line);
+  border-radius: var(--vm-radius-sm);
+}
+
+/* ── Bloc de paiement : ticket ── */
+.product-detail-container .paywall-card {
+  padding: var(--space-5);
+  text-align: left;
+  background: var(--chalk);
+  background-image: none;
+  border: 2px dashed var(--stitch);
+  border-radius: var(--vm-radius-md);
+  box-shadow: none;
+}
+
+.product-detail-container .paywall-card h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.05rem;
+  text-align: left;
+}
+
+.product-detail-container .paywall-lock-icon {
+  display: flex;
+  margin-bottom: var(--space-2);
+  font-size: 1rem;
+  color: var(--stitch);
+}
+
+.product-detail-container .paywall-desc,
+.product-detail-container .paywall-hint,
+.product-detail-container .paywall-signup-hint {
+  text-align: left;
+  color: var(--ink-soft);
+}
+
+.product-detail-container .paywall-price {
+  margin: var(--space-3) 0 var(--space-1);
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  line-height: 1;
+  color: var(--stamp-red);
+}
+
+.product-detail-container .paywall-hint {
+  margin-bottom: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.product-detail-container .paywall-signup-link {
+  color: var(--plantation);
+  font-weight: 600;
+}
+
+.product-detail-container .paywall-btn,
+.product-detail-container .seller-contact-btn {
+  display: block;
+  width: 100%;
+  padding: 0.9rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--stamp-red);
+  background-image: none;
+  border: none;
+  border-radius: var(--vm-radius-md);
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.product-detail-container .paywall-btn:hover:not(:disabled),
+.product-detail-container .seller-contact-btn:hover {
+  color: #fff;
+  background: var(--stamp-red-dark);
+  transform: none;
+  box-shadow: none;
+}
+
+.product-detail-container .paywall-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.product-detail-container .seller-contact {
+  background: var(--vm-success-bg);
+  border: 1px solid var(--plantation);
+  border-radius: var(--vm-radius-md);
+}
+
+.product-detail-container .seller-contact h3 {
+  color: var(--plantation);
+}
+
+/* ── Retour / Haut de page : boutons secondaires ── */
+.product-detail-container .back-button,
+.product-detail-container .top-button {
+  padding: 0.65rem 1.1rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+  border: 1.5px solid var(--stitch);
+  border-radius: var(--vm-radius-md);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.product-detail-container .back-button:hover,
+.product-detail-container .top-button:hover {
+  color: var(--chalk);
+  background: var(--stitch);
+}
+
+@media (max-width: 860px) {
+  .product-detail-container .product-detail-card {
+    grid-template-columns: 1fr;
+    padding: var(--space-4);
+  }
+}
+
+.product-detail-container .product-image {
+  align-items: flex-start;
+}
+
+.product-detail-container .product-image img {
+  max-height: none;
+}
+
+.product-detail-container .pg-main__img {
+  object-fit: cover;
+}
+
+.product-detail-container .product-description p {
+  text-align: left;
+}
+
+.product-detail-container .product-reviews-wrapper {
+  max-width: none;
+  padding: var(--space-5) 0 0;
+}
+
+.product-detail-container .navigation-buttons {
+  margin-top: var(--space-5);
 }

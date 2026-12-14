@@ -182,6 +182,7 @@ const SearchPage = () => {
         <input
           type="text"
           placeholder="Nom de la denrée, description, tags..."
+          aria-label="Rechercher une denrée"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           className="search-input"
@@ -192,6 +193,8 @@ const SearchPage = () => {
           type="button"
           className={`filters-toggle-btn ${activeFiltersCount > 0 ? 'has-filters' : ''}`}
           onClick={() => setFiltersOpen((o) => !o)}
+          aria-expanded={filtersOpen}
+          aria-controls="search-filters"
         >
           Filtres {activeFiltersCount > 0 && <span className="filter-badge">{activeFiltersCount}</span>}
         </button>
@@ -199,19 +202,19 @@ const SearchPage = () => {
 
       {/* Panneau filtres avancés */}
       {filtersOpen && (
-        <div className="filters-panel">
+        <div className="filters-panel" id="search-filters">
           <div className="filters-grid">
             <div className="filter-group">
-              <label>Catégorie</label>
-              <select value={filters.categorie} onChange={(e) => updateFilter('categorie', e.target.value)}>
+              <label htmlFor="search-categorie">Catégorie</label>
+              <select id="search-categorie" value={filters.categorie} onChange={(e) => updateFilter('categorie', e.target.value)}>
                 {CATEGORIES.map((c) => (
                   <option key={c.value} value={c.value}>{c.label}</option>
                 ))}
               </select>
             </div>
             <div className="filter-group">
-              <label>État de la denrée</label>
-              <select value={filters.etat} onChange={(e) => updateFilter('etat', e.target.value)}>
+              <label htmlFor="search-etat">État de la denrée</label>
+              <select id="search-etat" value={filters.etat} onChange={(e) => updateFilter('etat', e.target.value)}>
                 <option value="">Tous les états</option>
                 {ETATS.map((e) => (
                   <option key={e} value={e}>{e.charAt(0).toUpperCase() + e.slice(1)}</option>
@@ -219,8 +222,8 @@ const SearchPage = () => {
               </select>
             </div>
             <div className="filter-group">
-              <label>Prix min (FCFA)</label>
-              <input
+              <label htmlFor="search-minPrix">Prix min (FCFA)</label>
+              <input id="search-minPrix"
                 type="number"
                 min="0"
                 placeholder="0"
@@ -229,8 +232,8 @@ const SearchPage = () => {
               />
             </div>
             <div className="filter-group">
-              <label>Prix max (FCFA)</label>
-              <input
+              <label htmlFor="search-maxPrix">Prix max (FCFA)</label>
+              <input id="search-maxPrix"
                 type="number"
                 min="0"
                 placeholder="Sans limite"
@@ -239,8 +242,8 @@ const SearchPage = () => {
               />
             </div>
             <div className="filter-group">
-              <label>Trier par</label>
-              <select value={currentSortValue} onChange={(e) => handleSortChange(e.target.value)}>
+              <label htmlFor="search-tri">Trier par</label>
+              <select id="search-tri" value={currentSortValue} onChange={(e) => handleSortChange(e.target.value)}>
                 {SORT_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>{o.label}</option>
                 ))}

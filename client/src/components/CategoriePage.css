@@ -1,16 +1,18 @@
-/* Variables CSS globales pour les couleurs, ombres, rayons, transitions */
-:root {
-  --primary: #2ecc71;               /* Couleur principale (vert clair) */
-  --primary-dark: #27ae60;          /* Vert foncé pour hover et accents */
-  --text-dark: #2c3e50;             /* Texte principal sombre */
-  --text-light: #7f8c8d;            /* Texte secondaire clair */
-  --background: #f4fef7;            /* Fond général clair et doux */
-  --card-bg: #ffffff;               /* Fond des cartes produit */
-  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.08);  /* Ombre légère pour cartes */
-  --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.12); /* Ombre accentuée au hover */
-  --radius-md: 10px;                /* Rayon moyen pour arrondir coins */
-  --radius-lg: 14px;                /* Rayon plus important pour certains éléments */
-  --transition: all 0.25s ease-in-out; /* Transition douce pour effets */
+/* Jetons locaux de la page Catégorie / Recherche (même conteneur .category-container).
+   Auparavant déclarés sur :root, ils écrasaient --primary, --radius-md, --shadow-* de toutes
+   les autres pages. Les valeurs suivent désormais l'identité « marché » (styles/tokens.css). */
+.category-container {
+  --primary: var(--stamp-red);
+  --primary-dark: var(--stamp-red-dark);
+  --text-dark: var(--ink);
+  --text-light: var(--muted);
+  --background: var(--chalk);
+  --card-bg: var(--paper);
+  --shadow-sm: var(--vm-shadow-sm);
+  --shadow-md: var(--vm-shadow-md);
+  --radius-md: var(--vm-radius-md);
+  --radius-lg: var(--vm-radius-lg);
+  --transition: all 0.2s ease;
 }
 
 /* Conteneur principal centré, max-width et padding */
@@ -28,7 +30,11 @@
   margin-bottom: 2.5rem;
 }
 .category-header h1 {
-  font-size: 2.2rem;               /* Taille du titre */
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   color: var(--text-dark);
   margin-bottom: 0.5rem;
 }
@@ -37,7 +43,7 @@
 /* Fond vert translucide, texte vert, arrondi, padding */
 .product-count {
   display: inline-block;
-  background-color: rgba(46, 204, 113, 0.1);
+  background-color: rgba(166, 58, 44, 0.12);
   color: var(--primary);
   padding: 0.5rem 1.2rem;
   border-radius: 20px;
@@ -246,14 +252,16 @@
   flex: 1;
   min-width: 200px;
   padding: 0.6rem 1rem;
-  border: 1.5px solid #dde3e9;
+  border: 1.5px solid var(--line);
   border-radius: var(--radius-md);
   font-size: 0.95rem;
-  outline: none;
+  background: #fff;
   transition: border-color 0.2s;
 }
-.search-input:focus {
-  border-color: var(--primary);
+.search-input:focus-visible {
+  border-color: var(--ink);
+  outline: var(--focus-ring);
+  outline-offset: 1px;
 }
 .search-btn {
   padding: 0.6rem 1.2rem;
@@ -271,12 +279,13 @@
   padding: 0.6rem 1.2rem;
   background: white;
   color: var(--text-dark);
-  border: 1.5px solid #dde3e9;
+  border: 1.5px solid var(--line);
   border-radius: var(--radius-md);
   font-weight: 600;
   cursor: pointer;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.4rem;
   transition: var(--transition);
 }
@@ -327,7 +336,7 @@
 .filter-group select,
 .filter-group input {
   padding: 0.5rem 0.8rem;
-  border: 1.5px solid #dde3e9;
+  border: 1.5px solid var(--line);
   border-radius: var(--radius-md);
   font-size: 0.9rem;
   outline: none;
@@ -366,9 +375,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  background: rgba(46, 204, 113, 0.1);
+  background: rgba(166, 58, 44, 0.12);
   color: var(--primary-dark);
-  border: 1px solid rgba(46, 204, 113, 0.3);
+  border: 1px solid rgba(166, 58, 44, 0.3);
   border-radius: 20px;
   padding: 0.3rem 0.8rem;
   font-size: 0.82rem;
@@ -389,7 +398,7 @@
 /* ── Badge état ── */
 .etat-badge {
   display: inline-block;
-  background: rgba(46, 204, 113, 0.12);
+  background: rgba(166, 58, 44, 0.14);
   color: var(--primary-dark);
   border-radius: 12px;
   padding: 0.15rem 0.6rem;
@@ -441,7 +450,7 @@
   padding: 0.5rem 1.2rem;
   background: white;
   color: var(--text-dark);
-  border: 1.5px solid #dde3e9;
+  border: 1.5px solid var(--line);
   border-radius: var(--radius-md);
   cursor: pointer;
   font-weight: 500;

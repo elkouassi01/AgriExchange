@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { AlertCircle, Eye, EyeOff } from "lucide-react";
 import { useUser } from "../contexts/UserContext";
 import "./LoginPage.css";
 import api from "../services/axiosConfig";
@@ -92,17 +93,18 @@ const LoginPage = () => {
 
 
   return (
-    <div className="login-container">
-      <form className="login-form" onSubmit={handleLogin}>
+    <div className="lp-container">
+      <form className="lp-form" onSubmit={handleLogin}>
         <h2>Connexion</h2>
 
         {error && (
-          <div className="login-error">
-            <span className="error-icon">⚠️</span> {error}
+          <div className="lp-error" role="alert">
+            <AlertCircle size={18} aria-hidden="true" />
+            <span>{error}</span>
           </div>
         )}
 
-        <div className="input-group">
+        <div className="lp-field">
           <label htmlFor="email">Email</label>
           <input
             id="email"
@@ -116,9 +118,9 @@ const LoginPage = () => {
           />
         </div>
 
-        <div className="input-group">
+        <div className="lp-field">
           <label htmlFor="password">Mot de passe</label>
-          <div className="password-input-container">
+          <div className="lp-password">
             <input
               id="password"
               type={showPassword ? "text" : "password"}
@@ -131,28 +133,30 @@ const LoginPage = () => {
             />
             <button
               type="button"
-              className="password-toggle"
+              className="lp-toggle"
               onClick={togglePasswordVisibility}
+              aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+              aria-pressed={showPassword}
             >
-              {showPassword ? "👁️" : "👁️‍🗨️"}
+              {showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
             </button>
           </div>
-          <div className="forgot-password">
+          <div className="lp-forgot">
             <Link to="/mot-de-passe-oublie">Mot de passe oublié ?</Link>
           </div>
         </div>
 
         <button
           type="submit"
-          className="login-button"
+          className="lp-submit"
           disabled={loading}
         >
           {loading ? "Connexion en cours..." : "Se connecter"}
         </button>
 
-<div className="login-footer">
+<div className="lp-footer">
            <p>Pas encore de compte ?</p>
-           <div className="register-links">
+           <div className="lp-register">
              <Link to="/inscription?type=consommateur">Créer un compte Consommateur</Link>
              <Link to="/offres#offres-agriculteurs">Créer un compte Agriculteur</Link>
            </div>

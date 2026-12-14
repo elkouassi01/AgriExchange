@@ -1,12 +1,11 @@
 import React from "react";
 import Footer from "./Footer";
-import './TermsPage.css';
-import './HomePage.css';
+import './DocPage.css';
 function noservices(){
     return (
-<div className="home-container">
-      <section className="apropos">
-        <h1>Nos services 🌾</h1>
+<div className="doc-page">
+      <section className="doc-card">
+        <h1>Nos services</h1>
         <h2>Nom de la société</h2>
         <p>Voici la liste des services que nous pouvons forunire  </p>
         <p>entete avec toutes les donnees de votre société</p>

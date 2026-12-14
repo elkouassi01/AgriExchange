@@ -1,443 +1,342 @@
-/* ===== Variables ===== */
-:root {
-  --primary: #ff8c00;
-  --primary-dark: #e67600;
-  --blue: #3498db;
-  --gold: #f1c40f;
-  --platinum: #95a5a6;
-  --text-dark: #2c3e50;
-  --text-light: #555;
-  --bg-light: #ffffff;
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.10);
-  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.15);
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --transition: all 0.3s ease;
-}
+/* OffersPage.css — comment ça marche, tarif acheteur, formules agriculteurs.
+   Identité « marché » : tickets à bordure couture, tampon rouge, prix en Archivo Black.
+   Aucune variable sur :root (l'ancien --primary orange contaminait d'autres pages). */
 
-/* ===== Bande défilante ===== */
-.promo-banner-scroll {
-  background: linear-gradient(90deg, #ffd700, #ff8c00);
-  color: white;
-  font-weight: 600;
-  overflow: hidden;
-  white-space: nowrap;
-  padding: 12px 0;
-}
-
-.scroll-text {
-  display: inline-block;
-  padding-left: 100%;
-  animation: scrollText 22s linear infinite;
-  font-size: 0.95rem;
-}
-
-@keyframes scrollText {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-100%); }
-}
-
-/* ===== Conteneur ===== */
 .offers-container {
+  background: var(--chalk);
+}
+
+.offers-page {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 2rem 1rem 4rem;
-  font-family: 'Segoe UI', system-ui, sans-serif;
-  background-color: var(--bg-light);
+  padding: var(--space-6) var(--space-4) var(--space-7);
+  color: var(--ink);
 }
 
-/* ===== Header ===== */
+/* ── En-tête ── */
 .offers-header {
+  padding-bottom: var(--space-5);
+  margin-bottom: var(--space-6);
   text-align: center;
-  margin: 3rem 0 2.5rem;
-  background: linear-gradient(135deg, #ff8a00, #da1b60);
-  border-radius: var(--radius-md);
-  padding: 2.5rem 1.5rem;
-  color: white;
+  border-bottom: 3px double var(--stitch);
 }
 
 .offers-header h1 {
-  color: white !important;
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
 .offers-header .subtitle {
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.offers-header h1 {
-  font-size: 2.2rem;
-  color: var(--text-dark);
-  margin-bottom: 0.5rem;
-}
-
-.subtitle {
-  color: var(--text-light);
+  max-width: 52ch;
+  margin: 0 auto;
   font-size: 1.05rem;
+  color: var(--ink-soft);
 }
 
-/* ===== Comment ça marche ===== */
+.offers-section-title {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* ── Comment ça marche ── */
 .how-it-works {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-  margin-bottom: 3.5rem;
-  background: linear-gradient(135deg, #fff8e1, #fff3cd);
-  border-radius: var(--radius-md);
-  padding: 2.5rem 1.5rem;
+  margin-bottom: var(--space-7);
+}
+
+.hiw-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .hiw-step {
-  flex: 1;
-  min-width: 180px;
-  max-width: 240px;
+  position: relative;
+  padding: var(--space-6) var(--space-4) var(--space-5);
   text-align: center;
-  padding: 0.5rem;
+  background: var(--paper);
+  border: 2px dashed var(--stitch);
+  border-radius: var(--vm-radius-md);
+}
+
+.hiw-stamp {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--stamp-red);
+  background: var(--chalk);
+  border: 2px solid var(--stamp-red);
+  border-radius: 50%;
+  transform: translateX(-50%) rotate(-6deg);
 }
 
 .hiw-icon {
-  font-size: 2.8rem;
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--space-3);
+  color: var(--stitch);
 }
 
 .hiw-step h3 {
+  margin: 0 0 var(--space-2);
   font-size: 1.05rem;
-  color: var(--text-dark);
-  margin-bottom: 0.4rem;
+  font-weight: 700;
 }
 
 .hiw-step p {
-  font-size: 0.88rem;
-  color: var(--text-light);
-  line-height: 1.5;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
 }
 
-.hiw-arrow {
-  font-size: 1.8rem;
-  color: var(--primary);
-  align-self: center;
-  padding-bottom: 2rem;
-}
-
-/* ===== Section acheteur ===== */
+/* ── Tarif acheteur ── */
 .buyer-section {
-  margin-bottom: 4rem;
-  text-align: center;
-}
-
-.section-label {
-  display: inline-block;
-  background: #fff3cd;
-  color: var(--primary-dark);
-  font-weight: 700;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 0.35rem 1rem;
-  border-radius: 20px;
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-7);
 }
 
 .buyer-card {
-  display: inline-flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'price button'
+    'features features';
   align-items: center;
-  gap: 1.25rem;
-  background: white;
-  border: 2px solid var(--primary);
-  border-radius: var(--radius-md);
-  padding: 2.5rem 3rem;
-  box-shadow: var(--shadow-sm);
-  max-width: 440px;
-  width: 100%;
+  gap: var(--space-5) var(--space-6);
+  padding: var(--space-5) var(--space-6);
+  background: var(--paper);
+  border: 2px dashed var(--stitch);
+  border-radius: var(--vm-radius-md);
 }
 
 .buyer-price-block {
+  grid-area: price;
   display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
 .buyer-price {
-  font-size: 3rem;
-  font-weight: 800;
-  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 2.75rem);
   line-height: 1;
+  white-space: nowrap;
+  color: var(--stamp-red);
 }
 
 .buyer-per {
-  font-size: 1rem;
-  color: var(--text-light);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
 }
 
 .buyer-features {
-  list-style: none;
-  padding: 0;
+  grid-area: features;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: var(--space-2) var(--space-5);
   margin: 0;
-  text-align: left;
-  width: 100%;
+  padding: var(--space-4) 0 0;
+  list-style: none;
+  border-top: 1px dashed var(--stitch);
 }
 
-.buyer-features li {
-  padding: 0.4rem 0 0.4rem 1.6rem;
-  position: relative;
-  color: var(--text-dark);
+.buyer-features li,
+.offer-features li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
   font-size: 0.95rem;
+  line-height: 1.4;
 }
 
-.buyer-features li::before {
-  content: "✓";
-  position: absolute;
-  left: 0;
-  color: var(--primary);
-  font-weight: bold;
+.buyer-features svg,
+.offer-features svg {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+  color: var(--plantation);
 }
 
 .browse-button {
-  background: linear-gradient(135deg, #ffd700, #ff8c00);
-  color: white;
-  border: none;
-  padding: 0.85rem 2rem;
-  border-radius: 30px;
-  font-size: 1rem;
-  font-weight: 600;
+  grid-area: button;
+}
+
+.browse-button,
+.subscribe-button {
+  padding: 0.85rem 1.4rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--stamp-red);
+  border: 2px solid var(--stamp-red);
+  border-radius: var(--vm-radius-md);
   cursor: pointer;
-  transition: var(--transition);
-  box-shadow: 0 4px 12px rgba(255, 140, 0, 0.35);
-  width: 100%;
+  transition: background-color var(--t-fast) ease, color var(--t-fast) ease;
 }
 
-.browse-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(255, 140, 0, 0.5);
+.browse-button:hover,
+.subscribe-button:hover {
+  background: var(--stamp-red-dark);
+  border-color: var(--stamp-red-dark);
 }
 
-/* ===== Section agriculteurs ===== */
-.farmer-section {
-  border-top: 2px solid #fff3cd;
-  padding-top: 3rem;
+/* ── Formules agriculteurs ── */
+.farmer-lead {
+  margin: 0 0 var(--space-6);
+  max-width: 60ch;
+  color: var(--ink-soft);
 }
 
-.offer-category {
-  margin-bottom: 2rem;
-}
-
-.category-header {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.category-header h2 {
-  font-size: 1.6rem;
-  color: var(--text-dark);
-}
-
-.category-header .icon {
-  font-size: 1.8rem;
-}
-
-/* ===== Grille des cartes ===== */
 .offer-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-5);
+  align-items: stretch;
 }
 
-/* ===== Carte ===== */
 .offer-card {
-  background: white;
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-  padding: 1.75rem;
-  transition: var(--transition);
+  position: relative;
   display: flex;
   flex-direction: column;
-  border-top: 4px solid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--paper);
+  border: 2px dashed var(--stitch);
+  border-radius: var(--vm-radius-md);
 }
 
-.offer-card:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shadow-md);
+.offer-card.is-popular {
+  background: #fff;
+  border-style: solid;
+  border-color: var(--stamp-red);
 }
 
-.offer-card.blue     { border-color: var(--blue); }
-.offer-card.gold     { border-color: var(--gold); }
-.offer-card.platinum { border-color: var(--platinum); }
+/* Le tampon : l'unique geste « mémorable » de la page. */
+.popular-stamp {
+  position: absolute;
+  top: -14px;
+  right: var(--space-4);
+  padding: 0.25rem 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--stamp-red);
+  background: var(--chalk);
+  border: 2px solid var(--stamp-red);
+  border-radius: var(--vm-radius-sm);
+  transform: rotate(4deg);
+}
 
-/* ===== Badge ===== */
 .offer-badge {
-  font-weight: 700;
-  font-size: 1rem;
-  margin-bottom: 1rem;
-  text-align: center;
-  padding: 0.4rem 0.8rem;
-  border-radius: var(--radius-sm);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
 }
 
-.offer-card.blue .offer-badge {
-  background-color: rgba(52, 152, 219, 0.1);
-  color: var(--blue);
-}
-
-.offer-card.gold .offer-badge {
-  background-color: rgba(241, 196, 15, 0.12);
-  color: #b8860b;
-}
-
-.offer-card.platinum .offer-badge {
-  background-color: rgba(149, 165, 166, 0.12);
-  color: #6c757d;
-}
-
-.popular-tag {
-  background-color: rgba(241, 196, 15, 0.15) !important;
-  color: #b8860b !important;
-}
-
-/* ===== Features ===== */
 .offer-features {
-  flex-grow: 1;
-  margin: 0.75rem 0 1.25rem;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.offer-features li {
-  margin-bottom: 0.7rem;
-  padding-left: 1.5rem;
-  position: relative;
-  color: var(--text-dark);
-  font-size: 0.92rem;
-}
-
-.offer-features li::before {
-  content: "✓";
-  position: absolute;
-  left: 0;
-  color: var(--primary);
-  font-weight: bold;
-}
-
-/* ===== Prix ===== */
 .offer-price {
-  text-align: center;
-  margin: 1rem 0 1.25rem;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.price {
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: var(--text-dark);
-}
-
-.period {
-  font-size: 0.9rem;
-  color: var(--text-light);
-  margin-left: 4px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--stitch);
 }
 
 .price-old {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #aaa;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--muted);
   text-decoration: line-through;
 }
 
 .period-old {
-  font-size: 0.85rem;
-  margin-left: 3px;
+  margin-left: 0.15rem;
 }
 
 .price-free {
-  font-size: 1.9rem;
-  font-weight: 800;
-  color: #da1b60;
-  letter-spacing: 0.04em;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--plantation);
 }
 
-/* ===== Bouton abonnement ===== */
-.subscribe-button {
-  background: linear-gradient(135deg, #ffd700, #ff8c00);
-  color: white;
-  border: none;
-  padding: 0.8rem;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: var(--transition);
-  width: 100%;
-  box-shadow: 0 3px 10px rgba(255, 140, 0, 0.3);
+/* Les formules non mises en avant : bouton à contour, pour que l'œil aille au tampon. */
+.offer-card:not(.is-popular) .subscribe-button {
+  color: var(--stamp-red);
+  background: transparent;
 }
 
-.subscribe-button:hover {
-  background: linear-gradient(135deg, #ffca00, #e67600);
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(255, 140, 0, 0.45);
+.offer-card:not(.is-popular) .subscribe-button:hover {
+  color: #fff;
+  background: var(--stamp-red);
 }
 
-/* ===== Promo agriculteur ===== */
-.promo-card {
-  background: linear-gradient(135deg, #ffd700, #ff8c00);
-  border-radius: var(--radius-md);
-  padding: 2rem;
-  text-align: center;
-  margin-bottom: 2rem;
-  box-shadow: var(--shadow-sm);
-  color: white;
+/* ── Tablette / mobile ── */
+@media (max-width: 900px) {
+  .buyer-card {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'price'
+      'features'
+      'button';
+    gap: var(--space-4);
+    padding: var(--space-5);
+  }
+
+  .offer-cards {
+    grid-template-columns: 1fr;
+    max-width: 480px;
+    margin-inline: auto;
+  }
 }
 
-.promo-badge {
-  background: rgba(255, 255, 255, 0.25);
-  color: white;
-  padding: 5px 14px;
-  border-radius: 20px;
-  display: inline-block;
-  margin-bottom: 10px;
-  font-weight: 700;
-  font-size: 0.85rem;
-  letter-spacing: 0.05em;
-}
+@media (max-width: 760px) {
+  .hiw-list {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+    max-width: 480px;
+    margin-inline: auto;
+  }
 
-.promo-highlight {
-  font-size: 1.2rem;
-  color: white;
-  margin: 0.5rem 0;
-}
+  .buyer-features {
+    grid-template-columns: 1fr;
+  }
 
-.promo-button {
-  display: inline-block;
-  margin-top: 1rem;
-  background: white;
-  color: var(--primary-dark);
-  padding: 0.75rem 1.75rem;
-  border-radius: 30px;
-  text-decoration: none;
-  font-weight: 700;
-  transition: var(--transition);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
-}
-
-.promo-button:hover {
-  background: #fff8e1;
-  transform: translateY(-2px);
-}
-
-/* ===== Responsive ===== */
-@media (max-width: 768px) {
-  .offers-header h1 { font-size: 1.7rem; }
-  .category-header h2 { font-size: 1.3rem; }
-  .offer-cards { grid-template-columns: 1fr; }
-  .price { font-size: 1.5rem; }
-  .how-it-works { flex-direction: column; align-items: center; }
-  .hiw-arrow { transform: rotate(90deg); padding: 0; }
-  .buyer-card { padding: 1.75rem 1.25rem; }
-  .buyer-price { font-size: 2.2rem; }
+  .browse-button {
+    width: 100%;
+  }
 }

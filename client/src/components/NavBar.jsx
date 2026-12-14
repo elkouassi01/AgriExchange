@@ -39,6 +39,14 @@ function NavBar() {
   const toggleMenu = () => setMenuOpen(!menuOpen);
   const closeMenu = () => setMenuOpen(false);
 
+  // Échap referme le tiroir mobile
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
   const handleLogout = () => {
     logout();
     navigate('/');
@@ -75,9 +83,9 @@ function NavBar() {
     .slice(0, 2);
 
   return (
-    <nav className="navbar">
+    <nav className="navbar" aria-label="Navigation principale">
       {/* Logo principal */}
-      <Link to="/" className="navbar-brand">
+      <Link to="/" className="navbar-brand" aria-label="VivriMarket, accueil">
         <div className="navbar-logo-icon-wrapper">
           <Sprout size={30} className="navbar-logo-sprout" />
         </div>
@@ -87,12 +95,21 @@ function NavBar() {
       </Link>
 
       {/* Bouton menu mobile */}
-      <button className="menu-toggle" onClick={toggleMenu} aria-label="Menu">
+      <button
+        className="menu-toggle"
+        onClick={toggleMenu}
+        aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+        aria-expanded={menuOpen}
+        aria-controls="navbar-links"
+      >
         {menuOpen ? <X size={24} /> : <Menu size={24} />}
       </button>
 
+      {/* Voile derrière le tiroir mobile */}
+      {menuOpen && <div className="navbar-overlay" onClick={closeMenu} aria-hidden="true" />}
+
       {/* Liens de navigation */}
-      <div className={`navbar-links ${menuOpen ? 'active' : ''}`}>
+      <div id="navbar-links" className={`navbar-links ${menuOpen ? 'active' : ''}`}>
 
         {/* Barre de recherche */}
         <form className="navbar-search" onSubmit={handleSearch}>
@@ -109,29 +126,34 @@ function NavBar() {
           </button>
         </form>
 
-        <NavLink to="/" icon={<Home size={22} color='orange'/>} onClick={closeMenu}>
+        <NavLink to="/" icon={<Home size={18} />} onClick={closeMenu}>
           Accueil
         </NavLink>
 
-        <NavLink to="/produits" icon={<Leaf size={22} color='green' />} onClick={closeMenu}>
+        <NavLink to="/produits" icon={<Leaf size={18} />} onClick={closeMenu}>
           Étals
         </NavLink>
 
-        <NavLink to="/offres" icon={<HandCoins size={22} fill='gold' />} onClick={closeMenu}>
+        <NavLink to="/offres" icon={<HandCoins size={18} />} onClick={closeMenu}>
           Forfaits
         </NavLink>
 
         {user?.role === 'consommateur' && (
-          <NavLink to="/carte" icon={<Map size={22} color='#16a34a' />} onClick={closeMenu}>
+          <NavLink to="/carte" icon={<Map size={18} />} onClick={closeMenu}>
             Carte
           </NavLink>
         )}
 
         {/* Messages — visible uniquement si connecté */}
         {user && (
-          <Link to="/messages" className="navbar-link navbar-messages-link" onClick={closeMenu}>
+          <Link
+            to="/messages"
+            className="navbar-link navbar-messages-link"
+            onClick={closeMenu}
+            aria-current={location.pathname === '/messages' ? 'page' : undefined}
+          >
             <span className="navbar-messages-icon-wrap">
-              <MessageSquare size={22} color="#16a34a" />
+              <MessageSquare size={18} aria-hidden="true" />
               {unreadCount > 0 && (
                 <span className="navbar-msg-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
               )}
@@ -142,7 +164,7 @@ function NavBar() {
 
         {/* Lien vers tableau de bord si connecté */}
         {dashboardPath && (
-          <NavLink to={dashboardPath} icon={!user?.photo ? <User size={22} color='black' /> : null} onClick={closeMenu}>
+          <NavLink to={dashboardPath} icon={!user?.photo ? <User size={18} /> : null} onClick={closeMenu}>
             {user?.photo ? (
               <img
                 src={user.photo}
@@ -162,7 +184,7 @@ function NavBar() {
 
         {/* Connexion ou Déconnexion */}
         {!user ? (
-          <NavLink to="/connexion" icon={<LogIn size={22} color='black' />} onClick={closeMenu}>
+          <NavLink to="/connexion" icon={<LogIn size={18} />} onClick={closeMenu}>
             Connexion
           </NavLink>
         ) : (
@@ -177,11 +199,15 @@ function NavBar() {
 }
 
 // Composant réutilisable pour les liens
-const NavLink = ({ to, icon, children, onClick }) => (
-  <Link to={to} className="navbar-link" onClick={onClick}>
-    {icon}
-    <span>{children}</span>
-  </Link>
-);
+const NavLink = ({ to, icon, children, onClick }) => {
+  const { pathname } = useLocation();
+  const isActive = to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`);
+  return (
+    <Link to={to} className="navbar-link" onClick={onClick} aria-current={isActive ? 'page' : undefined}>
+      {icon}
+      <span>{children}</span>
+    </Link>
+  );
+};
 
 export default NavBar;

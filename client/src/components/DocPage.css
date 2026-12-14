@@ -1,0 +1,89 @@
+/* DocPage.css — pages de contenu (À propos, Nos services, Conditions d'utilisation).
+   Remplace apropos.css et TermsPage.css, qui définissaient tous deux .apropos
+   (avec resize: both et du texte justifié) et se contredisaient. */
+
+.doc-page {
+  background: var(--chalk);
+}
+
+.doc-card {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) var(--space-7);
+  color: var(--ink);
+}
+
+.doc-card h1 {
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-4);
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  border-bottom: 3px double var(--stitch);
+}
+
+.doc-card h2 {
+  margin: var(--space-6) 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.doc-card h3 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.doc-card p {
+  margin-bottom: var(--space-4);
+  font-size: 1.02rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.doc-card ul {
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-5);
+  list-style: disc;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.doc-card li + li {
+  margin-top: var(--space-1);
+}
+
+.doc-card img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto var(--space-5);
+  border-radius: var(--vm-radius-md);
+}
+
+/* Bloc d'accueil de la page des conditions */
+.doc-lead {
+  width: min(calc(100% - 3rem), 712px);
+  margin: var(--space-6) auto 0;
+  padding: var(--space-4) var(--space-5);
+  background: var(--paper);
+  border: 2px dashed var(--stitch);
+  border-radius: var(--vm-radius-md);
+}
+
+.doc-lead__title {
+  margin-bottom: var(--space-1);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  text-transform: uppercase;
+}
+
+.doc-lead p {
+  margin: 0;
+}

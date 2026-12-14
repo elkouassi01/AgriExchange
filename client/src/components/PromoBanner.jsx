@@ -1,47 +1,73 @@
 // src/components/PromoBanner.jsx
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import { X } from 'lucide-react';
 import './PromoBanner.css';
 
+const STORAGE_KEY = 'vm_promo_banner_closed';
+const ROTATE_MS = 7000;
+
+// Une annonce = une phrase utile. Les prix doivent rester alignés sur
+// client/src/config/constants.js et server/routes/productPayments.js.
+const promotions = [
+  "Agriculteurs : inscription 100 % gratuite jusqu'au 31 décembre 2026, quelle que soit la formule.",
+  'Légumes, céréales, fruits, élevage et dérivés : des denrées fraîches publiées chaque jour par les agriculteurs.',
+  "Obtenez les coordonnées d'un vendeur dès 150 FCFA avec un compte, 300 FCFA sans compte.",
+  'Paiement sécurisé via CinetPay : Mobile Money, carte bancaire, Orange Money.',
+  "Discutez directement avec l'agriculteur pour organiser la livraison.",
+  'Formule Platinum agriculteur : visibilité maximale, denrées illimitées et support prioritaire.',
+];
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
 const PromoBanner = () => {
-  const [currentPromoIndex, setCurrentPromoIndex] = useState(0);
-  
-  const promotions = [
-    "🎉 Agriculteurs — Inscription 100% GRATUITE jusqu'au 31 décembre 2026, quelle que soit la formule !",
-    "🌾 Des centaines de denrées agricoles fraîches disponibles — légumes, céréales, fruits, élevage et plus encore",
-    "📞 Obtenez les coordonnées d'un vendeur dès 150 FCFA pour les membres, 300 FCFA sans compte",
-    "🔒 Paiements sécurisés via CinetPay — Mobile Money, carte bancaire, Orange Money acceptés",
-    "🚚 Discutez directement avec l'agriculteur pour organiser la livraison selon vos besoins",
-    "✅ Tous les contacts vendeurs sont vérifiés — achetez en toute confiance",
-    "📲 Recevez vos confirmations d'achat directement sur WhatsApp après chaque transaction",
-    "🌱 Éleveurs et cultivateurs — rejoignez-nous gratuitement et publiez vos denrées dès aujourd'hui",
-    "⭐ Formule PLATINUM agriculteur : visibilité maximale, denrées illimitées et support prioritaire",
-  ];
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [closed, setClosed] = useState(() => {
+    try {
+      return sessionStorage.getItem(STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
 
+  // Rotation automatique : en pause au survol/focus, et jamais si l'utilisateur
+  // a demandé de réduire les animations (WCAG 2.2.2 : contenu qui bouge).
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentPromoIndex(prevIndex => (prevIndex + 1) % promotions.length);
-    }, 5000); // Change toutes les 5 secondes
+    if (closed || paused || prefersReducedMotion()) return undefined;
+    const id = setInterval(() => setIndex((i) => (i + 1) % promotions.length), ROTATE_MS);
+    return () => clearInterval(id);
+  }, [closed, paused]);
 
-    return () => clearInterval(interval);
-  }, [promotions.length]);
+  const close = () => {
+    setClosed(true);
+    try {
+      sessionStorage.setItem(STORAGE_KEY, '1');
+    } catch {
+      /* stockage indisponible : la bannière reste simplement fermée pour cette page */
+    }
+  };
+
+  if (closed) return null;
 
   return (
-    <div className="promo-banner">
+    <section
+      className="promo-banner"
+      aria-label="Annonces"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
       <div className="promo-container">
-        <div className="promo-icon">🎁</div>
-        <div className="promo-marquee">
-          <div 
-            className="promo-text" 
-            key={currentPromoIndex}
-          >
-            {promotions[currentPromoIndex]}
-          </div>
-        </div>
-        <button className="close-btn" onClick={() => document.querySelector('.promo-banner').style.display = 'none'}>
-          ×
+        <p className="promo-text" key={index}>
+          {promotions[index]}
+        </p>
+        <button type="button" className="close-btn" onClick={close} aria-label="Fermer les annonces">
+          <X size={18} aria-hidden="true" />
         </button>
       </div>
-    </div>
+    </section>
   );
 };
 

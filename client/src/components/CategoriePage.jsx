@@ -161,6 +161,7 @@ const CategoriePage = () => {
         <input
           type="text"
           placeholder="Rechercher une denrée..."
+          aria-label="Rechercher une denrée"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           className="search-input"
@@ -170,6 +171,8 @@ const CategoriePage = () => {
           type="button"
           className={`filters-toggle-btn ${activeFiltersCount > 0 ? 'has-filters' : ''}`}
           onClick={() => setFiltersOpen((o) => !o)}
+          aria-expanded={filtersOpen}
+          aria-controls="cat-filters"
         >
           Filtres {activeFiltersCount > 0 && <span className="filter-badge">{activeFiltersCount}</span>}
         </button>
@@ -177,11 +180,11 @@ const CategoriePage = () => {
 
       {/* Panneau filtres avancés */}
       {filtersOpen && (
-        <div className="filters-panel">
+        <div className="filters-panel" id="cat-filters">
           <div className="filters-grid">
             <div className="filter-group">
-              <label>État de la denrée</label>
-              <select value={filters.etat} onChange={(e) => updateFilter('etat', e.target.value)}>
+              <label htmlFor="cat-etat">État de la denrée</label>
+              <select id="cat-etat" value={filters.etat} onChange={(e) => updateFilter('etat', e.target.value)}>
                 <option value="">Tous les états</option>
                 {ETATS.filter(Boolean).map((e) => (
                   <option key={e} value={e}>{e.charAt(0).toUpperCase() + e.slice(1)}</option>
@@ -190,8 +193,8 @@ const CategoriePage = () => {
             </div>
 
             <div className="filter-group">
-              <label>Prix min (FCFA)</label>
-              <input
+              <label htmlFor="cat-minPrix">Prix min (FCFA)</label>
+              <input id="cat-minPrix"
                 type="number"
                 min="0"
                 placeholder="0"
@@ -201,8 +204,8 @@ const CategoriePage = () => {
             </div>
 
             <div className="filter-group">
-              <label>Prix max (FCFA)</label>
-              <input
+              <label htmlFor="cat-maxPrix">Prix max (FCFA)</label>
+              <input id="cat-maxPrix"
                 type="number"
                 min="0"
                 placeholder="Sans limite"
@@ -212,8 +215,8 @@ const CategoriePage = () => {
             </div>
 
             <div className="filter-group">
-              <label>Trier par</label>
-              <select value={currentSortValue} onChange={(e) => handleSortChange(e.target.value)}>
+              <label htmlFor="cat-tri">Trier par</label>
+              <select id="cat-tri" value={currentSortValue} onChange={(e) => handleSortChange(e.target.value)}>
                 {SORT_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>{o.label}</option>
                 ))}

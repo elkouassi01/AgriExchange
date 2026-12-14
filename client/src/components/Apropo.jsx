@@ -1,11 +1,10 @@
 import React from "react";
 import Footer from "./Footer";
-import "./apropos.css";
-import './HomePage.css';
+import "./DocPage.css";
 function Apropo() {  
-  return (<div className="home-container">
-      <section className="apropos">
-        <h1>A propos de Agrimarket CI 🌾</h1>
+  return (<div className="doc-page">
+      <section className="doc-card">
+        <h1>À propos de Agrimarket CI</h1>
         <p>nous sommes une platform web qui offre la possibilité au client d'interagir de maniere libre avec les agriculteurs</p>
         <p> Nous mettons en relation acheteurs et vendeurs de denrées fraîches. Vous souhaitez interagir avec le monde agricole
           et une plateforme simple et fiable pour informer vos clients sur vous, votre plantation et vos denrées ?</p>

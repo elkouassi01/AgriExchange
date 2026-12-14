@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import Select from 'react-select';
+import { Gift } from 'lucide-react';
 import './InscriptionPage.css';
 import useCallingCodes from '../hooks/useCallingCodes';
 import { SERVER_BASE_URL, buildApiUrl } from '../config/api';
@@ -8,9 +9,7 @@ import { PROMO_FIN_AGRICULTEUR } from '../config/constants';
 
 const FARMER_PLANS = {
   BLEU: {
-    color: '#3498db',
-    borderColor: '#2980b9',
-    bgColor: '#ebf5fb',
+    color: 'var(--vm-info)',
     price: '500 FCFA / mois',
     duration: '1 mois',
     features: [
@@ -22,9 +21,7 @@ const FARMER_PLANS = {
     extraFields: [],
   },
   GOLD: {
-    color: '#e67e22',
-    borderColor: '#d35400',
-    bgColor: '#fef9e7',
+    color: 'var(--vm-warning)',
     price: '1 500 FCFA / 3 mois',
     duration: '3 mois',
     features: [
@@ -37,9 +34,7 @@ const FARMER_PLANS = {
     extraFields: ['surface', 'description'],
   },
   PLATINUM: {
-    color: '#8e44ad',
-    borderColor: '#7d3c98',
-    bgColor: '#f5eef8',
+    color: 'var(--ink-soft)',
     price: '3 000 FCFA / 6 mois',
     duration: '6 mois',
     features: [
@@ -293,7 +288,7 @@ const InscriptionPage = () => {
 
         {isPromo && (
           <div className="inscription-promo-banner">
-            <span className="inscription-promo-banner__icon">🎉</span>
+            <span className="inscription-promo-banner__icon" aria-hidden="true"><Gift size={22} /></span>
             <div className="inscription-promo-banner__text">
               <strong>Inscription 100% GRATUITE</strong>
               <span>Profitez-en avant le {promoEndStr} et publiez vos denrées dès aujourd'hui !</span>
@@ -304,10 +299,7 @@ const InscriptionPage = () => {
 
       {/* ── Plan feature card ── */}
       {planInfo && (
-        <div
-          className={'plan-card plan-card--' + formule.toLowerCase()}
-          style={{ borderColor: planInfo.borderColor, backgroundColor: planInfo.bgColor }}
-        >
+        <div className={'plan-card plan-card--' + formule.toLowerCase()}>
           <div className="plan-card__header">
             <span className="plan-card__label" style={{ color: planInfo.color }}>
               Formule {formule}
@@ -317,7 +309,7 @@ const InscriptionPage = () => {
           <ul className="plan-card__features">
             {planInfo.features.map((feat, i) => (
               <li key={i}>
-                <span className="plan-card__check" style={{ color: planInfo.color }}>✓</span>
+                <span className="plan-card__check" style={{ color: planInfo.color }} aria-hidden="true">✓</span>
                 {feat}
               </li>
             ))}

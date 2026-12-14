@@ -1,183 +1,178 @@
-/* ── Section globale ─────────────────────────────────────────────────────── */
+/* SponsoredProducts.css — « Denrées à la une » : mêmes codes que les cartes de l'étal
+   (coins à 3 px, tampon, prix en police mono). */
+
 .sp-section {
   max-width: 1200px;
-  margin: 2.5rem auto;
-  padding: 0 1.25rem;
+  margin: var(--space-6) auto;
+  padding: 0 var(--space-5);
 }
 
-/* ── Header ─────────────────────────────────────────────────────────────── */
 .sp-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1.25rem;
-  gap: 1rem;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
 }
 
 .sp-header__left {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .sp-header__icon {
-  font-size: 1.6rem;
-  line-height: 1;
+  display: flex;
+  color: var(--stamp-red);
 }
 
 .sp-header__title {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: #1f2937;
   margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--ink);
 }
 
 .sp-header__sub {
-  font-size: 0.82rem;
-  color: #6b7280;
-  margin: 0.1rem 0 0;
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
 }
 
-/* ── Navigation ─────────────────────────────────────────────────────────── */
 .sp-nav {
   display: flex;
-  gap: 0.4rem;
   flex-shrink: 0;
+  gap: var(--space-2);
 }
 
 .sp-nav__btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1.5px solid #d1fae5;
-  background: #fff;
-  color: #16a34a;
-  font-size: 1.3rem;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--stitch);
+  border-radius: var(--vm-radius-md);
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
-  line-height: 1;
-  padding-bottom: 2px;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .sp-nav__btn:hover {
-  background: #f0fdf4;
-  border-color: #22c55e;
+  color: var(--chalk);
+  background: var(--stitch);
 }
 
-/* ── Carousel track ─────────────────────────────────────────────────────── */
 .sp-track {
   display: flex;
-  gap: 1rem;
+  gap: var(--space-4);
+  padding-bottom: var(--space-2);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  padding-bottom: 0.5rem;
+  -webkit-overflow-scrolling: touch;
 }
 
 .sp-track::-webkit-scrollbar {
   display: none;
 }
 
-/* ── Carte produit ──────────────────────────────────────────────────────── */
 .sp-card {
   flex: 0 0 220px;
-  scroll-snap-align: start;
-  background: #fff;
-  border: 1.5px solid #e5f5eb;
-  border-radius: 16px;
-  overflow: hidden;
-  cursor: pointer;
-  text-align: left;
   padding: 0;
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  overflow: hidden;
+  text-align: left;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--vm-radius-md);
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .sp-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 24px rgba(22,163,74,0.13);
-  border-color: #86efac;
+  border-color: var(--stitch);
+  box-shadow: var(--vm-shadow-md);
 }
 
-/* Image */
 .sp-card__img-wrap {
   position: relative;
   width: 100%;
   height: 145px;
   overflow: hidden;
-  background: #f0fdf4;
+  background: var(--chalk-dim);
 }
 
 .sp-card__img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s;
 }
 
-.sp-card:hover .sp-card__img {
-  transform: scale(1.04);
-}
-
-/* Badge sponsorisé */
+/* Tampon « Sponsorisé » (même geste que .pp-sponsored-badge de l'étal) */
 .sp-card__badge {
   position: absolute;
   top: 8px;
-  left: 8px;
-  background: linear-gradient(135deg, #f59e0b, #d97706);
-  color: #fff;
+  left: 0;
+  padding: 0.2rem 0.6rem;
+  font-family: var(--font-mono);
   font-size: 0.68rem;
-  font-weight: 700;
-  padding: 0.25rem 0.55rem;
-  border-radius: 999px;
-  letter-spacing: 0.02em;
-  box-shadow: 0 2px 6px rgba(217,119,6,0.35);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   white-space: nowrap;
+  color: #fff;
+  background: var(--stamp-red);
+  border-radius: 0 var(--vm-radius-sm) var(--vm-radius-sm) 0;
 }
 
-/* Contenu texte */
 .sp-card__body {
-  padding: 0.75rem 0.9rem 0.9rem;
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
+  padding: var(--space-3) var(--space-4) var(--space-4);
 }
 
 .sp-card__nom {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: #1f2937;
   margin: 0;
-  white-space: nowrap;
   overflow: hidden;
+  font-size: 0.95rem;
+  font-weight: 700;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sp-card__prix {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #16a34a;
   margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--stamp-red);
 }
 
 .sp-card__ferme {
-  font-size: 0.75rem;
-  color: #9ca3af;
   margin: 0;
-  white-space: nowrap;
   overflow: hidden;
+  font-size: 0.8rem;
+  color: var(--muted);
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* ── Responsive ─────────────────────────────────────────────────────────── */
 @media (max-width: 640px) {
+  .sp-section {
+    padding-inline: var(--space-4);
+  }
+
   .sp-card {
-    flex: 0 0 175px;
+    flex-basis: 175px;
   }
 
   .sp-card__img-wrap {

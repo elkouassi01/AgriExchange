@@ -1,29 +1,26 @@
-
-@import url("https://fonts.googleapis.com/css2?family=Montserrat+Alternates:ital@0;1&display=swap");
-:root {
-  --primary-color: #4CAF50;
-  --secondary-color: #388E3C;
-  --text-color: #2E3A40;
-  --light-bg: #F8F9FA;
-  --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --transition: all 0.3s ease;
-}
+/* NavBar.css — navigation principale, identité « marché ».
+   Les jetons viennent de styles/tokens.css ; rien n'est déclaré sur :root ici
+   (toutes les feuilles sont fusionnées : un :root local écraserait les autres pages). */
 
 .navbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem 2rem;
-  background-color: #fff;
-  box-shadow: var(--shadow);
   position: relative;
   z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-6);
+  background-color: var(--paper);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--vm-shadow-sm);
 }
 
+/* ── Logo ── */
 .navbar-brand {
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  flex-shrink: 0;
   text-decoration: none;
 }
 
@@ -31,219 +28,158 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
-  background: linear-gradient(135deg, #16a34a, #22c55e);
-  border-radius: 12px;
-  box-shadow: 0 3px 10px rgba(34, 197, 94, 0.35);
+  width: 40px;
+  height: 40px;
+  background: var(--plantation);
+  border-radius: var(--vm-radius-lg);
 }
 
 .navbar-logo-sprout {
-  color: white;
+  color: var(--chalk);
   stroke-width: 2.2px;
 }
 
 .navbar-logo-text {
-  font-size: 1.75rem;
-  font-family: "Montserrat Alternates", sans-serif;
+  font-family: 'Montserrat Alternates', var(--font-body);
+  font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: -0.5px;
   line-height: 1;
 }
 
 .logo-vivri {
-  color: #16a34a;
+  color: var(--plantation);
   font-style: italic;
 }
 
 .logo-market {
-  color: #f59e0b;
+  color: #b45309;
 }
 
-.menu-toggle {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--text-color);
-  display: none;
-  z-index: 1001;
-}
-
+/* ── Liens ── */
 .navbar-links {
   display: flex;
-  gap: 1.5rem;
   align-items: center;
+  gap: var(--space-5);
 }
 
 .navbar-link {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  color: #000;
-  text-decoration: none;
+  gap: 0.45rem;
+  padding: 0.5rem 0.1rem;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
   font-weight: 600;
-  padding: 0.5rem 0;
-  transition: var(--transition);
+  color: var(--ink);
+  text-decoration: none;
+  background: none;
+  border: none;
   border-bottom: 2px solid transparent;
-  font-family: "Montserrat Alternates", sans-serif;
-  font-size: 2em;
-  
-}
-
-.navbar-link:hover {
-  color: var(--primary-color);
-  border-color: var(--primary-color);
+  border-radius: 0;
+  cursor: pointer;
+  transition: color var(--t-fast) ease, border-color var(--t-fast) ease;
 }
 
 .navbar-link svg {
-  transition: var(--transition);
+  flex-shrink: 0;
+  color: var(--stitch);
+}
+
+.navbar-link:hover,
+.navbar-link[aria-current='page'] {
+  color: var(--stamp-red);
+  border-bottom-color: var(--stamp-red);
+}
+
+.navbar-link:hover svg,
+.navbar-link[aria-current='page'] svg {
+  color: var(--stamp-red);
 }
 
 .logout-button {
-  background: none;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--text-color);
-  font-weight: 500;
-  padding: 0;
+  color: var(--muted);
 }
 
 .logout-button:hover {
-  color: #E53935;
+  color: var(--stamp-red);
 }
 
-/* ── Barre de recherche navbar ── */
+/* ── Recherche ── */
 .navbar-search {
   display: flex;
-  align-items: center;
-  background: #f4fef7;
-  border: 1.5px solid #d1fae5;
-  border-radius: 8px;
+  align-items: stretch;
+  height: 40px;
   overflow: hidden;
-  height: 36px;
-  transition: border-color 0.2s;
+  background: var(--chalk);
+  border: 1.5px solid var(--line);
+  border-radius: var(--vm-radius-md);
+  transition: border-color var(--t-fast) ease;
 }
 
 .navbar-search:focus-within {
-  border-color: #22c55e;
+  border-color: var(--stitch);
 }
 
 .navbar-search-input {
-  border: none;
-  background: transparent;
+  width: 200px;
   padding: 0 0.75rem;
-  font-size: 0.875rem;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: transparent;
+  border: none;
   outline: none;
-  width: 180px;
-  font-family: inherit;
-  color: var(--text-color);
 }
 
 .navbar-search-input::placeholder {
-  color: #9ca3af;
+  color: var(--muted);
 }
 
 .navbar-search-btn {
-  background: #22c55e;
-  border: none;
-  color: white;
-  padding: 0 0.75rem;
-  height: 100%;
-  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s;
   flex-shrink: 0;
+  width: 42px;
+  padding: 0;
+  color: var(--chalk);
+  background: var(--stamp-red);
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  transition: background-color var(--t-fast) ease;
 }
 
 .navbar-search-btn:hover {
-  background: #16a34a;
+  background: var(--stamp-red-dark);
 }
 
-/* Version mobile */
-@media (max-width: 768px) {
-  .menu-toggle {
-    display: block;
-  }
-
-  .navbar-links {
-    position: fixed;
-    top: 0;
-    right: -100%;
-    width: 70%;
-    height: 100vh;
-    background: white;
-    flex-direction: column;
-    justify-content: center;
-    gap: 2rem;
-    box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
-    transition: right 0.3s ease;
-    padding: 2rem;
-    font-family: "Montserrat Alternates", sans-serif;
-  }
-
-  .navbar-links.active {
-    right: 0;
-  }
-
-  .navbar-link {
-    width: 100%;
-    padding: 1rem 0;
-    border-bottom: 1px solid #eee;
-  }
-
-  .navbar-search {
-    width: 100%;
-    height: 44px;
-    border-radius: 10px;
-  }
-
-  .navbar-search-input {
-    width: 100%;
-    flex: 1;
-    font-size: 1rem;
-  }
-}
-.initials-circle {
-  margin-left: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background-color: var(--primary-dark);
-  color: #fff;
-  font-weight: bold;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-}
-.initials-circle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+/* ── Avatar, initiales, badge ── */
+.initials-circle,
+.navbar-avatar {
   width: 32px;
   height: 32px;
+  flex-shrink: 0;
   border-radius: 50%;
-  background-color: #22c55e;
-  color: white;
-  font-weight: bold;
-  font-size: 14px;
-  margin-left: 8px;
 }
 
-@media (max-width: 768px) {
-  .initials-circle {
-    margin-left: 0;
-    margin-top: 5px;
-  }
+.initials-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--chalk);
+  background-color: var(--plantation);
+  text-transform: uppercase;
 }
 
-/* ── Messages badge ── */
+.navbar-avatar {
+  display: block;
+  object-fit: cover;
+  border: 2px solid var(--plantation);
+}
+
 .navbar-messages-icon-wrap {
   position: relative;
   display: inline-flex;
@@ -253,37 +189,126 @@
 
 .navbar-msg-badge {
   position: absolute;
-  top: -6px;
-  right: -8px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  border-radius: 999px;
-  background: #dc2626;
-  color: #fff;
-  font-size: 0.65rem;
-  font-weight: 700;
+  top: -7px;
+  right: -9px;
   display: flex;
   align-items: center;
   justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
   line-height: 1;
+  color: #fff;
+  background: var(--stamp-red);
+  border-radius: 999px;
   pointer-events: none;
 }
 
-.navbar-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  object-fit: cover;
-  margin-left: 8px;
-  border: 2px solid #22c55e;
-  display: block;
-  flex-shrink: 0;
+/* ── Bouton menu et voile (mobile) ── */
+.menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--ink);
+  background: none;
+  border: 1.5px solid var(--line);
+  border-radius: var(--vm-radius-md);
 }
 
-@media (max-width: 768px) {
-  .navbar-avatar {
-    margin-left: 0;
-    margin-top: 5px;
+.navbar-overlay {
+  display: none;
+}
+
+/* ── Tablette étroite : on compacte avant de basculer en tiroir ── */
+@media (max-width: 1080px) {
+  .navbar {
+    padding-inline: var(--space-5);
+  }
+
+  .navbar-links {
+    gap: var(--space-4);
+  }
+
+  .navbar-search-input {
+    width: 140px;
+  }
+}
+
+/* ── Mobile : tiroir latéral ── */
+@media (max-width: 860px) {
+  .navbar {
+    padding-inline: var(--space-4);
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    position: relative;
+    z-index: 1002;
+  }
+
+  .navbar-links {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 1001;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: var(--space-2);
+    width: min(86vw, 340px);
+    height: 100dvh;
+    padding: 5rem var(--space-5) var(--space-5);
+    overflow-y: auto;
+    background: var(--paper);
+    border-left: 1px solid var(--line);
+    box-shadow: -8px 0 24px rgba(42, 32, 21, 0.18);
+    transform: translateX(100%);
+    visibility: hidden; /* hors du tiroir : plus focalisable au clavier */
+    transition: transform var(--t-base) var(--ease), visibility 0s linear var(--t-base);
+  }
+
+  .navbar-links.active {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform var(--t-base) var(--ease), visibility 0s;
+  }
+
+  .navbar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: block;
+    background: rgba(42, 32, 21, 0.5);
+  }
+
+  .navbar-search {
+    width: 100%;
+    height: 46px;
+    margin-bottom: var(--space-3);
+  }
+
+  .navbar-search-input {
+    flex: 1;
+    width: 100%;
+    font-size: 1rem;
+  }
+
+  .navbar-link {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.75rem 0;
+    font-size: 1.05rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .navbar-link:hover,
+  .navbar-link[aria-current='page'] {
+    border-bottom-color: var(--line);
   }
 }

@@ -1,16 +1,15 @@
 import React from 'react';
-import './TermsPage.css';
-import './HomePage.css';
+import './DocPage.css';
 import Footer from './Footer';
 
 function Terms() {  
   return (
-    <div className="home-container">
-      <section className="salutation">
-        <h1>Bienvenue sur AgriMarket 🌾</h1>
+    <div className="doc-page">
+      <section className="doc-lead">
+        <p className="doc-lead__title">Bienvenue sur AgriMarket</p>
         <p>Acheter vos aliments favoris en gros a des tarifs bord champ</p>
       </section>
-      <section className="apropos">
+      <section className="doc-card">
         <h1>Conditions d'utilisation</h1>
 <h2>Contrat d'utilisation</h2>
 <p>
