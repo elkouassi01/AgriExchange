@@ -89,9 +89,13 @@ const AppContent = () => {
 
   return (
     <>
+      {/* Lien d'évitement : premier élément focalisable, visible uniquement au clavier */}
+      {!isAdminRoute && <a className="skip-link" href="#contenu">Aller au contenu</a>}
+
       {/* Affiche NavBar uniquement pour les routes hors /admin */}
       {!isAdminRoute && <NavBar />}
 
+      <div id="contenu">
       <Routes>
         {/* 🌐 Routes publiques */}
         <Route path="/" element={<HomePage />} />
@@ -183,6 +187,7 @@ const AppContent = () => {
         {/* 🌪 Route inconnue => redirection vers l'accueil */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </div>
     </>
   );
 };

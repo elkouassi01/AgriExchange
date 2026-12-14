@@ -1,0 +1,66 @@
+/* ============================================================
+   VivriMarket — jetons de design (source unique de vérité)
+   Identité « marché » : encre, couture, tampon rouge, plantation, craie.
+   Déjà portée par l'accueil, les étals et l'ajout de produit ;
+   désormais partagée par toute l'application.
+
+   Règle : ne jamais redéfinir ces noms dans un autre :root.
+   Les variables locales d'une page se déclarent sur le conteneur
+   de la page (ex. .offers-page { --x: … }), jamais sur :root :
+   toutes les feuilles sont fusionnées, la dernière déclaration gagne.
+   ============================================================ */
+
+:root {
+  /* Palette */
+  --ink: #2a2015;            /* texte principal */
+  --ink-soft: #4a3a28;       /* texte secondaire fort */
+  --muted: #6b5d4a;          /* texte discret — 6,4:1 sur blanc */
+  --stitch: #6b4226;         /* bordures « couture », accents bruns */
+  --stamp-red: #a63a2c;      /* action principale */
+  --stamp-red-dark: #8a2f23; /* survol de l'action principale */
+  --plantation: #2f5233;     /* vert : action secondaire, succès */
+  --plantation-dark: #223d26;
+  --chalk: #f5f0e1;          /* fonds chauds */
+  --chalk-dim: #e9e0c8;
+  --paper: #fffdf8;          /* surfaces */
+  --line: #d9cfb8;           /* filets et bordures neutres */
+
+  /* États (texte + fond, tous ≥ 4,5:1) */
+  --vm-success: #2f5233;
+  --vm-success-bg: #e6efe2;
+  --vm-warning: #7a4b00;
+  --vm-warning-bg: #fbefcf;
+  --vm-danger: #a63a2c;
+  --vm-danger-bg: #f7e3df;
+  --vm-info: #1f4f6b;
+  --vm-info-bg: #e1eef5;
+
+  /* Typographie */
+  --font-display: 'Archivo Black', 'Arial Black', sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+  /* Échelle d'espacement (pas de 4 px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Formes et profondeur */
+  --vm-radius-sm: 2px;
+  --vm-radius-md: 3px;
+  --vm-radius-lg: 6px;
+  --vm-shadow-sm: 0 1px 2px rgba(42, 32, 21, 0.12);
+  --vm-shadow-md: 0 4px 12px rgba(42, 32, 21, 0.14);
+
+  /* Mouvement */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 0.15s;
+  --t-base: 0.25s;
+
+  /* Focus clavier : anneau encre, visible sur fonds clairs et colorés */
+  --focus-ring: 3px solid var(--ink);
+}
