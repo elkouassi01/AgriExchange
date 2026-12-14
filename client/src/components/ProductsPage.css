@@ -523,3 +523,37 @@
     padding: 0.55rem 0.75rem;
   }
 }
+
+/* ── Chargement : squelettes des cartes (la grille garde sa forme, rien ne saute) ── */
+.pp-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.25rem;
+  padding-top: 1rem;
+}
+
+.pp-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding-bottom: 1rem;
+  border: 2px dashed rgba(107, 66, 38, 0.3);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.pp-skeleton__img { aspect-ratio: 4 / 3; background: #e9e0c8; }
+
+.pp-skeleton__line {
+  height: 0.85rem;
+  margin: 0 1rem;
+  background: #e9e0c8;
+  border-radius: 2px;
+}
+
+.pp-skeleton__line--short { width: 35%; }
+.pp-skeleton__line--price { width: 55%; height: 1.1rem; }
+
+@media (max-width: 900px) {
+  .pp-skeleton-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+}

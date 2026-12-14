@@ -1,12 +1,26 @@
 /* LoginPage.css — carte « ticket de marché » : papier, bordure couture, tampon rouge. */
 
 .lp-container {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: calc(100vh - 66px);
   padding: var(--space-6) var(--space-4);
-  background: var(--chalk);
+  background: var(--ink);
+}
+
+/* Photo de marché étalonnée derrière la carte « ticket » */
+.lp-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(42, 32, 21, 0.55), rgba(42, 32, 21, 0.7)),
+    url('../assets/photos/marche-fruits.webp') center 55% / cover no-repeat;
 }
 
 .lp-form {

@@ -31,6 +31,9 @@ const STAMP = ['.hp-notice-stamp', '.hiw-stamp', '.popular-stamp', '.formule-bad
 // pour l'IntersectionObserver (un clip-path sur la cible elle-même la rendrait « invisible »).
 const WIPE = ['.hp-photo'];
 
+// Photos qui « se développent » : invisibles tant qu'elles ne sont pas chargées, puis nettes.
+const DEVELOP = ['.pp-image-wrap img', '.hp-card img', '.sp-card__img', '.pg-main__img', '.cart-row__img'];
+
 const MAX_STEP = 6;
 
 function MotionController() {
@@ -64,7 +67,20 @@ function MotionController() {
       });
     };
 
+    const develop = (img) => {
+      if (seen.has(img) || img.complete) return; // déjà en cache : rien à animer
+      seen.add(img);
+      img.classList.add('mo-develop');
+      const done = () => {
+        img.classList.remove('mo-develop');
+        img.classList.add('mo-developed');
+      };
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', () => img.classList.remove('mo-develop'), { once: true });
+    };
+
     const scan = () => {
+      DEVELOP.forEach((sel) => document.querySelectorAll(sel).forEach(develop));
       RISE.forEach((sel) => prepare(sel, 'mo-rise', (i) => (i % MAX_STEP) * 90));
       WIPE.forEach((sel) => prepare(sel, 'mo-wipe', (i) => (i % MAX_STEP) * 140));
       STAMP.forEach((sel) => prepare(sel, 'mo-stamp', (i) => 180 + Math.min(i, MAX_STEP) * 110));

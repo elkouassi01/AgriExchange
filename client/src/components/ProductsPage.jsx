@@ -228,9 +228,15 @@ export default function ProductsPage() {
   if (loading) {
     return (
       <div className="pp-container">
-        <div className="pp-loading">
-          <div className="pp-spinner" />
-          Chargement des étals…
+        <div className="pp-skeleton-grid" role="status" aria-label="Chargement des étals">
+          {Array.from({ length: 8 }, (_, i) => (
+            <div className="pp-skeleton" key={i} aria-hidden="true">
+              <div className="pp-skeleton__img" />
+              <div className="pp-skeleton__line pp-skeleton__line--short" />
+              <div className="pp-skeleton__line" />
+              <div className="pp-skeleton__line pp-skeleton__line--price" />
+            </div>
+          ))}
         </div>
       </div>
     );

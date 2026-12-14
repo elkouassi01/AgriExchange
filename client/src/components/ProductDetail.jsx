@@ -37,6 +37,7 @@ function ProductGallery({ mainImage, images }) {
       {/* Image principale */}
       <div className="pg-main" onClick={() => setLightbox(true)} title="Cliquer pour agrandir">
         <img
+          key={allImages[active] || 'default'}
           src={allImages[active] || DEFAULT_IMAGE}
           alt="Photo de la denrée"
           className="pg-main__img"
