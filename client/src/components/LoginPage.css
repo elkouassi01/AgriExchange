@@ -143,6 +143,9 @@
 }
 
 .lp-forgot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-size: 0.85rem;
   font-weight: 500;
   color: var(--plantation);

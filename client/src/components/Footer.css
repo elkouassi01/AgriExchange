@@ -35,7 +35,14 @@
 }
 
 .site-footer__col li + li {
-  margin-top: var(--space-2);
+  margin-top: 0;
+}
+
+/* Zones tactiles de 44 px minimum (WCAG 2.5.8 / recommandations mobiles) */
+.site-footer__col a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .site-footer a {
