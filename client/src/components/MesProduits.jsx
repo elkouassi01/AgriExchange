@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import './MesProduits.css';
+import './MesProduitsShared.css';
 import { buildUploadUrl } from '../config/api';
 import api from '../services/axiosConfig';
 import SponsorPayModal from './SponsorPayModal';

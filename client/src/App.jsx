@@ -33,7 +33,6 @@ import AddProductForm from './components/AddProductForm';
 import EditProductForm from './components/EditProductForm';
 import FarmerDashboard from './components/FarmerDashboard';
 import MesProduits from './components/MesProduits';
-import GestionAbonnes from './components/GestionAbonnes';
 import ProfilUtilisateur from './components/ProfilUtilisateur';
 
 // Consommateur
@@ -126,7 +125,6 @@ const AppContent = () => {
         />
         <Route path="/verify-otp" element={<VerifyOtp />} />
         <Route path="/mes-produits" element={<MesProduits />} />
-        <Route path="/abonne" element={<GestionAbonnes />} />
         <Route path="/profil" element={<ProfilUtilisateur />} />
         <Route path="/messages" element={<MessagesPage />} />
 

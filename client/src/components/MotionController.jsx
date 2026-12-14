@@ -33,7 +33,6 @@ const RISE = [
   '.form-section',
   '.mod-card',
   '.fd-perf-card',
-  '.abonne-card',
   '.produit-card',
   '.dash-shortcut',
   '.eup-card',
