@@ -270,9 +270,9 @@ const ensurePaymentProvidersTable = async () => {
 
     await pool.query(`
       INSERT INTO payment_providers (id, label, icon, description, enabled, position) VALUES
-        ('cinetpay',        'CinetPay',          '💳', 'Paiement mobile money & cartes — Côte d\'Ivoire et Afrique de l\'Ouest', 1, 1),
+        ('cinetpay',        'CinetPay',          '💳', 'Paiement mobile money & cartes — Côte d''Ivoire et Afrique de l''Ouest', 1, 1),
         ('cinetpay_legacy', 'CinetPay (Legacy)',  '🏦', 'Ancienne API CinetPay — apikey + site_id',                               0, 2),
-        ('paydunya',        'PayDunya',           '🔵', 'Passerelle de paiement Afrique de l\'Ouest',                             0, 3),
+        ('paydunya',        'PayDunya',           '🔵', 'Passerelle de paiement Afrique de l''Ouest',                           0, 3),
         ('stripe',          'Stripe',             '⚡', 'Paiement international par carte bancaire',                               0, 4)
     `);
     console.log('[DB] Providers de paiement initialisés');

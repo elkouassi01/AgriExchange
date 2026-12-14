@@ -332,12 +332,11 @@ const resetUserPassword = async (req, res) => {
     const hashed = await bcrypt.hash(nouveauMotDePasse, 12);
     await mysqlUserRepository.updateUserPassword(id, hashed);
 
-    await auditLog.log({
-      adminId: req.user.id,
-      action: 'RESET_USER_PASSWORD',
-      targetId: id,
-      details: `Mot de passe réinitialisé pour ${user.email}`,
-    }).catch(() => {});
+    await auditLog.logAction({
+      adminId: req.user.id, adminNom: req.user.nom,
+      action: 'user.reset_password', targetType: 'user', targetId: id,
+      targetLabel: user.nom, details: { email: user.email },
+    });
 
     return res.json({ success: true, message: 'Mot de passe réinitialisé avec succès.' });
   } catch (error) {
