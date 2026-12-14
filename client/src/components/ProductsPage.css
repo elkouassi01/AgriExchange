@@ -230,6 +230,14 @@
   color: var(--stamp-red);
 }
 
+/* Mobile / tactile : zone de 44 px (les lignes de l'arbre grandissent en conséquence) */
+@media (max-width: 900px), (pointer: coarse) {
+  .pp-tree-arrow {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 .pp-tree-children {
   list-style: none;
   margin: 0;
