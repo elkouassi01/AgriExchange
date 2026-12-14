@@ -7,7 +7,7 @@ import api from '../services/axiosConfig';
 import heroImg from '../assets/photos/marche-fruits.webp';
 import ignamesImg from '../assets/photos/ignames.webp';
 import panierImg from '../assets/photos/panier-legumes.webp';
-import maniocImg from '../assets/photos/recolte-manioc.webp';
+import plantationImg from '../assets/photos/recolte-plantation.webp';
 
 function HomePage() {
   const [sponsoredProducts, setSponsoredProducts] = useState([]);
@@ -69,7 +69,7 @@ function HomePage() {
         <h2 id="hp-journey-title">Du champ au panier</h2>
         <div className="hp-journey__grid">
           <figure className="hp-photo hp-photo--tall">
-            <div className="hp-photo__frame"><img src={maniocImg} alt="Agriculteurs récoltant du manioc dans un champ" loading="lazy" decoding="async" /></div>
+            <div className="hp-photo__frame"><img src={plantationImg} alt="Allée d'une plantation de bananiers plantains" loading="lazy" decoding="async" /></div>
             <figcaption><span>01</span> La récolte</figcaption>
           </figure>
           <figure className="hp-photo">
