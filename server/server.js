@@ -27,6 +27,8 @@ const cookieParser = require('cookie-parser');
 const jwt = require('jsonwebtoken');
 const { testMysqlConnection } = require('./config/mysql');
 const msgRepo = require('./repositories/mysqlMessageRepository');
+const mysqlUserRepository = require('./repositories/mysqlUserRepository');
+const { sendPushToUser } = require('./utils/pushNotificationService');
 
 const errorHandler = require('./middlewares/errorHandler');
 
@@ -48,6 +50,7 @@ const moderationRoutes = require('./routes/moderation');
 const categoriesRoutes = require('./routes/categoriesRoutes');
 const mapRoutes = require('./routes/mapRoutes');
 const countriesRoutes = require('./routes/countries');
+const notificationsRoutes = require('./routes/notifications');
 const { getClient: initWhatsApp } = require('./utils/whatsappClient');
 
 const app = express();
@@ -178,7 +181,7 @@ const connectToMongo = async () => {
       // pour permettre de tester l'architecture PostgreSQL qui est la cible de la migration
       if (attempt === maxAttempts) {
         if (process.env.NODE_ENV !== 'production') {
-          console.warn('⚠️ MongoDB non disponible - Démarrage en mode dégradé (PostgreSQL ready)');
+          console.warn('MongoDB non disponible - Démarrage en mode dégradé (PostgreSQL ready)');
           // On ne throw pas pour permettre au serveur de démarrer
           return;
         } else {
@@ -201,7 +204,7 @@ const connectToMysql = async () => {
   // les vues gagnées grâce au sponsoring) — sans ça, toute la liste des denrées
   // planterait sur une base neuve tant qu'aucun sponsoring payant n'a été acheté.
   await sponsoredRepo.ensureTable();
-  const { ensureIndexes, ensureColumns, ensureAuditLogsTable, ensureMessagesSenderNullable, ensureCategoriesTable, ensureSellerReviewsTable, ensureAppSettingsTable, ensurePaymentProvidersTable, ensureUserSubscriptionsUnique } = require('./utils/dbMigrations');
+  const { ensureIndexes, ensureColumns, ensureAuditLogsTable, ensureMessagesSenderNullable, ensureCategoriesTable, ensureSellerReviewsTable, ensureAppSettingsTable, ensurePaymentProvidersTable, ensureUserSubscriptionsUnique, ensurePushTokensTable } = require('./utils/dbMigrations');
   await ensureColumns();
   await ensureIndexes();
   await ensureAuditLogsTable();
@@ -211,6 +214,7 @@ const connectToMysql = async () => {
   await ensureAppSettingsTable();
   await ensurePaymentProvidersTable();
   await ensureUserSubscriptionsUnique();
+  await ensurePushTokensTable();
 };
 
 const connectToDatabase = async () => {
@@ -218,7 +222,7 @@ const connectToDatabase = async () => {
     try {
       await connectToMysql();
     } catch (err) {
-      console.warn(`⚠️ MySQL indisponible: ${err.message}`);
+      console.warn(`MySQL indisponible: ${err.message}`);
     }
     return;
   }
@@ -227,12 +231,12 @@ const connectToDatabase = async () => {
     try {
       await connectToMongo();
     } catch (err) {
-      console.warn(`⚠️ MongoDB indisponible: ${err.message}`);
+      console.warn(`MongoDB indisponible: ${err.message}`);
     }
     return;
   }
 
-  console.warn(`⚠️ DATABASE_PROVIDER inconnu: ${DATABASE_PROVIDER}`);
+  console.warn(`DATABASE_PROVIDER inconnu: ${DATABASE_PROVIDER}`);
 };
 
 app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
@@ -261,6 +265,7 @@ app.use('/api/v1/moderation', moderationRoutes);
 app.use('/api/v1/categories', categoriesRoutes);
 app.use('/api/v1/map', mapRoutes);
 app.use('/api/v1/countries', countriesRoutes);
+app.use('/api/v1/notifications', notificationsRoutes);
 
 app.get('/api/v1/health', (req, res) => {
   res.status(200).json({
@@ -325,6 +330,17 @@ io.on('connection', (socket) => {
       });
       // Envoyer à l'expéditeur ET au destinataire
       io.to(socket.userId).to(receiverId).emit('new_message', message);
+
+      // Push "Nouveau message" au destinataire — s'il a l'app ouverte sur cette
+      // conversation, l'event socket ci-dessus suffit déjà ; la notif système ne
+      // fait pas de mal en plus (pas de logique de suppression au premier plan ici).
+      mysqlUserRepository.findUserById(socket.userId).then((sender) => {
+        sendPushToUser(receiverId, {
+          title: `${sender?.nom || 'Nouveau message'}`,
+          body: texte.trim().slice(0, 120),
+          data: { type: 'new_message', otherUserId: socket.userId },
+        }).catch(() => {});
+      }).catch(() => {});
     } catch (err) {
       console.error('[Socket send_message]', err.message);
     }

@@ -258,7 +258,7 @@ const ensurePaymentProvidersTable = async () => {
       CREATE TABLE payment_providers (
         id          VARCHAR(50)  NOT NULL PRIMARY KEY,
         label       VARCHAR(100) NOT NULL,
-        icon        VARCHAR(20)  DEFAULT '💳',
+        icon        VARCHAR(20)  DEFAULT '',
         description VARCHAR(255) DEFAULT '',
         enabled     TINYINT(1)   NOT NULL DEFAULT 0,
         config      TEXT         NULL,
@@ -270,10 +270,10 @@ const ensurePaymentProvidersTable = async () => {
 
     await pool.query(`
       INSERT INTO payment_providers (id, label, icon, description, enabled, position) VALUES
-        ('cinetpay',        'CinetPay',          '💳', 'Paiement mobile money & cartes — Côte d''Ivoire et Afrique de l''Ouest', 1, 1),
-        ('cinetpay_legacy', 'CinetPay (Legacy)',  '🏦', 'Ancienne API CinetPay — apikey + site_id',                               0, 2),
-        ('paydunya',        'PayDunya',           '🔵', 'Passerelle de paiement Afrique de l''Ouest',                           0, 3),
-        ('stripe',          'Stripe',             '⚡', 'Paiement international par carte bancaire',                               0, 4)
+        ('cinetpay',        'CinetPay',          '', 'Paiement mobile money & cartes — Côte d''Ivoire et Afrique de l''Ouest', 1, 1),
+        ('cinetpay_legacy', 'CinetPay (Legacy)',  '', 'Ancienne API CinetPay — apikey + site_id',                               0, 2),
+        ('paydunya',        'PayDunya',           '', 'Passerelle de paiement Afrique de l''Ouest',                           0, 3),
+        ('stripe',          'Stripe',             '', 'Paiement international par carte bancaire',                               0, 4)
     `);
     console.log('[DB] Providers de paiement initialisés');
   } catch (e) {
@@ -320,4 +320,26 @@ const ensureSellerReviewsTable = async () => {
   }
 };
 
-module.exports = { ensureIndexes, ensureColumns, ensureAuditLogsTable, ensureMessagesSenderNullable, ensureCategoriesTable, ensureSellerReviewsTable, ensureAppSettingsTable, ensurePaymentProvidersTable, ensureUserSubscriptionsUnique };
+const ensurePushTokensTable = async () => {
+  const pool = getMysqlPool();
+  if (await tableExists(pool, 'push_tokens')) return;
+  try {
+    await pool.query(`
+      CREATE TABLE push_tokens (
+        id          CHAR(36)     NOT NULL PRIMARY KEY,
+        user_id     CHAR(36)     NOT NULL,
+        token       VARCHAR(255) NOT NULL,
+        platform    VARCHAR(20)  NULL,
+        created_at  DATETIME     DEFAULT CURRENT_TIMESTAMP,
+        updated_at  DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        UNIQUE KEY uq_push_tokens_token (token),
+        INDEX idx_push_tokens_user_id (user_id)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    `);
+    console.log('[DB] Table créée: push_tokens');
+  } catch (e) {
+    console.warn('[DB] Table ignorée: push_tokens —', e.message.split('\n')[0]);
+  }
+};
+
+module.exports = { ensureIndexes, ensureColumns, ensureAuditLogsTable, ensureMessagesSenderNullable, ensureCategoriesTable, ensureSellerReviewsTable, ensureAppSettingsTable, ensurePaymentProvidersTable, ensureUserSubscriptionsUnique, ensurePushTokensTable };

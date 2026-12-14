@@ -8,6 +8,7 @@ const mysqlProductRepository = require('../repositories/mysqlProductRepository')
 const mysqlContactRequestRepository = require('../repositories/mysqlContactRequestRepository');
 const mysqlUserRepository = require('../repositories/mysqlUserRepository');
 const notificationService = require('../utils/notificationService');
+const { sendPushToUser } = require('../utils/pushNotificationService');
 
 const paymentService = require('../utils/paymentService');
 const paymentTransactions = require('../utils/paymentTransactions');
@@ -174,6 +175,18 @@ router.get('/:productId/check', async (req, res) => {
       return res.json({ success: false, paid: false });
     }
 
+    // Push "Paiement confirmé" à l'acheteur — ciblé sur l'utilisateur connecté
+    // qui appelle ce /check (le mobile envoie systématiquement son Bearer token),
+    // plutôt que par buyer_phone qui n'est pas toujours transmis par le client mobile.
+    const buyerDecoded = optionalAuth(req);
+    if (buyerDecoded?.id) {
+      sendPushToUser(buyerDecoded.id, {
+        title: 'Paiement confirmé',
+        body: `Vous avez maintenant accès aux coordonnées du vendeur pour "${product.nom}".`,
+        data: { type: 'payment_confirmed', productId },
+      }).catch(() => {});
+    }
+
     // Envoyer WhatsApp au vendeur (une seule fois par paiement — scopé par transaction,
     // pas par numéro de vendeur, sinon un 2e acheteur payant pour le même vendeur
     // pendant qu'une 1re demande est encore "pending" ne serait jamais notifié)
@@ -194,16 +207,16 @@ router.get('/:productId/check', async (req, res) => {
          // Confirmation WhatsApp + Email à l'acheteur
          if (buyer_phone) {
            const confirmMsg =
-             `✅ *VivriMarket* — Paiement reçu !\n\n` +
+             `*VivriMarket* — Paiement reçu !\n\n` +
              `Merci pour votre paiement pour la denrée :\n` +
-             `📦 *${product.nom}*\n\n` +
+             `*${product.nom}*\n\n` +
              `Le vendeur a *24 heures* pour confirmer sa disponibilité.\n` +
              `Vous serez notifié ici dès sa réponse.\n\n` +
-             `— VivriMarket 🌾`;
+             `— VivriMarket`;
 
            await notificationService.sendByPhone(
              buyer_phone,
-             '✅ Paiement confirmé',
+             'Paiement confirmé',
              confirmMsg,
              { channels: ['whatsapp', 'email', 'inapp'] }
            ).catch(() => {});
@@ -211,21 +224,29 @@ router.get('/:productId/check', async (req, res) => {
 
          const ferme = seller.fermeNom || seller.nom || 'vendeur';
          const msg =
-           `🛒 *VivriMarket* — Nouveau contact !\n\n` +
-           `Bonjour *${ferme}* 👋\n\n` +
+           `*VivriMarket* — Nouveau contact !\n\n` +
+           `Bonjour *${ferme}* \n\n` +
            `Un acheteur est intéressé par votre denrée :\n` +
-           `📦 *${product.nom}*\n\n` +
+           `*${product.nom}*\n\n` +
            `Répondez *OUI* pour confirmer votre disponibilité.\n` +
-           `⏰ Vous avez *24 heures* pour répondre.\n\n` +
+           `Vous avez *24 heures* pour répondre.\n\n` +
            `_Sans réponse, votre étale sera suspendu et l'acheteur remboursé._\n` +
-           `— VivriMarket 🌾`;
+           `— VivriMarket`;
 
          await notificationService.sendByPhone(
            seller.contact,
-           '🛒 Nouvel acheteur intéressé',
+           'Nouvel acheteur intéressé',
            msg,
            { channels: ['whatsapp', 'email', 'inapp'] }
          ).catch(console.error);
+
+         // Push "Intérêt" au vendeur — ciblé sur sellerId directement (connu via
+         // le produit), indépendamment de si son numéro est enregistré ou non.
+         sendPushToUser(product.sellerId, {
+           title: 'Quelqu\'un s\'intéresse à votre produit',
+           body: `Un acheteur vient de débloquer vos coordonnées pour "${product.nom}".`,
+           data: { type: 'buyer_interest', productId },
+         }).catch(() => {});
       }
     }
 

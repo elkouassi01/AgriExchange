@@ -61,7 +61,7 @@ console.log('  country:', country);
 console.log('');
 
 if (env !== 'sandbox') {
-  console.error('⚠️  CINETPAY_ENV doit être "sandbox" pour utiliser les numéros de test ci-dessous.');
+  console.error('CINETPAY_ENV doit être "sandbox" pour utiliser les numéros de test ci-dessous.');
   console.error('   (les tester en production débiterait de vrais numéros de mobile money)');
   process.exit(1);
 }
@@ -101,18 +101,18 @@ async function testAuth() {
   console.log('--- 0. Authentification ---');
   try {
     await client.payment.getStatus('TEST_AUTH', country);
-    console.log('✅ Authentification OK (transaction TEST_AUTH trouvée, inattendu mais sans gravité)\n');
+    console.log('Authentification OK (transaction TEST_AUTH trouvée, inattendu mais sans gravité)\n');
     return true;
   } catch (e) {
     if (e instanceof AuthenticationError) {
-      console.log('❌ Authentification ÉCHOUÉE');
+      console.log('Authentification ÉCHOUÉE');
       logErrorDetails(e);
       console.log('');
       return false;
     }
     // Toute autre erreur (ex: 404 "transaction TEST_AUTH introuvable") signifie qu'on
     // a passé l'authentification — le token a été obtenu, seule la requête suivante échoue.
-    console.log('✅ Authentification OK (le token a été obtenu — erreur suivante normale car TEST_AUTH n\'est pas une vraie transaction)');
+    console.log('Authentification OK (le token a été obtenu — erreur suivante normale car TEST_AUTH n\'est pas une vraie transaction)');
     logErrorDetails(e);
     console.log('');
     return true;
@@ -141,18 +141,18 @@ async function testNumber({ phone, expected, description }) {
 
     const result = await pollStatus(transactionId);
     if (result.status === expected) {
-      console.log(`  ✅ statut obtenu: ${result.status}`);
+      console.log(`  statut obtenu: ${result.status}`);
     } else if (NON_FINAL_STATUSES.has(result.status)) {
       // Le sandbox CinetPay ne résout automatiquement les numéros de test que lorsque
       // la page de paiement hébergée (paymentUrl) est réellement ouverte dans un
       // navigateur (SPA JS) — un simple appel API ne suffit pas à simuler le clic.
-      console.log(`  ⏳ statut obtenu: ${result.status} — ouvrez l'URL ci-dessous dans un navigateur pour déclencher la simulation :`);
+      console.log(`  statut obtenu: ${result.status} — ouvrez l'URL ci-dessous dans un navigateur pour déclencher la simulation :`);
       console.log(`     ${initResult.paymentUrl}`);
     } else {
-      console.log(`  ⚠️  statut obtenu: ${result.status} (attendu ${expected})`);
+      console.log(`  statut obtenu: ${result.status} (attendu ${expected})`);
     }
   } catch (e) {
-    console.log('  ❌ ERREUR');
+    console.log('  ERREUR');
     logErrorDetails(e, '     ');
   }
   console.log('');

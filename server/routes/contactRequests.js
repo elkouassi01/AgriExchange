@@ -22,12 +22,12 @@ const handleVendorReply = async (msg) => {
 
     // Confirmer au vendeur (WhatsApp + Email + in-app)
     const msgVendeur =
-      `✅ *VivriMarket* — Merci pour votre réponse !\n\n` +
+      `*VivriMarket* — Merci pour votre réponse !\n\n` +
       `Vous êtes maintenant en contact avec l'acheteur.\n` +
-      `Bonne transaction ! 🌾`;
+      `Bonne transaction !`;
     await notificationService.sendByPhone(
       phone,
-      '✅ Réponse enregistrée',
+      'Réponse enregistrée',
       msgVendeur,
       { channels: ['whatsapp', 'email', 'inapp'] }
     );
@@ -36,14 +36,14 @@ const handleVendorReply = async (msg) => {
     if (request.buyer_phone) {
       const ferme = request.seller_ferme_nom || 'le vendeur';
       const msgAcheteur =
-        `✅ *VivriMarket* — Le vendeur a confirmé !\n\n` +
+        `*VivriMarket* — Le vendeur a confirmé !\n\n` +
         `*${ferme}* est disponible pour votre commande de :\n` +
-        `📦 *${request.product_nom}*\n\n` +
+        `*${request.product_nom}*\n\n` +
         `Vous pouvez le contacter directement.\n` +
-        `Bonne transaction ! 🛒`;
+        `Bonne transaction !`;
       await notificationService.sendByPhone(
         request.buyer_phone,
-        '✅ Vendeur disponible',
+        'Vendeur disponible',
         msgAcheteur,
         { channels: ['whatsapp', 'email', 'inapp'] }
       ).catch(() => {});
@@ -69,17 +69,17 @@ const startContactRequestCron = () => {
 
          // Notifier le vendeur de la suspension (multi-canal)
          const msgSuspension =
-           `⚠️ *VivriMarket* — Étale suspendu\n\n` +
+           `*VivriMarket* — Étale suspendu\n\n` +
            `Bonjour *${req.seller_nom}*,\n\n` +
            `Vous n'avez pas répondu à une demande de contact dans les 24h.\n` +
            `Votre étale est *suspendu*.\n\n` +
-           `💸 L'acheteur a été remboursé de *300 FCFA* par VivriMarket.\n\n` +
+           `L'acheteur a été remboursé de *300 FCFA* par VivriMarket.\n\n` +
            `Pour être réactivé, contactez VivriMarket et réglez les *300 FCFA* de pénalité.\n` +
-           `📞 vivrimarket.com`;
+           `vivrimarket.com`;
 
          await notificationService.sendByPhone(
            req.seller_phone,
-           '⚠️ Étale suspendu',
+           'Étale suspendu',
            msgSuspension,
            { channels: ['whatsapp', 'email', 'inapp'] }
          ).catch(() => {});

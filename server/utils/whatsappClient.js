@@ -20,12 +20,12 @@ const attachListeners = (c) => {
   c.on('ready', () => {
     isReady = true;
     lastQr = null;
-    console.log('✅ WhatsApp VivriMarket connecté');
+    console.log('WhatsApp VivriMarket connecté');
   });
 
   c.on('disconnected', (reason) => {
     isReady = false;
-    console.warn('⚠️  WhatsApp déconnecté:', reason);
+    console.warn('WhatsApp déconnecté:', reason);
   });
 
   c.on('message', async (msg) => {

@@ -805,7 +805,7 @@ const sendTestNotification = async (req, res) => {
   try {
     await sendGeneric(
       to,
-      '✅ Test de notification — VivriMarket Admin',
+      'Test de notification — VivriMarket Admin',
       `<p>Bonjour <strong>${admin.nom || 'Admin'}</strong>,</p>
        <p>Ceci est un email de test envoyé depuis le panneau d'administration de VivriMarket.</p>
        <p>Si vous recevez cet email, la configuration SMTP est correcte.</p>

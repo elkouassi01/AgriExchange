@@ -3,6 +3,29 @@
 
 const { CinetPayClient, AuthenticationError } = require('cinetpay-js');
 
+// Le SDK avale la réponse HTTP réelle de /v1/oauth/login et ne remonte qu'un
+// message générique ("Authentication failed for country X"), ce qui masque la
+// vraie cause (IP non whitelistée, credentials invalides, compte suspendu...).
+// On rejoue l'appel une fois nous-mêmes pour logger le code/description exacts
+// de CinetPay côté serveur — jamais les credentials eux-mêmes.
+async function logAuthFailureDetail(cfg) {
+  try {
+    const baseUrl = cfg.env === 'sandbox' ? 'https://api.cinetpay.net' : 'https://api.cinetpay.co';
+    const res = await fetch(`${baseUrl}/v1/oauth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ api_key: cfg.api_key, api_password: cfg.api_password }),
+    });
+    const data = await res.json().catch(() => null);
+    console.error(
+      `[CinetPay] Authentification refusée (country=${cfg.country}, env=${cfg.env}) — HTTP ${res.status}:`,
+      data ? { code: data.code, status: data.status, description: data.description } : '(réponse illisible)',
+    );
+  } catch (probeErr) {
+    console.error('[CinetPay] Sondage de la cause d’échec a lui-même échoué :', probeErr.message);
+  }
+}
+
 let _cache = null;
 
 // La config vient de la table payment_providers (saisie admin). Si elle n'a pas
@@ -81,16 +104,26 @@ const initPayment = async (cfgIn, params) => {
     country: cfg.country,
   };
   if (phone) payload.clientPhoneNumber = phone;
-  const result = await client.payment.initialize(payload, cfg.country);
-  return { paymentUrl: result.paymentUrl, raw: result };
+  try {
+    const result = await client.payment.initialize(payload, cfg.country);
+    return { paymentUrl: result.paymentUrl, raw: result };
+  } catch (err) {
+    if (err instanceof AuthenticationError) await logAuthFailureDetail(cfg);
+    throw err;
+  }
 };
 
 const checkPayment = async (cfgIn, transactionId) => {
   const cfg = resolveCfg(cfgIn);
   const client = await getClient(cfgIn);
-  const result = await client.payment.getStatus(transactionId, cfg.country);
-  const accepted = result.status === 'SUCCESS';
-  return { accepted, raw: result };
+  try {
+    const result = await client.payment.getStatus(transactionId, cfg.country);
+    const accepted = result.status === 'SUCCESS';
+    return { accepted, raw: result };
+  } catch (err) {
+    if (err instanceof AuthenticationError) await logAuthFailureDetail(cfg);
+    throw err;
+  }
 };
 
 const testConnection = async (cfgIn) => {

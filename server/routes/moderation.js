@@ -5,6 +5,8 @@ const { protect, authorize } = require('../middlewares/auth');
 const mysqlUserRepository = require('../repositories/mysqlUserRepository');
 const notificationService = require('../utils/notificationService');
 const auditLog = require('../repositories/mysqlAuditLogRepository');
+const contactRequestRepo = require('../repositories/mysqlContactRequestRepository');
+const { sendPushToUsers } = require('../utils/pushNotificationService');
 
 // GET /api/v1/moderation/pending — liste des produits en attente
 router.get('/pending', protect, authorize(['admin']), async (req, res) => {
@@ -117,17 +119,28 @@ router.put('/:id/approve', protect, authorize(['admin']), async (req, res) => {
 
      // Notifier l'agriculteur (WhatsApp + Email + message in-app)
      const msg =
-       `✅ *VivriMarket — Denrée approuvée !*\n\n` +
+       `*VivriMarket — Denrée approuvée !*\n\n` +
        `Bonjour ${product.seller_nom},\n\n` +
        `Votre denrée *${product.nom}* a été approuvée par notre équipe et est maintenant visible sur la plateforme.\n\n` +
-       `Merci de votre confiance ! 🌿`;
+       `Merci de votre confiance !`;
 
      await notificationService.sendByPhone(
        product.seller_contact,
-       '✅ Denrée approuvée',
+       'Denrée approuvée',
        msg,
        { channels: ['whatsapp', 'email', 'inapp'] }
      ).catch(() => {});
+
+     // Push "Nouvelle récolte" aux acheteurs ayant déjà payé pour ce vendeur —
+     // proxy "intéressé", voir mysqlContactRequestRepository.getDistinctBuyerIdsForSeller.
+     contactRequestRepo.getDistinctBuyerIdsForSeller(product.seller_id).then((buyerIds) => {
+       if (!buyerIds.length) return;
+       sendPushToUsers(buyerIds, {
+         title: 'Nouvelle récolte disponible',
+         body: `${product.seller_nom} vient de publier "${product.nom}".`,
+         data: { type: 'new_harvest', productId: product.id },
+       });
+     }).catch(() => {});
 
     auditLog.logAction({
       adminId: req.user.id, adminNom: req.user.nom,
@@ -163,16 +176,16 @@ router.put('/:id/reject', protect, authorize(['admin']), async (req, res) => {
 
      // Notifier l'agriculteur (WhatsApp + Email + message in-app)
      const msg =
-       `❌ *VivriMarket — Denrée refusée*\n\n` +
+       `*VivriMarket — Denrée refusée*\n\n` +
        `Bonjour ${product.seller_nom},\n\n` +
        `Votre denrée *${product.nom}* n'a pas pu être validée.\n\n` +
-       (note ? `📝 Motif : ${note}\n\n` : '') +
+       (note ? `Motif : ${note}\n\n` : '') +
        `Vous pouvez modifier votre denrée et la soumettre à nouveau.\n` +
        `En cas de question, contactez notre support.`;
 
      await notificationService.sendByPhone(
        product.seller_contact,
-       '❌ Denrée refusée',
+       'Denrée refusée',
        msg,
        { channels: ['whatsapp', 'email', 'inapp'] }
      ).catch(() => {});

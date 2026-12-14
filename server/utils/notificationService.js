@@ -5,6 +5,7 @@ const { sendWhatsApp, isWhatsAppReady } = require('./whatsappClient');
 const emailService = require('./emailService');
 const mysqlMessageRepository = require('../repositories/mysqlMessageRepository');
 const mysqlUserRepository = require('../repositories/mysqlUserRepository');
+const { sendPushToUser } = require('./pushNotificationService');
 
 // Initialiser le service email au chargement du module
 emailService.initializeEmail();
@@ -142,7 +143,7 @@ const sendOTPNotification = async (userId, phone, email, otp, options = {}) => {
     try {
       const whatsappNumber = formatPhoneForWhatsApp(phone);
       if (whatsappNumber && (await isWhatsAppReady())) {
-        const message = `🔐 *AgriExchange*\n\nBonjour ${userName},\nVotre code de vérification est : *${otp}*\n\n⚠️ Ne partagez jamais ce code.\nValide pendant ${expiryMinutes} minutes.`;
+        const message = `*AgriExchange*\n\nBonjour ${userName},\nVotre code de vérification est : *${otp}*\n\nNe partagez jamais ce code.\nValide pendant ${expiryMinutes} minutes.`;
         await sendWhatsApp(whatsappNumber, message);
         results.whatsapp.success = true;
         console.log(`[Notification] OTP WhatsApp envoyé à ${phone}`);
@@ -170,7 +171,7 @@ const sendOTPNotification = async (userId, phone, email, otp, options = {}) => {
   // 3. Sauvegarder dans la messagerie in-app (system message)
   if (userId) {
     try {
-      const messageText = `🔐 Votre code de vérification : ${otp}\n\nCe code est valide pendant ${expiryMinutes} minutes.`;
+      const messageText = `Votre code de vérification : ${otp}\n\nCe code est valide pendant ${expiryMinutes} minutes.`;
       await saveSystemMessage(userId, messageText, {
         type: NOTIFICATION_TYPES.OTP,
         otp: otp,
@@ -197,6 +198,7 @@ const sendNotification = async (userId, { phone, email }, subject, message, opti
     whatsapp: { success: false, error: null },
     email: { success: false, error: null },
     inApp: { success: false, error: null },
+    push: { success: false, error: null },
   };
 
   // WhatsApp
@@ -234,6 +236,12 @@ const sendNotification = async (userId, { phone, email }, subject, message, opti
     }
   }
 
+  // Push (mobile) — best-effort, ne lève jamais (voir pushNotificationService).
+  if (userId && options.channels?.includes('push')) {
+    await sendPushToUser(userId, { title: subject, body: message, data: options.data || {} });
+    results.push.success = true;
+  }
+
   return results;
 };
 
@@ -241,7 +249,7 @@ const sendNotification = async (userId, { phone, email }, subject, message, opti
  * Envoyer notification de sponsorship activé (multi-canal)
  */
 const sendSponsorActivated = async (userId, phone, email, productName, sponsorDays) => {
-  const subject = '✅ Sponsoring activé';
+  const subject = 'Sponsoring activé';
   const message = `Félicitations !\n\nVotre produit "${productName}" est maintenant sponsorisé pour ${sponsorDays} jours.\n\nVotre produit sera mis en avant sur la plateforme et visible par plus d'acheteurs.`;
 
   return sendNotification(userId, { phone, email }, subject, message, {
@@ -254,7 +262,7 @@ const sendSponsorActivated = async (userId, phone, email, productName, sponsorDa
  * Prévenir un vendeur que son sponsoring payant expire bientôt (rappel de renouvellement)
  */
 const sendSponsorExpiringSoon = async (userId, phone, email, productName, endDate) => {
-  const subject = '⏰ Votre sponsoring expire bientôt';
+  const subject = 'Votre sponsoring expire bientôt';
   const dateStr = new Date(endDate).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long' });
   const message = `Le sponsoring de votre produit "${productName}" expire le ${dateStr}.\n\nRenouvelez-le dès maintenant pour rester en tête des résultats et continuer à gagner en visibilité.`;
 

@@ -35,10 +35,10 @@ async function main() {
   `;
 
   const providers = [
-    ['cinetpay',        'CinetPay',           '💳', 'Paiement mobile money & cartes — CI et Afrique Ouest', 1, 1],
-    ['cinetpay_legacy', 'CinetPay (Legacy)',   '🏦', 'Ancienne API CinetPay — apikey + site_id',             0, 2],
-    ['paydunya',        'PayDunya',            '🔵', 'Passerelle de paiement Afrique Ouest',                 0, 3],
-    ['stripe',          'Stripe',              '⚡', 'Paiement international par carte bancaire',            0, 4],
+    ['cinetpay',        'CinetPay',           '', 'Paiement mobile money & cartes — CI et Afrique Ouest', 1, 1],
+    ['cinetpay_legacy', 'CinetPay (Legacy)',   '', 'Ancienne API CinetPay — apikey + site_id',             0, 2],
+    ['paydunya',        'PayDunya',            '', 'Passerelle de paiement Afrique Ouest',                 0, 3],
+    ['stripe',          'Stripe',              '', 'Paiement international par carte bancaire',            0, 4],
   ];
 
   for (const r of providers) await query(meta, r);

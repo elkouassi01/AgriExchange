@@ -57,7 +57,7 @@ const createTransport = () => {
 // Template email OTP
 const getOTPTemplate = (otp, userNom, expiryMinutes = 10) => {
   return {
-    subject: `🔐 Code de vérification AgriExchange - ${otp}`,
+    subject: `Code de vérification AgriExchange - ${otp}`,
     html: `
       <!DOCTYPE html>
       <html>
@@ -77,7 +77,7 @@ const getOTPTemplate = (otp, userNom, expiryMinutes = 10) => {
         <body>
           <div class="container">
             <div class="header">
-              <div class="logo">🌱 AgriExchange</div>
+              <div class="logo">AgriExchange</div>
               <div>Vérification de votre compte</div>
             </div>
             
@@ -89,7 +89,7 @@ const getOTPTemplate = (otp, userNom, expiryMinutes = 10) => {
               <p style="margin: 0.5rem 0 0 0; color: #64748b; font-size: 0.875rem;">Code valide pendant ${expiryMinutes} minutes</p>
             </div>
             
-            <p><strong>⚠️ Ne partagez jamais ce code avec personne.</strong></p>
+            <p><strong>Ne partagez jamais ce code avec personne.</strong></p>
             <p>Si vous n'avez pas demandé ce code,ignorez cet email.</p>
             
             <div class="footer">
@@ -101,13 +101,13 @@ const getOTPTemplate = (otp, userNom, expiryMinutes = 10) => {
       </html>
     `,
     text: `
-      🔐 Code de vérification AgriExchange
+      Code de vérification AgriExchange
 
       Bonjour ${userNom},
 
       Votre code de vérification est : ${otp}
 
-      ⚠️  Ne partagez jamais ce code avec personne.
+      Ne partagez jamais ce code avec personne.
       Ce code est valide pendant ${expiryMinutes} minutes.
 
       Si vous n'avez pas demandé ce code, ignorez cet email.
@@ -139,7 +139,7 @@ const getGenericTemplate = (subject, htmlContent, textContent) => {
         <body>
           <div class="container">
             <div class="header">
-              <div class="logo">🌱 AgriExchange</div>
+              <div class="logo">AgriExchange</div>
             </div>
             <div class="content">${htmlContent}</div>
             <div class="footer">

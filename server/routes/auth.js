@@ -323,7 +323,7 @@ router.post('/forgot-password', otpRateLimit, async (req, res) => {
       }
 
       const msg =
-        `🔐 *VivriMarket* — Réinitialisation de mot de passe\n\n` +
+        `*VivriMarket* — Réinitialisation de mot de passe\n\n` +
         `Votre code de réinitialisation est : *${otp}*\n\n` +
         `Ce code expire dans *10 minutes*.\n` +
         `Ne le partagez avec personne.`;
@@ -509,21 +509,21 @@ router.post('/welcome-visitor', async (req, res) => {
   }
 
   const message =
-    `🌿 *Bienvenue chez VivriMarket !* Merci de votre visite !\n\n` +
+    `*Bienvenue chez VivriMarket !* Merci de votre visite !\n\n` +
     `Bonjour à vous ! C'est un plaisir de vous compter parmi nos visiteurs.\n\n` +
     `Merci de l'intérêt que vous portez à *VivriMarket*.\n` +
     `Vous faites désormais partie de notre communauté.\n\n` +
     `Vous recevrez bientôt des nouvelles exclusives de notre part.\n` +
     `En attendant, n'hésitez pas à visiter notre site pour découvrir nos derniers articles.\n\n` +
-    `Cordialement,\n*L'équipe VivriMarket* 🌾`;
+    `Cordialement,\n*L'équipe VivriMarket*`;
 
   try {
     // Envoyer message de bienvenue (WhatsApp + Email si fourni)
     const result = await notificationService.sendNotification(
       null, // Pas d'userId pour un visiteur
       { phone, email },
-      '🌿 Bienvenue chez AgriMarket !',
-      `Bonjour à vous ! C'est un plaisir de vous compter parmi nos visiteurs.\n\nMerci de l'intérêt que vous portez à AgriMarket.\nVous faites désormais partie de notre communauté.\n\nVous recevrez bientôt des nouvelles exclusives de notre part.\nCordialement,\nL'équipe AgriMarket 🌾`,
+      'Bienvenue chez AgriMarket !',
+      `Bonjour à vous ! C'est un plaisir de vous compter parmi nos visiteurs.\n\nMerci de l'intérêt que vous portez à AgriMarket.\nVous faites désormais partie de notre communauté.\n\nVous recevrez bientôt des nouvelles exclusives de notre part.\nCordialement,\nL'équipe AgriMarket`,
       {
         channels: ['whatsapp', 'email'],
         type: 'welcome',

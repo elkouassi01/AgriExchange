@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { protect } = require('../middlewares/auth');
 const repo = require('../repositories/mysqlReviewRepository');
+const { sendPushToUser } = require('../utils/pushNotificationService');
 
 // GET /api/v1/reviews/seller/:sellerId — public
 router.get('/seller/:sellerId', async (req, res) => {
@@ -36,6 +37,13 @@ router.post('/seller/:sellerId', protect, async (req, res) => {
 
   try {
     const review = await repo.upsertReview(sellerId, reviewerId, rating, comment);
+
+    sendPushToUser(sellerId, {
+      title: 'Nouvel avis',
+      body: `Vous avez reçu un avis ${rating}★${comment ? ' : "' + comment.slice(0, 80) + '"' : '.'}`,
+      data: { type: 'new_review', sellerId },
+    }).catch(() => {});
+
     return res.status(201).json({ success: true, review });
   } catch (err) {
     console.error('[reviews POST]', err);

@@ -6,7 +6,7 @@ const authMiddleware = require('../middlewares/authMiddleware');
 const { body, param, query } = require('express-validator');
 const handleValidationErrors = require('../middlewares/validationMiddleware');
 
-// 🔐 Middleware global de protection et d'authorisation
+// Middleware global de protection et d'authorisation
 router.use(authMiddleware.protect);
 router.use(authMiddleware.authorize('admin'));
 
@@ -20,7 +20,7 @@ router.use(rateLimit({
   },
 }));
 
-// ✅ Validation commune
+// Validation commune
 const validateId = [
   param('id')
     .notEmpty().withMessage('ID requis')
@@ -58,7 +58,7 @@ const validateCreateUser = [
   handleValidationErrors
 ];
 
-// 🔄 Validation pour les updates utilisateur
+// Validation pour les updates utilisateur
 const validateUserUpdate = [
   body('nom')
     .optional()
@@ -78,16 +78,16 @@ const validateUserUpdate = [
   handleValidationErrors
 ];
 
-// 📊 Dashboard Admin
+// Dashboard Admin
 router.get('/dashboard', adminController.getDashboardStats);
 
-// 🖥️ Statut système
+// Statut système
 router.get('/system-status', adminController.getSystemStatus);
 
-// 📧 Test notification
+// Test notification
 router.post('/test-notification', adminController.sendTestNotification);
 
-// 👥 Gestion des utilisateurs
+// Gestion des utilisateurs
 router.get('/users',
   validatePagination,
   [
@@ -147,12 +147,12 @@ router.get('/users/:id/activity',
   adminController.getUserActivity
 );
 
-// 🧹 Nettoyage des champs obsolètes (fonction non implémentée)
+// Nettoyage des champs obsolètes (fonction non implémentée)
 // router.post('/users/cleanup-obsolete-fields', 
 //   adminController.cleanupObsoleteFields
 // );
 
-// 💰 Gestion des transactions
+// Gestion des transactions
 router.get('/transactions/stats', adminController.getTransactionStats);
 
 router.get('/transactions',
@@ -171,7 +171,7 @@ router.get('/transactions',
   adminController.getTransactions
 );
 
-// 📦 Gestion des abonnements
+// Gestion des abonnements
 router.get('/abonnements',
   validatePagination,
   [
@@ -192,10 +192,10 @@ router.get('/abonnements',
   adminController.getSubscriptions
 );
 
-// 📋 Audit logs
+// Audit logs
 router.get('/audit-logs', validatePagination, adminController.getAuditLogs);
 
-// 📱 WhatsApp — reconnexion depuis l'admin (au lieu de lire le QR dans les logs serveur)
+// WhatsApp — reconnexion depuis l'admin (au lieu de lire le QR dans les logs serveur)
 const whatsappClient = require('../utils/whatsappClient');
 
 router.get('/whatsapp/qr', async (req, res) => {

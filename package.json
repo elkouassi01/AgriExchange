@@ -13,6 +13,10 @@
   "engines": {
     "node": "18.x"
   },
+  "nodemonConfig": {
+    "watch": ["server"],
+    "ext": "js,mjs,cjs,json"
+  },
   "dependencies": {
     "africastalking": "^0.7.9",
     "bcryptjs": "^3.0.2",

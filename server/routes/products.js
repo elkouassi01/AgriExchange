@@ -8,6 +8,11 @@ const mysqlProductRepository = require('../repositories/mysqlProductRepository')
 const sponsoredRepo = require('../repositories/mysqlSponsoredRepository');
 const mysqlUserRepository = require('../repositories/mysqlUserRepository');
 const notificationService = require('../utils/notificationService');
+const { sendPushToUser } = require('../utils/pushNotificationService');
+
+// Seuil sous lequel on prévient le vendeur que son stock s'épuise — 0 est déjà
+// "épuisé" (autre situation), on vise le nudge juste avant.
+const LOW_STOCK_THRESHOLD = 2;
 const { isMysql } = require('../utils/authHelpers');
 
 const paymentService = require('../utils/paymentService');
@@ -121,16 +126,16 @@ router.post('/add', protect, authorize(['agriculteur', 'farmer']), upload.single
       const admins = await mysqlUserRepository.getAdmins().catch(() => []);
       const sellerNom = req.user.nom || req.user.name || 'un agriculteur';
       const adminMessage =
-        `📦 Nouvelle denrée soumise\n\n` +
+        `Nouvelle denrée soumise\n\n` +
         `Denrée : ${payload.nom}\n` +
         `Agriculteur : ${sellerNom}\n` +
         `Prix : ${Number(payload.prix).toLocaleString('fr-FR')} FCFA\n\n` +
-        `📋 Panel admin : https://vivrimarket.com/admin/moderation`;
+        `Panel admin : https://vivrimarket.com/admin/moderation`;
 
       for (const admin of admins) {
         await notificationService.sendByPhone(
           admin.contact,
-          '🌿 Nouvelle denrée en attente',
+          'Nouvelle denrée en attente',
           adminMessage,
           { channels: ['whatsapp', 'email', 'inapp'] }
         ).catch(err => console.error('[NotifyAdmin]', err.message));
@@ -595,7 +600,7 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-router.put('/:id', protect, authorize(['agriculteur', 'farmer']), async (req, res) => {
+router.put('/:id', protect, authorize(['agriculteur', 'farmer']), upload.single('imageFile'), async (req, res) => {
   try {
     const sellerId = req.user.id || req.user._id;
 
@@ -629,6 +634,14 @@ router.put('/:id', protect, authorize(['agriculteur', 'farmer']), async (req, re
           code: 'PRODUCT_NOT_FOUND',
           message: "Denrée introuvable ou vous n'êtes pas autorisé à la modifier"
         });
+      }
+
+      if (Number.isInteger(updates.stock) && updates.stock > 0 && updates.stock <= LOW_STOCK_THRESHOLD) {
+        sendPushToUser(sellerId, {
+          title: 'Produit bientôt indisponible',
+          body: `Il ne reste plus que ${updates.stock} ${updatedProduct.unite || 'unité(s)'} pour "${updatedProduct.nom}".`,
+          data: { type: 'low_stock', productId: updatedProduct.id },
+        }).catch(() => {});
       }
 
       return res.json({

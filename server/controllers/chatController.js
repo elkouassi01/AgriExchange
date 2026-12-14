@@ -2,31 +2,42 @@ const mysqlMessageRepository = require('../repositories/mysqlMessageRepository')
 const mysqlUserRepository = require('../repositories/mysqlUserRepository');
 const { isMysql } = require('../utils/authHelpers');
 const Message = require('../models/Message');
+const { sendPushToUser } = require('../utils/pushNotificationService');
 
 exports.envoyerMessage = async (req, res) => {
   try {
     const { produitId, receiverId, texte } = req.body;
     const senderId = req.user.id || req.user._id;
 
-    if (!produitId || !receiverId || !texte) {
-      return res.status(400).json({ success: false, error: "Données manquantes (produitId, receiverId, texte)" });
+    // produitId est optionnel — une conversation générale (hors fiche produit) n'en a
+    // pas, comme pour l'event socket 'send_message' équivalent (server/server.js).
+    if (!receiverId || !texte) {
+      return res.status(400).json({ success: false, error: "Données manquantes (receiverId, texte)" });
     }
 
     const payload = {
       senderId,
       receiverId,
-      produitId,
+      produitId: produitId || null,
       texte,
     };
 
     const message = isMysql()
       ? await mysqlMessageRepository.sendMessage(payload)
       : await Message.create({
-          produitId,
+          produitId: produitId || null,
           sender: senderId,
           receiver: receiverId,
           texte,
         });
+
+    mysqlUserRepository.findUserById(senderId).then((sender) => {
+      sendPushToUser(receiverId, {
+        title: `${sender?.nom || 'Nouveau message'}`,
+        body: texte.slice(0, 120),
+        data: { type: 'new_message', otherUserId: senderId },
+      }).catch(() => {});
+    }).catch(() => {});
 
     return res.status(201).json({ success: true, message });
   } catch (error) {

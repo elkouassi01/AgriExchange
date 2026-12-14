@@ -66,7 +66,7 @@ router.post('/cinetpay-notify', async (req, res) => {
     }
 
     const paid = result.accepted;
-    console.log('[CinetPay Notify]', txId, '→', result.raw?.status, paid ? '✅ PAYÉ' : '⏳ NON PAYÉ');
+    console.log('[CinetPay Notify]', txId, '→', result.raw?.status, paid ? 'PAYÉ' : 'NON PAYÉ');
 
     if (!paid) return;
 
@@ -150,7 +150,7 @@ router.post('/cinetpay-notify', async (req, res) => {
       [txId]
     );
 
-    console.log('[CinetPay Notify] ✅ Utilisateur créé:', reg.email, '| rôle:', reg.role, '| formule:', reg.formule);
+    console.log('[CinetPay Notify] Utilisateur créé:', reg.email, '| rôle:', reg.role, '| formule:', reg.formule);
   } catch (err) {
     console.error('[CinetPay Notify] Erreur:', err.message);
   }

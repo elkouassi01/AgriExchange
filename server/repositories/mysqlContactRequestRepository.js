@@ -184,6 +184,24 @@ const getPendingRefunds = async () => {
   return rows;
 };
 
+// Acheteurs distincts ayant déjà payé pour débloquer le contact de ce vendeur —
+// sert de proxy "intéressé par ce vendeur" pour la notif "nouvelle récolte"
+// (voir routes/moderation.js), sans construire un vrai système de "suivi".
+const getDistinctBuyerIdsForSeller = async (sellerId) => {
+  await ensureTables();
+  const pool = getMysqlPool();
+  const [rows] = await pool.query(
+    `SELECT DISTINCT u.id AS buyer_id
+     FROM contact_requests cr
+     JOIN users u
+       ON (cr.buyer_email IS NOT NULL AND LOWER(u.email) = LOWER(cr.buyer_email))
+       OR (cr.buyer_phone IS NOT NULL AND u.contact = cr.buyer_phone)
+     WHERE cr.seller_id = ?`,
+    [sellerId],
+  );
+  return rows.map((r) => r.buyer_id);
+};
+
 module.exports = {
   ensureTables,
   createContactRequest,
@@ -196,4 +214,5 @@ module.exports = {
   markRefunded,
   suspendSeller,
   getPendingRefunds,
+  getDistinctBuyerIdsForSeller,
 };

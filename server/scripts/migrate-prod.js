@@ -23,7 +23,7 @@ const DB_CONFIG = {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const ok  = (msg) => console.log(`  \x1b[32m✓\x1b[0m  ${msg}`);
-const warn = (msg) => console.log(`  \x1b[33m⚠\x1b[0m  ${msg}`);
+const warn = (msg) => console.log(`  \x1b[33m!\x1b[0m  ${msg}`);
 const info = (msg) => console.log(`  \x1b[36m→\x1b[0m  ${msg}`);
 const err  = (msg) => console.log(`  \x1b[31m✗\x1b[0m  ${msg}`);
 
@@ -385,10 +385,10 @@ async function run() {
 
   console.log('');
   if (allOk) {
-    console.log('\x1b[32m\x1b[1m✅  Migration terminée avec succès — serveur prêt.\x1b[0m\n');
+    console.log('\x1b[32m\x1b[1mMigration terminée avec succès — serveur prêt.\x1b[0m\n');
     process.exit(0);
   } else {
-    console.log('\x1b[31m\x1b[1m❌  Certains éléments sont manquants — vérifiez les erreurs ci-dessus.\x1b[0m\n');
+    console.log('\x1b[31m\x1b[1mCertains éléments sont manquants — vérifiez les erreurs ci-dessus.\x1b[0m\n');
     process.exit(1);
   }
 }
