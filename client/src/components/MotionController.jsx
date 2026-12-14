@@ -30,6 +30,7 @@ const RISE = [
   '.profil-wrap',
   '.apf-section',
   '.set-panel',
+  '.form-section',
   '.site-footer__col',
 ];
 

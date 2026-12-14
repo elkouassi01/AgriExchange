@@ -514,3 +514,60 @@
     animation: mo-fade 0.3s ease-out both;
   }
 }
+
+/* ============================================================
+   Derniers écrans : lightbox, contact vendeur, avis, tableaux admin, échec de paiement
+   ============================================================ */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Lightbox : voile qui s'installe, photo qui se pose */
+  .pg-lightbox {
+    animation: mo-fade 0.2s ease-out both;
+  }
+
+  .pg-lightbox__img {
+    animation: mo-modal 0.35s var(--ease) both;
+  }
+
+  /* Coordonnées du vendeur : la carte apparaît dès que l'accès est accordé */
+  .seller-contact {
+    animation: mo-card-settle 0.55s var(--ease) both;
+  }
+
+  /* Avis : les lignes arrivent l'une après l'autre */
+  .sr-list > * {
+    animation: mo-rise 0.4s var(--ease) backwards;
+  }
+
+  .sr-list > :nth-child(2) { animation-delay: 0.05s; }
+  .sr-list > :nth-child(3) { animation-delay: 0.1s; }
+  .sr-list > :nth-child(4) { animation-delay: 0.15s; }
+  .sr-list > :nth-child(n+5) { animation-delay: 0.2s; }
+
+  /* Tableaux admin : lignes en fondu décalé (opacité seule, pour ne pas gêner la mise en page) */
+  .up-table tbody tr,
+  .tx-table tbody tr {
+    animation: mo-fade 0.3s ease-out backwards;
+  }
+
+  .up-table tbody tr:nth-child(2), .tx-table tbody tr:nth-child(2) { animation-delay: 0.03s; }
+  .up-table tbody tr:nth-child(3), .tx-table tbody tr:nth-child(3) { animation-delay: 0.06s; }
+  .up-table tbody tr:nth-child(4), .tx-table tbody tr:nth-child(4) { animation-delay: 0.09s; }
+  .up-table tbody tr:nth-child(5), .tx-table tbody tr:nth-child(5) { animation-delay: 0.12s; }
+  .up-table tbody tr:nth-child(6), .tx-table tbody tr:nth-child(6) { animation-delay: 0.15s; }
+  .up-table tbody tr:nth-child(n+7), .tx-table tbody tr:nth-child(n+7) { animation-delay: 0.18s; }
+
+  /* Connexion admin : la carte se pose */
+  .admin-login-card {
+    animation: mo-card-settle 0.6s var(--ease) 0.1s both;
+  }
+
+  /* Paiement échoué : la carte se pose, l'icône tremble une fois */
+  .pf-card {
+    animation: mo-card-settle 0.6s var(--ease) both;
+  }
+
+  .pf-icon {
+    animation: mo-shake 0.45s ease-in-out 0.5s 1 both;
+  }
+}
