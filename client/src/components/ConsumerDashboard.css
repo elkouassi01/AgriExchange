@@ -405,3 +405,11 @@
   .cd-actions   { grid-template-columns: 1fr; }
   .cd-contact-row__right { display: none; }
 }
+
+.cd-stat,
+.cd-stat__body { min-width: 0; }
+
+@media (max-width: 480px) {
+  .cd-stats { grid-template-columns: minmax(0, 1fr); }
+  .cd-stat:last-child { grid-column: auto; }
+}

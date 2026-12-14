@@ -258,8 +258,8 @@ const EditProductForm = () => {
   // ── Rendus de garde ──────────────────────────────────────────────────────
   if (userLoading || fetchLoading) {
     return (
-      <div className="loading-overlay">
-        <div className="loading-spinner" />
+      <div className="apf-overlay">
+        <div className="apf-spinner" />
         <span style={{ marginLeft: "1rem", color: "var(--primary-glow)" }}>Chargement...</span>
       </div>
     );
@@ -267,10 +267,10 @@ const EditProductForm = () => {
 
   if (user && user.role !== "agriculteur" && user.role !== "farmer") {
     return (
-      <div className="error-container">
+      <div className="apf-error-page">
         <h2>Accès non autorisé</h2>
         <p>Cette fonctionnalité est réservée aux agriculteurs.</p>
-        <button className="btn" onClick={() => navigate("/")}>Retour à l'accueil</button>
+        <button className="apf-btn" onClick={() => navigate("/")}>Retour à l'accueil</button>
       </div>
     );
   }
@@ -278,37 +278,37 @@ const EditProductForm = () => {
   // ── Rendu principal ──────────────────────────────────────────────────────
   return (
     <div className="add-product-form">
-      <div className="form-header">
+      <div className="apf-header">
         <h2>Modifier la denrée</h2>
-        <p className="form-subtitle">Mettez à jour les informations de votre denrée agricole</p>
+        <p className="apf-subtitle">Mettez à jour les informations de votre denrée agricole</p>
       </div>
 
-      {error && <div className="alert error"><strong>Erreur :</strong> {error}</div>}
+      {error && <div className="apf-alert apf-alert-error"><strong>Erreur :</strong> {error}</div>}
       {success && (
-        <div className="alert success">
+        <div className="apf-alert apf-alert-success">
           <strong>Succès :</strong> Denrée modifiée avec succès ! Redirection en cours…
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="product-form">
+      <form onSubmit={handleSubmit} className="apf-form">
 
         {/* Informations principales */}
-        <div className="form-section">
-          <div className="section-header">
-            <span className="section-icon"><ClipboardList size={22} aria-hidden="true" /></span>
-            <h3 className="section-title">Informations principales</h3>
+        <div className="apf-section">
+          <div className="apf-section-header">
+            <span className="apf-section-icon"><ClipboardList size={22} aria-hidden="true" /></span>
+            <h3 className="apf-section-title">Informations principales</h3>
           </div>
-          <div className="form-grid">
-            <div className="form-group">
-              <label htmlFor="nom" className="label-required">Nom de la denrée</label>
-              <input id="nom" name="nom" type="text" className="form-control"
+          <div className="apf-grid">
+            <div className="apf-group">
+              <label htmlFor="nom" className="apf-required">Nom de la denrée</label>
+              <input id="nom" name="nom" type="text" className="apf-control"
                 value={formData.nom} onChange={handleChange} required
                 placeholder="Ex: Tomates Bio, Pommes Golden..." />
-              {validationErrors.nom && <span className="field-error">{validationErrors.nom}</span>}
+              {validationErrors.nom && <span className="apf-error-text">{validationErrors.nom}</span>}
             </div>
-            <div className="form-group">
-              <label htmlFor="categorie" className="label-required">Catégorie</label>
-              <select id="categorie" name="categorie" className="form-control"
+            <div className="apf-group">
+              <label htmlFor="categorie" className="apf-required">Catégorie</label>
+              <select id="categorie" name="categorie" className="apf-control"
                 value={formData.categorie} onChange={handleChange} required>
                 <option value="fruits">Fruits</option>
                 <option value="légumes">Légumes</option>
@@ -319,9 +319,9 @@ const EditProductForm = () => {
                 <option value="autres">Autres</option>
               </select>
             </div>
-            <div className="form-group">
-              <label htmlFor="etat" className="label-required">État de la denrée</label>
-              <select id="etat" name="etat" className="form-control"
+            <div className="apf-group">
+              <label htmlFor="etat" className="apf-required">État de la denrée</label>
+              <select id="etat" name="etat" className="apf-control"
                 value={formData.etat} onChange={handleChange} required>
                 <option value="frais">Frais</option>
                 <option value="sec">Sec</option>
@@ -333,30 +333,30 @@ const EditProductForm = () => {
               </select>
             </div>
           </div>
-          <div className="form-group">
+          <div className="apf-group">
             <label htmlFor="description">Description de la denrée</label>
-            <textarea id="description" name="description" className="form-control"
+            <textarea id="description" name="description" className="apf-control"
               value={formData.description} onChange={handleChange} rows="4"
               placeholder="Décrivez votre denrée (qualité, variété, méthode de production...)" />
           </div>
         </div>
 
         {/* Stock & Prix */}
-        <div className="form-section">
-          <div className="section-header">
-            <span className="section-icon"><Banknote size={22} aria-hidden="true" /></span>
-            <h3 className="section-title">Stock et Prix</h3>
+        <div className="apf-section">
+          <div className="apf-section-header">
+            <span className="apf-section-icon"><Banknote size={22} aria-hidden="true" /></span>
+            <h3 className="apf-section-title">Stock et Prix</h3>
           </div>
-          <div className="form-grid">
-            <div className="form-group">
-              <label htmlFor="stock" className="label-required">Quantité en stock</label>
-              <input id="stock" name="stock" type="number" className="form-control"
+          <div className="apf-grid">
+            <div className="apf-group">
+              <label htmlFor="stock" className="apf-required">Quantité en stock</label>
+              <input id="stock" name="stock" type="number" className="apf-control"
                 min="0" value={formData.stock} onChange={handleChange} required placeholder="0" />
-              {validationErrors.stock && <span className="field-error">{validationErrors.stock}</span>}
+              {validationErrors.stock && <span className="apf-error-text">{validationErrors.stock}</span>}
             </div>
-            <div className="form-group">
-              <label htmlFor="unite" className="label-required">Unité de vente</label>
-              <select id="unite" name="unite" className="form-control"
+            <div className="apf-group">
+              <label htmlFor="unite" className="apf-required">Unité de vente</label>
+              <select id="unite" name="unite" className="apf-control"
                 value={formData.unite} onChange={handleChange} required>
                 <option value="kg">Kilogramme (kg)</option>
                 <option value="litre">Litre</option>
@@ -367,48 +367,48 @@ const EditProductForm = () => {
                 <option value="autre">Autre</option>
               </select>
             </div>
-            <div className="form-group">
-              <label htmlFor="prix" className="label-required">Prix (FCFA)</label>
-              <input id="prix" name="prix" type="number" className="form-control"
+            <div className="apf-group">
+              <label htmlFor="prix" className="apf-required">Prix (FCFA)</label>
+              <input id="prix" name="prix" type="number" className="apf-control"
                 step="0.01" min="0.01" value={formData.prix} onChange={handleChange}
                 required placeholder="0.00" />
-              {validationErrors.prix && <span className="field-error">{validationErrors.prix}</span>}
+              {validationErrors.prix && <span className="apf-error-text">{validationErrors.prix}</span>}
             </div>
           </div>
         </div>
 
         {/* Caractéristiques */}
-        <div className="form-section">
-          <div className="section-header">
-            <span className="section-icon"><BarChart3 size={22} aria-hidden="true" /></span>
-            <h3 className="section-title">Caractéristiques</h3>
+        <div className="apf-section">
+          <div className="apf-section-header">
+            <span className="apf-section-icon"><BarChart3 size={22} aria-hidden="true" /></span>
+            <h3 className="apf-section-title">Caractéristiques</h3>
           </div>
-          <div className="form-grid">
-            <div className="form-group">
+          <div className="apf-grid">
+            <div className="apf-group">
               <label htmlFor="dateRecolte">Date de récolte</label>
-              <input id="dateRecolte" name="dateRecolte" type="text" className="form-control"
+              <input id="dateRecolte" name="dateRecolte" type="text" className="apf-control"
                 value={formData.dateRecolte} onChange={handleDateInput}
                 placeholder="jj/mm/aaaa" maxLength={10} />
-              {validationErrors.dateRecolte && <span className="field-error">{validationErrors.dateRecolte}</span>}
+              {validationErrors.dateRecolte && <span className="apf-error-text">{validationErrors.dateRecolte}</span>}
             </div>
-            <div className="form-group">
+            <div className="apf-group">
               <label htmlFor="mensurations">Mensurations / Calibre</label>
-              <input id="mensurations" name="mensurations" type="text" className="form-control"
+              <input id="mensurations" name="mensurations" type="text" className="apf-control"
                 value={formData.mensurations} onChange={handleChange}
                 placeholder="Ex: Calibre 60-80mm, Poids moyen 150g..." />
             </div>
           </div>
-          <div className="form-grid">
-            <div className="form-group">
+          <div className="apf-grid">
+            <div className="apf-group">
               <label htmlFor="tags">Tags</label>
-              <input id="tags" name="tags" type="text" className="form-control"
+              <input id="tags" name="tags" type="text" className="apf-control"
                 value={Array.isArray(formData.tags) ? formData.tags.join(", ") : formData.tags}
                 onChange={handleTagsChange} placeholder="bio, local, de saison, sans pesticides..." />
               <small>Séparez les tags par des virgules</small>
             </div>
-            <div className="form-group">
+            <div className="apf-group">
               <label htmlFor="certifications">Certifications</label>
-              <input id="certifications" name="certifications" type="text" className="form-control"
+              <input id="certifications" name="certifications" type="text" className="apf-control"
                 value={Array.isArray(formData.certifications) ? formData.certifications.join(", ") : formData.certifications}
                 onChange={handleCertificationsChange}
                 placeholder="bio, AOP, label rouge, commerce équitable..." />
@@ -418,27 +418,27 @@ const EditProductForm = () => {
         </div>
 
         {/* Image principale */}
-        <div className="form-section">
-          <div className="section-header">
-            <span className="section-icon"><ImageIcon size={22} aria-hidden="true" /></span>
-            <h3 className="section-title">Image de la denrée</h3>
+        <div className="apf-section">
+          <div className="apf-section-header">
+            <span className="apf-section-icon"><ImageIcon size={22} aria-hidden="true" /></span>
+            <h3 className="apf-section-title">Image de la denrée</h3>
           </div>
-          <div className="form-group">
+          <div className="apf-group">
             <label htmlFor="imageUrl">URL de l'image (optionnel)</label>
-            <input id="imageUrl" name="imageUrl" type="url" className="form-control"
+            <input id="imageUrl" name="imageUrl" type="url" className="apf-control"
               value={formData.imageUrl} onChange={handleChange}
               placeholder="https://example.com/image.jpg" />
             <small>Ou téléchargez une nouvelle image ci-dessous</small>
           </div>
-          <div className={`image-upload-area ${isDragging ? "dragging" : ""}`}
+          <div className={`apf-upload-area ${isDragging ? "apf-dragging" : ""}`}
             onClick={handleUploadClick} onDragOver={handleDragOver}
             onDragLeave={handleDragLeave} onDrop={handleDrop} style={{ cursor: "pointer" }}>
             <input ref={fileInputRef} type="file"
               accept="image/jpeg, image/jpg, image/png, image/webp"
               onChange={handleFileSelect} style={{ display: "none" }} />
             {imagePreview ? (
-              <div className="image-preview-container">
-                <img src={imagePreview} alt="Aperçu" className="image-preview" />
+              <div className="apf-preview-wrap">
+                <img src={imagePreview} alt="Aperçu" className="apf-preview" />
                 {existingImageUrl && (
                   <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: "0.5rem 0 0" }}>
                     Image actuelle — cliquez pour en changer
@@ -453,26 +453,26 @@ const EditProductForm = () => {
               </div>
             ) : (
               <>
-                <div className="upload-icon"><UploadCloud size={40} aria-hidden="true" /></div>
-                <div className="upload-text">Cliquez pour parcourir ou glissez-déposez une image</div>
-                <div className="upload-hint">Formats supportés : JPEG, PNG, WEBP (max. 5 Mo)</div>
+                <div className="apf-upload-icon"><UploadCloud size={40} aria-hidden="true" /></div>
+                <div className="apf-upload-text">Cliquez pour parcourir ou glissez-déposez une image</div>
+                <div className="apf-upload-hint">Formats supportés : JPEG, PNG, WEBP (max. 5 Mo)</div>
               </>
             )}
           </div>
         </div>
 
         {/* Galerie supplémentaire */}
-        <div className="form-section">
-          <div className="section-header">
-            <span className="section-icon"><Camera size={22} aria-hidden="true" /></span>
-            <h3 className="section-title">
+        <div className="apf-section">
+          <div className="apf-section-header">
+            <span className="apf-section-icon"><Camera size={22} aria-hidden="true" /></span>
+            <h3 className="apf-section-title">
               Photos supplémentaires{" "}
               <span style={{ fontWeight: 400, fontSize: "0.85em", color: "var(--text-muted)" }}>
                 (optionnel, max 4)
               </span>
             </h3>
           </div>
-          <div className="gallery-upload-area"
+          <div className="apf-gallery-area"
             onClick={() => galleryFiles.length < 4 && galleryInputRef.current?.click()}
             style={{ cursor: galleryFiles.length < 4 ? "pointer" : "default" }}>
             <input ref={galleryInputRef} type="file"
@@ -480,21 +480,21 @@ const EditProductForm = () => {
               onChange={(e) => handleGalleryFiles(e.target.files)} style={{ display: "none" }} />
             {galleryPreviews.length === 0 ? (
               <>
-                <div className="upload-icon"><Camera size={40} aria-hidden="true" /></div>
-                <div className="upload-text">Cliquez pour ajouter des photos</div>
-                <div className="upload-hint">JPEG, PNG, WEBP · 5 Mo max par photo · max 4 photos</div>
+                <div className="apf-upload-icon"><Camera size={40} aria-hidden="true" /></div>
+                <div className="apf-upload-text">Cliquez pour ajouter des photos</div>
+                <div className="apf-upload-hint">JPEG, PNG, WEBP · 5 Mo max par photo · max 4 photos</div>
               </>
             ) : (
-              <div className="gallery-preview-grid" onClick={(e) => e.stopPropagation()}>
+              <div className="apf-gallery-grid" onClick={(e) => e.stopPropagation()}>
                 {galleryPreviews.map((src, i) => (
-                  <div key={i} className="gallery-preview-item">
-                    <img src={src} alt={`Galerie ${i + 1}`} className="gallery-preview-img" />
-                    <button type="button" className="gallery-remove-btn"
+                  <div key={i} className="apf-gallery-item">
+                    <img src={src} alt={`Galerie ${i + 1}`} className="apf-gallery-img" />
+                    <button type="button" className="apf-gallery-remove"
                       onClick={() => removeGalleryImage(i)}>×</button>
                   </div>
                 ))}
                 {galleryFiles.length < 4 && (
-                  <div className="gallery-add-more" onClick={() => galleryInputRef.current?.click()}>
+                  <div className="apf-gallery-add" onClick={() => galleryInputRef.current?.click()}>
                     <span>+</span>
                   </div>
                 )}
@@ -504,11 +504,11 @@ const EditProductForm = () => {
         </div>
 
         {/* Actions */}
-        <div className="form-actions">
-          <button type="submit" disabled={loading} className={`btn ${loading ? "loading" : ""}`}>
+        <div className="apf-actions">
+          <button type="submit" disabled={loading} className={`apf-btn ${loading ? "apf-btn-loading" : ""}`}>
             {loading ? (
               <>
-                <span className="loading-spinner" style={{
+                <span className="apf-spinner" style={{
                   width: "16px", height: "16px", border: "2px solid transparent",
                   borderTop: "2px solid currentColor", borderRadius: "50%",
                   animation: "spin 1s linear infinite", display: "inline-block", marginRight: "8px"
@@ -517,16 +517,16 @@ const EditProductForm = () => {
               </>
             ) : "Enregistrer les modifications"}
           </button>
-          <button type="button" onClick={() => navigate("/mes-produits")} className="btn btn-secondary">
+          <button type="button" onClick={() => navigate("/mes-produits")} className="apf-btn apf-btn-secondary">
             ↩️ Retour à mes denrées
           </button>
         </div>
-        <p className="form-help">* Les champs marqués d'une astérisque sont obligatoires</p>
+        <p className="apf-help">* Les champs marqués d'une astérisque sont obligatoires</p>
       </form>
 
       {loading && (
-        <div className="loading-overlay">
-          <div className="loading-spinner" />
+        <div className="apf-overlay">
+          <div className="apf-spinner" />
           <span style={{ marginLeft: "1rem", color: "var(--primary-glow)", fontSize: "1.1rem", fontWeight: "600" }}>
             Traitement en cours...
           </span>

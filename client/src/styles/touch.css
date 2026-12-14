@@ -1,0 +1,70 @@
+/* ============================================================
+   Zones tactiles — 44 px minimum sur mobile et écrans tactiles
+   (WCAG 2.5.8 / recommandations iOS et Android).
+   Centralisé ici : un seul endroit pour ajuster les cibles.
+   ============================================================ */
+
+@media (max-width: 700px), (pointer: coarse) {
+  /* Profil et tableaux de bord */
+  .profil-photo-btn,
+  .profil-btn,
+  .fd-location-btn,
+  .fd-renew-card__btn {
+    min-height: 44px;
+  }
+
+  /* Carte (Leaflet) : boutons de l'interface et contrôles de zoom */
+  .mp-btn {
+    min-height: 44px;
+  }
+
+  /* Spécificité renforcée : la feuille de Leaflet est chargée après celle-ci */
+  .leaflet-container .leaflet-bar a.leaflet-control-zoom-in,
+  .leaflet-container .leaflet-bar a.leaflet-control-zoom-out {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+  }
+
+  /* Back-office */
+  .admin-header-title {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .admin-logout-btn,
+  .dash-refresh-btn,
+  .dash-link-btn,
+  .up-role-tab,
+  .up-btn-create,
+  .tx-btn-export,
+  .sub-btn-export,
+  .mod-tab,
+  .mod-btn,
+  .cat-btn,
+  .eup-back,
+  .eup-btn,
+  .dash-shortcut {
+    min-height: 44px;
+  }
+
+  /* Bouton « afficher le mot de passe » (édition d'utilisateur, connexion admin) */
+  .password-toggle,
+  .toggle-password {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .up-search__input,
+  .eup-card input:not([type='checkbox']):not([type='radio']),
+  .eup-card select {
+    min-height: 44px;
+  }
+
+  /* Boutons Material UI (pagination, actualisation) du back-office */
+  .content-container .MuiIconButton-root {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

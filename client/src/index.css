@@ -1,5 +1,6 @@
 @import './styles/tokens.css';
 @import './styles/motion.css';
+@import './styles/touch.css';
 
 /* ============================================================
    Base globale — remplace le modèle Vite d'origine
