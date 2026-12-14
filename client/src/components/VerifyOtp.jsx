@@ -3,6 +3,8 @@ import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";
 import { buildApiUrl } from "../config/api";
 import { useUser } from "../contexts/UserContext";
+import { AlertCircle, CheckCircle2, MessageCircle } from "lucide-react";
+import "./VerifyOtp.css";
 
 const VerifyOtp = () => {
   const navigate = useNavigate();
@@ -14,6 +16,12 @@ const VerifyOtp = () => {
 
   const [otp, setOtp] = useState("");
   const [message, setMessage] = useState("");
+  const [isError, setIsError] = useState(false);
+
+  const notify = (text, error) => {
+    setMessage(text);
+    setIsError(error);
+  };
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
 
@@ -28,7 +36,7 @@ const VerifyOtp = () => {
 
   const handleVerify = async (e) => {
     e.preventDefault();
-    if (!otp) return setMessage("Veuillez entrer le code OTP reçu par WhatsApp.");
+    if (!otp) return notify("Veuillez entrer le code OTP reçu par WhatsApp.", true);
 
     setLoading(true);
     try {
@@ -37,7 +45,7 @@ const VerifyOtp = () => {
         { telephone, otp }
       );
 
-      setMessage(res.data.message || "Compte vérifié avec succès !");
+      notify(res.data.message || "Compte vérifié avec succès !", false);
       localStorage.removeItem("pendingPhone");
 
       if (res.data?.token && res.data?.utilisateur) {
@@ -47,9 +55,7 @@ const VerifyOtp = () => {
         setTimeout(() => navigate("/connexion"), 1500);
       }
     } catch (error) {
-      setMessage(
-        error.response?.data?.message || "Code OTP incorrect ou expiré."
-      );
+      notify(error.response?.data?.message || "Code OTP incorrect ou expiré.", true);
     } finally {
       setLoading(false);
     }
@@ -63,59 +69,55 @@ const VerifyOtp = () => {
         buildApiUrl('/auth/resend-otp'),
         { telephone }
       );
-      setMessage(res.data.message || "Nouveau code envoyé !");
+      notify(res.data.message || "Nouveau code envoyé !", false);
     } catch (error) {
-      setMessage(
-        error.response?.data?.message || "Erreur lors du renvoi du code."
-      );
+      notify(error.response?.data?.message || "Erreur lors du renvoi du code.", true);
     } finally {
       setResending(false);
     }
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-green-50">
-      <div className="bg-white shadow-lg rounded-2xl p-8 w-full max-w-md">
-        <h2 className="text-2xl font-bold text-center mb-4 text-green-700">
-          Vérification du code OTP
-        </h2>
-        <p className="text-gray-600 text-center mb-6">
-          Entrez le code reçu par <strong>WhatsApp</strong> sur <strong>{telephone}</strong>
+    <div className="vo-container">
+      <form className="vo-card" onSubmit={handleVerify}>
+        <div className="vo-icon" aria-hidden="true"><MessageCircle size={40} /></div>
+        <h2>Vérification du code</h2>
+        <p className="vo-lead">
+          Entrez le code à 6 chiffres reçu par <strong>WhatsApp</strong>
+          {telephone ? <> sur <strong>{telephone}</strong></> : null}.
         </p>
 
-        <form onSubmit={handleVerify} className="flex flex-col gap-4">
+        {message && (
+          <div className={`vo-message ${isError ? "vo-message--error" : "vo-message--ok"}`} role={isError ? "alert" : "status"}>
+            {isError ? <AlertCircle size={18} aria-hidden="true" /> : <CheckCircle2 size={18} aria-hidden="true" />}
+            <span>{message}</span>
+          </div>
+        )}
+
+        <div className="vo-field">
+          <label htmlFor="otp">Code de vérification</label>
           <input
+            id="otp"
             type="text"
-            placeholder="Code OTP"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]*"
+            placeholder="······"
             value={otp}
-            onChange={(e) => setOtp(e.target.value)}
-            className="border rounded-lg p-3 text-center text-lg tracking-widest focus:outline-none focus:ring-2 focus:ring-green-500"
+            onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
             maxLength={6}
+            autoFocus
           />
+        </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className={`${
-              loading ? "bg-gray-400" : "bg-green-600 hover:bg-green-700"
-            } text-white font-semibold py-2 rounded-lg transition`}
-          >
-            {loading ? "Vérification..." : "Valider le code"}
-          </button>
-        </form>
-
-        <button
-          onClick={handleResend}
-          disabled={resending}
-          className="mt-4 text-sm text-blue-600 hover:underline w-full"
-        >
-          {resending ? "Renvoi en cours..." : "Renvoyer le code"}
+        <button type="submit" disabled={loading} className="vo-submit">
+          {loading ? "Vérification…" : "Valider le code"}
         </button>
 
-        {message && (
-          <p className="text-center mt-4 text-gray-700 font-medium">{message}</p>
-        )}
-      </div>
+        <button type="button" onClick={handleResend} disabled={resending} className="vo-resend">
+          {resending ? "Renvoi en cours…" : "Renvoyer le code"}
+        </button>
+      </form>
     </div>
   );
 };

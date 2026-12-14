@@ -1,0 +1,160 @@
+/* VerifyOtp.css — même carte « ticket de marché » que la connexion. */
+
+.vo-container {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 66px);
+  padding: var(--space-6, 2rem) var(--space-4, 1rem);
+  background: var(--ink);
+}
+
+.vo-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(42, 32, 21, 0.55), rgba(42, 32, 21, 0.7)),
+    url('../assets/photos/panier-legumes.webp') center / cover no-repeat;
+}
+
+.vo-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4, 1rem);
+  width: 100%;
+  max-width: 440px;
+  padding: var(--space-6, 2rem) var(--space-6, 2rem) var(--space-5, 1.5rem);
+  color: var(--ink);
+  background: var(--paper, #fffdf6);
+  border: 2px dashed var(--stitch);
+  border-radius: var(--vm-radius-md, 3px);
+}
+
+.vo-icon {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  color: var(--plantation);
+  background: var(--chalk);
+  border: 2px solid var(--stitch);
+  border-radius: 50%;
+}
+
+.vo-card h2 {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display, 'Archivo Black', sans-serif);
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.vo-lead {
+  margin: 0;
+  text-align: center;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.vo-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 0.5rem);
+}
+
+.vo-field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.vo-field input {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: 0.5em;
+  text-align: center;
+  text-indent: 0.5em; /* recentre : le dernier espacement de lettre est à droite */
+  color: var(--ink);
+  background: #fff;
+  border: 1.5px solid var(--line, #d9cfb8);
+  border-radius: var(--vm-radius-md, 3px);
+}
+
+.vo-field input::placeholder { color: #b9ad94; }
+
+.vo-field input:focus-visible {
+  outline: 3px solid var(--plantation);
+  outline-offset: 2px;
+  border-color: var(--plantation);
+}
+
+.vo-message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2, 0.5rem);
+  padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  border-left: 4px solid;
+  border-radius: var(--vm-radius-md, 3px);
+}
+
+.vo-message svg { flex-shrink: 0; margin-top: 0.1rem; }
+
+.vo-message--error {
+  color: var(--vm-danger, #a63a2c);
+  background: var(--vm-danger-bg, #fbeceb);
+  border-color: var(--vm-danger, #a63a2c);
+}
+
+.vo-message--ok {
+  color: var(--plantation);
+  background: #e9f1e8;
+  border-color: var(--plantation);
+}
+
+.vo-submit {
+  padding: 0.9rem 1rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--stamp-red);
+  border: 0;
+  border-radius: var(--vm-radius-md, 3px);
+  cursor: pointer;
+}
+
+.vo-submit:hover:not(:disabled) { background: var(--stamp-red-dark, #8a2f23); }
+.vo-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+
+.vo-resend {
+  min-height: 44px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--plantation);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.vo-resend:disabled { opacity: 0.6; cursor: not-allowed; }
+
+@media (max-width: 480px) {
+  .vo-card { padding: var(--space-5, 1.5rem) var(--space-4, 1rem); }
+  .vo-field input { font-size: 1.35rem; letter-spacing: 0.4em; }
+}

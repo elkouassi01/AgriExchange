@@ -571,3 +571,22 @@
     animation: mo-shake 0.45s ease-in-out 0.5s 1 both;
   }
 }
+
+/* Vérification du code : même mise en scène que la connexion */
+@media (prefers-reduced-motion: no-preference) {
+  .vo-container::before {
+    animation: mo-push-in 18s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+  }
+
+  .vo-card {
+    animation: mo-card-settle 0.7s var(--ease) 0.15s both;
+  }
+
+  .vo-message--error {
+    animation: mo-shake 0.4s ease-in-out 1;
+  }
+
+  .vo-message--ok svg {
+    animation: mo-pop 0.45s var(--ease) both;
+  }
+}
