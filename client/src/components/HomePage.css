@@ -1,170 +1,374 @@
-/* === CONTAINER GÉNÉRAL === */
+/* HomePage.css */
+/* Même identité que AddProductForm / ProductsPage : la porte d'entrée du marché. */
+/* Toutes les classes sont préfixées "hp-" (sauf whatsapp-*, laissé tel quel) — ce
+   fichier n'est pas scopé et .product-card est aussi défini par CategoriePage.css. */
 
-.home-container {
-  padding: 40px 20px;
-  font-family:Verdana, Geneva, Tahoma, sans-serif;
-  background-color: #fff;
+
+.hp-container {
+  --stitch: #6b4226;
+  --ink: #2a2015;
+  --ink-soft: #4a3a28;
+  --stamp-red: #a63a2c;
+  --plantation: #2f5233;
+  --chalk: #f5f0e1;
+  --chalk-dim: #e9e0c8;
+  --radius: 3px;
 }
 
-/* === SECTION HERO === */
-.hero {
+.hp-container {
+  padding: 0 0 40px;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: #ffffff;
+  color: var(--ink);
+}
+
+/* === HERO — le portail du marché === */
+.hp-hero {
+  position: relative;
   text-align: center;
-  margin-bottom: 50px;
+  padding: 5rem 1.5rem 4.5rem;
+  margin-bottom: 3rem;
+  background-image: linear-gradient(rgba(42, 32, 21, 0.55), rgba(42, 32, 21, 0.55)), url('../assets/background.jpg');
+  background-size: cover;
+  background-position: center 65%;
+  color: var(--chalk);
 }
 
-.hero h1 {
-  font-size: 2.5rem;
-  color: #1f6e23;
-  margin-bottom: 10px;
+.hp-hero__panier {
+  display: block;
+  margin: 0 auto 1rem;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
 }
 
-.hero p {
-  font-size: 1.2rem;
-  color: #2a3625;
+.hp-hero h1 {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin: 0 0 0.75rem;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
-/* === À PROPOS === */
-.about {
-  max-width: 700px;
-  margin: 0 auto 40px auto;
+.hp-hero p {
+  font-size: 1.1rem;
+  max-width: 560px;
+  margin: 0 auto;
+  color: var(--chalk-dim);
+}
+
+/* === DENRÉES À LA UNE === */
+.hp-featured {
   text-align: center;
-  color: #303f29;
+  padding: 0 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto 3.5rem;
 }
 
-/* === SECTION PRODUITS === */
-.sample-products {
-  text-align: center;
+.hp-featured h2 {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 2rem;
 }
 
-.cta-button {
-  display: inline-block;
-  margin-top: 25px;
-  padding: 12px 25px;
-  background-color: #4caf50;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  text-decoration: none;
-  font-weight: bold;
-  transition: background-color 0.3s ease;
+.hp-featured h2::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--stamp-red);
 }
 
-.cta-button:hover {
-  background-color: #388e3c;
+.hp-carousel-loading {
+  color: var(--ink-soft);
+  padding: 2rem 0;
 }
 
-.cta-subtext {
-  font-size: 0.9rem;
-  margin-top: 10px;
-  color: #555;
-}
-
-/* === CARROUSEL DES PRODUITS === */
-.carousel-wrapper {
+.hp-carousel-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 15px;
-  margin: 30px 0;
-  position: relative;
+  gap: 1rem;
+  margin: 0 0 2rem;
 }
 
-/* Groupe de 3 produits */
-.carousel-group {
+.hp-carousel-group {
   display: flex;
-  gap: 20px;
+  gap: 1.25rem;
   justify-content: center;
   flex-wrap: wrap;
   max-width: 100%;
-  transition: transform 0.5s ease-in-out;
 }
 
-/* Carte produit */
-.product-card {
-  background-color: #ffffffde;
-  border: 1px solid #dcefd8;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
-  transition: transform 0.2s ease-in-out;
-  width: 240px;
+/* Carte produit — billet d'étal, identique à ProductsPage */
+.hp-card {
+  background: #ffffff;
+  border: 2px dashed var(--stitch);
+  border-radius: var(--radius);
+  padding: 1.1rem;
+  width: 230px;
   flex-shrink: 0;
+  text-align: center;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hp-card:hover {
+  border-color: var(--stamp-red);
+  box-shadow: 3px 3px 0 rgba(166, 58, 44, 0.25);
+}
+
+.hp-card img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  margin-bottom: 0.85rem;
+  cursor: pointer;
+  background: var(--chalk);
+}
+
+.hp-card p {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--ink);
+  margin: 0 0 0.5rem;
+}
+
+.hp-price {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--stamp-red);
+}
+
+.hp-card-enter {
+  animation: hp-fade-in 0.5s ease;
+}
+
+@keyframes hp-fade-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hp-empty {
+  color: var(--ink-soft);
+  padding: 1.5rem 0;
+}
+
+/* Boutons de navigation carrousel — tampon circulaire */
+.hp-carousel-btn {
+  background: #ffffff;
+  border: 2px solid var(--stitch);
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  font-size: 1.1rem;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.hp-carousel-btn:hover {
+  border-color: var(--stamp-red);
+  color: var(--stamp-red);
+}
+
+.hp-cta {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.85rem 2rem;
+  background: var(--stamp-red);
+  color: var(--chalk);
+  border: 2px solid var(--stamp-red);
+  border-radius: var(--radius);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.hp-cta:hover {
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: translate(-2px, -2px);
+}
+
+.hp-cta-subtext {
+  font-size: 0.85rem;
+  margin-top: 0.85rem;
+  color: var(--ink-soft);
+}
+
+/* === AVIS DU MARCHÉ (promo) === */
+.hp-notice {
+  max-width: 900px;
+  margin: 0 auto 3.5rem;
+  padding: 0 1.5rem;
+}
+
+.hp-notice-card {
+  position: relative;
+  background: var(--chalk);
+  border: 2px dashed var(--stitch);
+  border-radius: var(--radius);
+  padding: 2.5rem 2rem;
   text-align: center;
 }
 
-.product-card:hover {
-  transform: translateY(-6px);
-}
-
-.product-card img {
-  width: 100%;
-  height: 180px;
-  object-fit: cover;
-  border-radius: 8px;
-  margin-bottom: 12px;
-  cursor: pointer;
-  transition: transform 0.2s ease;
-}
-
-.product-card img:hover {
-  transform: scale(1.03);
-}
-
-.clickable-image {
-  transition: transform 0.2s ease;
-}
-
-.clickable-image:hover {
-  transform: scale(1.03);
-}
-
-.product-card p {
-  font-weight: bold;
-  font-size: 1.1rem;
-  color: #2e7d32;
-  margin: 0;
-}
-
-/* Animation simple */
-.animated-slide {
-  animation: slideIn 0.5s ease;
-}
-
-@keyframes slideIn {
-  from {
-    transform: translateX(30%);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-/* === BOUTONS DE NAVIGATION CARROUSEL === */
-.carousel-button {
-  background-color: #102212;
-  border: 1px solid #a5d6a7;
+.hp-notice-stamp {
+  position: absolute;
+  top: -18px;
+  right: 1.5rem;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
-  font-size: 1.5rem;
-  padding: 8px 12px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
+  border: 3px solid var(--stamp-red);
+  outline: 1px solid var(--stamp-red);
+  outline-offset: 2px;
+  background: var(--chalk);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--stamp-red);
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  text-align: center;
+  transform: rotate(-10deg);
+  line-height: 1.1;
 }
 
-.carousel-button:hover {
-  background-color: #c8e6c9;
+.hp-notice-card h2 {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin: 0 0 1rem;
 }
 
-.carousel-button.left {
-  margin-right: 10px;
+.hp-notice-highlight {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: #ffffff;
+  border: 1px dashed var(--stitch);
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius);
+  display: inline-block;
+  margin-bottom: 0.75rem;
 }
 
-.carousel-button.right {
-  margin-left: 10px;
+.hp-notice-card > p {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
 }
 
-/* === BOUTON WHATSAPP FLOTTANT === */
+.hp-notice-button {
+  display: inline-block;
+  background: var(--stamp-red);
+  color: var(--chalk);
+  border: 2px solid var(--stamp-red);
+  padding: 0.75rem 2rem;
+  border-radius: var(--radius);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: 0.85rem;
+  text-decoration: none;
+  margin-top: 1rem;
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.hp-notice-button:hover {
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: translate(-2px, -2px);
+}
+
+/* === POURQUOI VIVRIMARKET === */
+.hp-about {
+  background: var(--chalk);
+  padding: 3rem 1.5rem;
+  margin: 0 0 3rem;
+}
+
+.hp-about-content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.hp-about-content h2 {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.hp-benefits {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.hp-benefits li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: #ffffff;
+  border: 1px dashed var(--stitch);
+  border-radius: var(--radius);
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.hp-benefits li::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--stamp-red);
+  flex-shrink: 0;
+}
+
+@media screen and (max-width: 768px) {
+  .hp-carousel-group {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .hp-card {
+    width: 90%;
+  }
+
+  .hp-carousel-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+  }
+}
+
+/* === BOUTON WHATSAPP FLOTTANT (inchangé, brand WhatsApp) === */
 .whatsapp-float {
   position: fixed;
   bottom: 20px;
@@ -186,7 +390,6 @@
   height: 32px;
 }
 
-/* ✅ Contenu interne du bouton WhatsApp */
 .whatsapp-content {
   display: flex;
   flex-direction: column;
@@ -194,140 +397,9 @@
   justify-content: center;
 }
 
-/* ✅ Texte sous l'icône WhatsApp */
 .whatsapp-label {
   margin-top: 3px;
   font-size: 12px;
   color: white;
   font-weight: bold;
-}
-
-/* Styles pour la section promotion spéciale */
-.special-promo {
-  background: linear-gradient(135deg, #ff8a00, #da1b60);
-  padding: 40px 20px;
-  margin: 40px 0;
-  border-radius: 16px;
-  text-align: center;
-  color: white;
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 8px 20px rgba(218,27,96,0.25);
-}
-
-.home-promo-card {
-  max-width: 800px;
-  margin: 0 auto;
-  position: relative;
-  z-index: 2;
-}
-
-.home-promo-badge {
-  position: absolute;
-  top: -15px;
-  right: -15px;
-  background: #e74c3c;
-  color: white;
-  font-weight: bold;
-  padding: 10px 20px;
-  border-radius: 30px;
-  transform: rotate(15deg);
-  font-size: 1.2rem;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-}
-
-.home-promo-highlight {
-  font-size: 1.4rem;
-  margin: 20px 0;
-  background: rgba(255,255,255,0.3);
-  padding: 15px;
-  border-radius: 12px;
-  display: inline-block;
-  font-weight: 700;
-}
-
-.home-promo-button {
-  display: inline-block;
-  background: white;
-  color: #da1b60;
-  padding: 12px 30px;
-  border-radius: 50px;
-  font-weight: bold;
-  text-decoration: none;
-  margin-top: 15px;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-}
-
-.home-promo-button:hover {
-  background: #fff0f5;
-  transform: translateY(-3px);
-  box-shadow: 0 6px 15px rgba(0,0,0,0.3);
-}
-
-/* Section À propos */
-.about-section {
-  background-color: #f9f9f9;
-  padding: 50px 20px;
-  margin: 40px 0;
-  border-radius: 16px;
-}
-
-.about-content {
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.benefits-list {
-  list-style: none;
-  padding: 0;
-  margin-top: 30px;
-}
-
-.benefits-list li {
-  padding: 15px 20px;
-  margin-bottom: 15px;
-  background: white;
-  border-left: 4px solid #27ae60;
-  border-radius: 8px;
-  font-size: 1.1rem;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.05);
-  transition: transform 0.3s ease;
-}
-
-.benefits-list li:hover {
-  transform: translateX(10px);
-}
-
-/* Animation pour les cartes produits */
-.animated-slide {
-  animation: fadeIn 0.8s ease forwards;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media screen and (max-width: 768px) {
-  .carousel-group {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .product-card {
-    width: 90%;
-    margin-bottom: 20px;
-  }
-
-  .carousel-button {
-    font-size: 1.2rem;
-    padding: 6px 10px;
-  }
 }

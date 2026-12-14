@@ -1,0 +1,40 @@
+.atc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--chalk, #f5f0e1);
+  background: var(--plantation, #2f5233);
+  border: 2px solid var(--plantation, #2f5233);
+  border-radius: var(--radius, 3px);
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.atc-btn:hover:not(:disabled) {
+  background: #264329;
+}
+
+.atc-btn--added {
+  background: var(--stamp-red, #a63a2c);
+  border-color: var(--stamp-red, #a63a2c);
+}
+
+.atc-btn--added:hover:not(:disabled) {
+  background: var(--stamp-red, #a63a2c);
+}
+
+.atc-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.atc-btn--compact {
+  width: 100%;
+  margin-top: 0.5rem;
+}

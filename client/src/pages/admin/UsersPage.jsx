@@ -19,6 +19,7 @@ import {
   ToggleOff as DeactivateIcon,
   Edit as EditIcon,
 } from '@mui/icons-material';
+import { ShieldCheck, ShoppingCart, Users, Wheat } from 'lucide-react';
 
 const ROLE_CONFIG = {
   agriculteur: { label: 'Agriculteur', color: '#16a34a', bg: '#dcfce7' },
@@ -187,10 +188,10 @@ const UsersPage = () => {
       {/* Stat chips */}
       <div className="up-stats">
         {[
-          { label: 'Total',        value: counts.tous,         emoji: '👥', cls: '' },
-          { label: 'Agriculteurs', value: counts.agriculteur,  emoji: '🌾', cls: 'green' },
-          { label: 'Acheteurs',    value: counts.consommateur, emoji: '🛒', cls: 'blue' },
-          { label: 'Admins',       value: counts.admin,        emoji: '🛡️', cls: 'purple' },
+          { label: 'Total',        value: counts.tous,         emoji: <Users size={20} aria-hidden="true" />, cls: '' },
+          { label: 'Agriculteurs', value: counts.agriculteur,  emoji: <Wheat size={20} aria-hidden="true" />, cls: 'green' },
+          { label: 'Acheteurs',    value: counts.consommateur, emoji: <ShoppingCart size={20} aria-hidden="true" />, cls: 'blue' },
+          { label: 'Admins',       value: counts.admin,        emoji: <ShieldCheck size={20} aria-hidden="true" />, cls: 'purple' },
         ].map(s => (
           <div key={s.label} className={`up-stat up-stat--${s.cls}`}>
             <span className="up-stat__emoji">{s.emoji}</span>

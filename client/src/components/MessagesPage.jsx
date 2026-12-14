@@ -4,6 +4,7 @@ import { useUser } from '../contexts/UserContext';
 import { useSocket } from '../contexts/SocketContext';
 import api from '../services/axiosConfig';
 import './MessagesPage.css';
+import { MessageSquare, Send } from 'lucide-react';
 
 function Avatar({ nom, photo, size = 40 }) {
   const initial = (nom || '?')[0].toUpperCase();
@@ -176,7 +177,7 @@ export default function MessagesPage() {
       <main className="mp-chat">
         {!activeId ? (
           <div className="mp-chat__empty">
-            <span>💬</span>
+            <span><MessageSquare size={18} aria-hidden="true" /></span>
             <p>Sélectionnez une conversation</p>
           </div>
         ) : (
@@ -214,9 +215,7 @@ export default function MessagesPage() {
                 onKeyDown={handleKey}
                 rows={1}
               />
-              <button className="mp-chat__send" onClick={sendMessage} disabled={!text.trim()}>
-                ➤
-              </button>
+              <button className="mp-chat__send" onClick={sendMessage} disabled={!text.trim()}><Send size={18} aria-hidden="true" /></button>
             </div>
           </>
         )}

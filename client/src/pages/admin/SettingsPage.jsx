@@ -5,6 +5,7 @@ import { Refresh as RefreshIcon } from '@mui/icons-material';
 import { fetchSystemStatus, sendTestNotification } from '../../services/adminService';
 import api from '../../services/axiosConfig';
 import PaymentProvidersTab from './PaymentProvidersTab';
+import { CheckCircle2, CreditCard, Database, Lock, Mail, MessageSquare, Monitor, Settings, XCircle } from 'lucide-react';
 
 // ── Helpers ─────────────────────────────────────────────
 const fmtUptime = (s) => {
@@ -96,7 +97,7 @@ const GeneralTab = ({ status }) => {
         </div>
         <div className="pay-actions">
           <button className="pay-btn-save" onClick={handleSave} disabled={saving || !loaded}>
-            {saving ? 'Enregistrement…' : '💾 Enregistrer'}
+            {saving ? 'Enregistrement…' : 'Enregistrer'}
           </button>
         </div>
         {msg && (
@@ -145,8 +146,8 @@ const GeneralTab = ({ status }) => {
           <div key={plan.name} className="set-plan-card" style={{ borderTop: `3px solid ${plan.color}` }}>
             <span className="set-plan-badge" style={{ color: plan.color, background: plan.bg }}>{plan.name}</span>
             <div className="set-plan-info">
-              <span>⏱ {plan.duration}</span>
-              <span>🌾 {plan.quota}</span>
+              <span>{plan.duration}</span>
+              <span>{plan.quota}</span>
             </div>
           </div>
         ))}
@@ -158,10 +159,10 @@ const GeneralTab = ({ status }) => {
 
 // ── Page ────────────────────────────────────────────────
 const TABS = [
-  { id: 'system',        label: 'Système',       emoji: '🖥️' },
-  { id: 'notifications', label: 'Notifications',  emoji: '📧' },
-  { id: 'payment',       label: 'Paiement',       emoji: '💳' },
-  { id: 'general',       label: 'Général',        emoji: '⚙️' },
+  { id: 'system',        label: 'Système',       emoji: <Monitor size={20} aria-hidden="true" /> },
+  { id: 'notifications', label: 'Notifications',  emoji: <Mail size={20} aria-hidden="true" /> },
+  { id: 'payment',       label: 'Paiement',       emoji: <CreditCard size={20} aria-hidden="true" /> },
+  { id: 'general',       label: 'Général',        emoji: <Settings size={20} aria-hidden="true" /> },
 ];
 
 
@@ -212,7 +213,7 @@ const SettingsPage = () => {
       const { data } = await api.get('/admin/whatsapp/qr');
       if (data.ready) {
         setWaQr(null);
-        setWaMsg('✅ WhatsApp connecté.');
+        setWaMsg('WhatsApp connecté.');
         loadStatus();
         return false;
       }
@@ -309,7 +310,7 @@ const SettingsPage = () => {
                   label="Base de données MySQL"
                   status={status.mysql?.status}
                   detail={status.mysql?.status === 'ok' ? 'Connectée' : 'Erreur de connexion'}
-                  icon="🗄️"
+                  icon={<Database size={20} aria-hidden="true" />}
                 />
                 <ServiceCard
                   label="WhatsApp"
@@ -319,7 +320,7 @@ const SettingsPage = () => {
                     : status.whatsapp?.status === 'ok' ? 'Connecté et prêt'
                     : 'Déconnecté — scanner le QR code'
                   }
-                  icon="💬"
+                  icon={<MessageSquare size={20} aria-hidden="true" />}
                 />
                 <ServiceCard
                   label="Email (SMTP)"
@@ -329,7 +330,7 @@ const SettingsPage = () => {
                       ? `${status.email.config?.host} — ${status.email.config?.from}`
                       : `Erreur SMTP — ${status.email?.config?.host || '—'}`
                   }
-                  icon="📧"
+                  icon={<Mail size={20} aria-hidden="true" />}
                 />
                 <ServiceCard
                   label="Certificat SSL"
@@ -341,7 +342,7 @@ const SettingsPage = () => {
                         ? `Expire dans ${status.ssl.daysRemaining} jour${status.ssl.daysRemaining > 1 ? 's' : ''} (${new Date(status.ssl.validTo).toLocaleDateString('fr-FR')})`
                         : '—'
                   }
-                  icon="🔒"
+                  icon={<Lock size={20} aria-hidden="true" />}
                 />
               </div>
 
@@ -399,7 +400,7 @@ const SettingsPage = () => {
               <div className="set-config-row">
                 <span className="set-config-key">Statut</span>
                 <span className={`set-config-val ${status.email.status === 'ok' ? 'set-val--ok' : 'set-val--error'}`}>
-                  {status.email.status === 'ok' ? '✅ Opérationnel' : '❌ Erreur de connexion'}
+                  {status.email.status === 'ok' ? 'Opérationnel' : 'Erreur de connexion'}
                 </span>
               </div>
             </div>
@@ -415,11 +416,11 @@ const SettingsPage = () => {
             onClick={handleSendTest}
             disabled={testSending}
           >
-            {testSending ? <><CircularProgress size={14} color="inherit" style={{ marginRight: 8 }} />Envoi…</> : '📧 Envoyer un email de test'}
+            {testSending ? <><CircularProgress size={14} color="inherit" style={{ marginRight: 8 }} />Envoi…</> : 'Envoyer un email de test'}
           </button>
           {testResult && (
             <div className={`set-test-result ${testResult.ok ? 'set-test--ok' : 'set-test--error'}`}>
-              {testResult.ok ? '✅' : '❌'} {testResult.message}
+              {testResult.ok ? <CheckCircle2 size={18} aria-hidden="true" /> : <XCircle size={18} aria-hidden="true" />} {testResult.message}
             </div>
           )}
 
@@ -434,7 +435,7 @@ const SettingsPage = () => {
               <div className="set-config-row">
                 <span className="set-config-key">Statut</span>
                 <span className={`set-config-val ${status.whatsapp.status === 'ok' ? 'set-val--ok' : 'set-val--warn'}`}>
-                  {status.whatsapp.status === 'ok' ? '✅ Connecté' : '⚠️ Déconnecté'}
+                  {status.whatsapp.status === 'ok' ? 'Connecté' : 'Déconnecté'}
                 </span>
               </div>
               <div className="set-config-row">
@@ -453,7 +454,7 @@ const SettingsPage = () => {
               >
                 {waReconnecting
                   ? <><CircularProgress size={14} color="inherit" style={{ marginRight: 8 }} />{waQr ? 'En attente du scan…' : 'Démarrage…'}</>
-                  : '🔄 Reconnecter WhatsApp'}
+                  : 'Reconnecter WhatsApp'}
               </button>
 
               {waQr && (
@@ -466,7 +467,7 @@ const SettingsPage = () => {
               )}
 
               {waMsg && (
-                <div className={`set-test-result ${waMsg.startsWith('✅') ? 'set-test--ok' : 'set-test--error'}`}>
+                <div className={`set-test-result ${waMsg === 'WhatsApp connecté.' ? 'set-test--ok' : 'set-test--error'}`}>
                   {waMsg}
                 </div>
               )}

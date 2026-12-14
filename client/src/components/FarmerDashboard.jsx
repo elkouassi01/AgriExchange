@@ -25,7 +25,7 @@ const PLAN_META = {
 
 const PLAN_CARDS = [
   { formule: 'BLEU',     color: '#60a5fa', label: 'BLEU',     duration: '+ 1 mois',  features: ['5 denrées max',  '1 catégorie',  'Stats de base']    },
-  { formule: 'GOLD',     color: '#fbbf24', label: 'GOLD ⭐',  duration: '+ 3 mois',  features: ['15 denrées max', 'Multi-catégories','Stats avancées'] },
+  { formule: 'GOLD',     color: '#fbbf24', label: 'GOLD',  duration: '+ 3 mois',  features: ['15 denrées max', 'Multi-catégories','Stats avancées'] },
   { formule: 'PLATINUM', color: '#c084fc', label: 'PLATINUM', duration: '+ 6 mois',  features: ['Illimité',       'Toutes catégories','Analyses complètes'] },
 ];
 

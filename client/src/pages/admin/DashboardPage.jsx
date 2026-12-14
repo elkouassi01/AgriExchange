@@ -57,7 +57,7 @@ const DashboardPage = () => {
       <div className="dashboard-header">
         <div>
           <h1 className="dashboard-title">Tableau de bord</h1>
-          <p className="dashboard-subtitle">Bonjour, {admin?.nom || 'Administrateur'} 👋</p>
+          <p className="dashboard-subtitle">Bonjour, {admin?.nom || 'Administrateur'} </p>
         </div>
         <div className="dashboard-header-right">
           <div className="current-date">
@@ -80,17 +80,17 @@ const DashboardPage = () => {
         <div className="dash-alerts">
           {pendingModeration > 0 && (
             <button className="dash-alert dash-alert--warn" onClick={() => navigate('/admin/moderation')}>
-              🔍 <strong>{pendingModeration}</strong> denrée{pendingModeration > 1 ? 's' : ''} en attente de modération → Voir
+              <strong>{pendingModeration}</strong> denrée{pendingModeration > 1 ? 's' : ''} en attente de modération → Voir
             </button>
           )}
           {suspendedFarmers > 0 && (
             <button className="dash-alert dash-alert--warn" onClick={() => navigate('/admin/users')}>
-              ⚠️ <strong>{suspendedFarmers}</strong> agriculteur{suspendedFarmers > 1 ? 's' : ''} suspendu{suspendedFarmers > 1 ? 's' : ''} → Gérer
+              <strong>{suspendedFarmers}</strong> agriculteur{suspendedFarmers > 1 ? 's' : ''} suspendu{suspendedFarmers > 1 ? 's' : ''} → Gérer
             </button>
           )}
           {pendingContacts > 0 && (
             <div className="dash-alert dash-alert--info">
-              📬 <strong>{pendingContacts}</strong> demande{pendingContacts > 1 ? 's' : ''} vendeur en attente
+              <strong>{pendingContacts}</strong> demande{pendingContacts > 1 ? 's' : ''} vendeur en attente
             </div>
           )}
         </div>
@@ -224,16 +224,16 @@ const DashboardPage = () => {
           {/* Raccourcis */}
           <div className="dash-shortcuts">
             <button className="dash-shortcut" onClick={() => navigate('/admin/users')}>
-              👥 Utilisateurs
+              Utilisateurs
             </button>
             <button className="dash-shortcut" onClick={() => navigate('/admin/transactions')}>
-              💳 Transactions
+              Transactions
             </button>
             <button className="dash-shortcut" onClick={() => navigate('/admin/subscriptions')}>
-              📋 Abonnements
+              Abonnements
             </button>
             <button className="dash-shortcut" onClick={() => navigate('/admin/audit')}>
-              🔍 Audit
+              Audit
             </button>
           </div>
         </div>

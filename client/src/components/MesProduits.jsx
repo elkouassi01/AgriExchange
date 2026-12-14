@@ -4,27 +4,8 @@ import './MesProduits.css';
 import { buildUploadUrl } from '../config/api';
 import api from '../services/axiosConfig';
 import SponsorPayModal from './SponsorPayModal';
+import { Package, Pencil, Trash2 } from 'lucide-react';
 
-// Définis au niveau module (pas dans le composant) pour ne pas être recréés à
-// chaque render — sinon React les traite comme de nouveaux types de composants
-// et démonte/remonte toute la liste (ProductImage relance son chargement d'image)
-// à chaque changement d'état de MesProduits (ex: ouverture de la modale sponsoring).
-const getDefaultEmoji = (nom) => {
-  const nomLower = nom.toLowerCase();
-  if (nomLower.includes('tomate')) return '🍅';
-  if (nomLower.includes('pomme')) return '🍎';
-  if (nomLower.includes('carotte')) return '🥕';
-  if (nomLower.includes('salade') || nomLower.includes('laitue')) return '🥬';
-  if (nomLower.includes('oignon')) return '🧅';
-  if (nomLower.includes('ail')) return '🧄';
-  if (nomLower.includes('poivron')) return '🫑';
-  if (nomLower.includes('brocoli')) return '🥦';
-  if (nomLower.includes('mais')) return '🌽';
-  if (nomLower.includes('aubergine')) return '🍆';
-  if (nomLower.includes('fruit')) return '🍓';
-  if (nomLower.includes('legume')) return '🥦';
-  return '📦';
-};
 
 const IconPackage = () => (
   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -54,34 +35,39 @@ const IconX = () => (
   </svg>
 );
 
-const ProductImage = ({ src, alt, nom }) => {
-  const [imageSrc, setImageSrc] = useState(getDefaultEmoji(nom));
+const ProductImage = ({ src, alt }) => {
+  // null = pas d'image (ou image illisible) : on affiche une icône neutre
+  const [imageSrc, setImageSrc] = useState(null);
 
   useEffect(() => {
     if (!src) {
-      setImageSrc(getDefaultEmoji(nom));
+      setImageSrc(null);
       return;
     }
 
     const finalUrl = buildUploadUrl(src);
     const image = new Image();
     image.onload = () => setImageSrc(finalUrl);
-    image.onerror = () => setImageSrc(getDefaultEmoji(nom));
+    image.onerror = () => setImageSrc(null);
     image.src = finalUrl;
-  }, [nom, src]);
+  }, [src]);
 
-  if (imageSrc.startsWith('http') || imageSrc.startsWith('/')) {
+  if (imageSrc) {
     return (
       <img
         src={imageSrc}
         alt={alt}
         className="produit-image-reel"
-        onError={() => setImageSrc(getDefaultEmoji(nom))}
+        onError={() => setImageSrc(null)}
       />
     );
   }
 
-  return <div className="produit-emoji" aria-hidden="true">{imageSrc}</div>;
+  return (
+    <div className="produit-emoji" aria-hidden="true">
+      <Package size={40} />
+    </div>
+  );
 };
 
 const MesProduits = () => {
@@ -210,14 +196,14 @@ const MesProduits = () => {
           const until = res.data.endDate
             ? new Date(res.data.endDate).toLocaleDateString('fr-FR')
             : '';
-          setSponsorCheckMsg(`✅ Sponsoring activé${until ? ` jusqu'au ${until}` : ''} !`);
+          setSponsorCheckMsg(`Sponsoring activé${until ? ` jusqu'au ${until}` : ''} !`);
           // Rafraîchir la liste pour refléter is_featured
           fetchMesProduits();
         } else {
-          setSponsorCheckMsg('⚠️ Paiement non confirmé. Réessayez dans quelques instants.');
+          setSponsorCheckMsg('Paiement non confirmé. Réessayez dans quelques instants.');
         }
       })
-      .catch(() => setSponsorCheckMsg('⚠️ Erreur lors de la vérification du paiement.'));
+      .catch(() => setSponsorCheckMsg('Erreur lors de la vérification du paiement.'));
   }, [searchParams, setSearchParams, fetchMesProduits]);
 
   const formatPrix = (prix) => `${Number(prix).toLocaleString('fr-FR')} FCFA`;
@@ -288,7 +274,7 @@ const MesProduits = () => {
        </div>
 
       {sponsorCheckMsg && (
-        <div className={`sponsor-check-banner ${sponsorCheckMsg.startsWith('✅') ? 'sponsor-check-banner--ok' : 'sponsor-check-banner--warn'}`}>
+        <div className={`sponsor-check-banner ${sponsorCheckMsg.startsWith('Sponsoring activé') ? 'sponsor-check-banner--ok' : 'sponsor-check-banner--warn'}`}>
           {sponsorCheckMsg}
           <button onClick={() => setSponsorCheckMsg('')}>×</button>
         </div>
@@ -296,7 +282,7 @@ const MesProduits = () => {
 
       {sponsorError && (
         <div className="sponsor-error-banner">
-          ⚠️ {sponsorError}
+          {sponsorError}
           <button onClick={() => setSponsorError('')}>×</button>
         </div>
       )}
@@ -337,18 +323,18 @@ const MesProduits = () => {
           <div key={produit.id} className={`produit-card${produit.isFeatured ? ' produit-card--sponsored' : ''}`}>
             <div className="produit-header">
               <div className="produit-img-wrap">
-                <ProductImage src={produit.imageUrl} alt={produit.nom} nom={produit.nom} />
-                {produit.isFeatured && <span className="produit-sponsored-badge">⭐ Sponsorisé</span>}
+                <ProductImage src={produit.imageUrl} alt={produit.nom} />
+                {produit.isFeatured && <span className="produit-sponsored-badge">Sponsorisé</span>}
                 {produit.sponsorViewsGained !== null && (
                   <span className="produit-views-badge" title="Vues gagnées depuis l'activation du sponsoring">
-                    👁 +{produit.sponsorViewsGained} vue{produit.sponsorViewsGained !== 1 ? 's' : ''}
+                    +{produit.sponsorViewsGained} vue{produit.sponsorViewsGained !== 1 ? 's' : ''}
                   </span>
                 )}
                 {produit.moderationStatus === 'pending' && (
-                  <span className="produit-moderation-badge produit-moderation-badge--pending">⏳ En attente</span>
+                  <span className="produit-moderation-badge produit-moderation-badge--pending">En attente</span>
                 )}
                 {produit.moderationStatus === 'rejected' && (
-                  <span className="produit-moderation-badge produit-moderation-badge--rejected">❌ Refusé</span>
+                  <span className="produit-moderation-badge produit-moderation-badge--rejected">Refusé</span>
                 )}
               </div>
               <div className="produit-titre">
@@ -359,7 +345,7 @@ const MesProduits = () => {
 
             {produit.moderationStatus === 'rejected' && produit.moderationNote && (
               <div className="produit-rejection-note">
-                📝 Motif de refus : <em>{produit.moderationNote}</em>
+                Motif de refus : <em>{produit.moderationNote}</em>
               </div>
             )}
 
@@ -400,15 +386,15 @@ const MesProduits = () => {
                 {sponsorLoading === produit.id
                   ? '…'
                   : produit.isFeatured
-                    ? '⭐ Sponsorisé'
-                    : '☆ Sponsoriser'}
+                    ? 'Sponsorisé'
+                    : 'Sponsoriser'}
               </button>
               <button className="btn-modifier" onClick={() => navigate(`/modifier-produit/${produit.id}`)}>
-                <span className="btn-icon">✏️</span>
+                <span className="btn-icon"><Pencil size={18} aria-hidden="true" /></span>
                 Modifier
               </button>
               <button className="btn-supprimer" onClick={() => handleSupprimerProduit(produit.id)}>
-                <span className="btn-icon">🗑️</span>
+                <span className="btn-icon"><Trash2 size={18} aria-hidden="true" /></span>
                 Supprimer
               </button>
             </div>
@@ -418,7 +404,7 @@ const MesProduits = () => {
 
       {produits.length === 0 && (
         <div className="empty-state">
-          <div className="empty-icon">📦</div>
+          <div className="empty-icon"><Package size={40} aria-hidden="true" /></div>
           <h3>Aucune denrée trouvée</h3>
           <p>Commencez par ajouter votre première denrée</p>
           <Link to="/ajouter-produit" className="btn-primary">

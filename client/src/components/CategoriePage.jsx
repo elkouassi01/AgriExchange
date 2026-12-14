@@ -285,7 +285,7 @@ const CategoriePage = () => {
 <div className="image-container">
                  <ProductImage src={produit.imageUrl} alt={produit.nom} onClick={() => navigate(`/produits/${produit._id || produit.id}`)} />
                  {(produit.isFeatured || produit.is_featured) && (
-                   <span className="sponsored-badge">⭐ Sponsorisé</span>
+                   <span className="sponsored-badge">Sponsorisé</span>
                  )}
                </div>
               <div className="product-info">

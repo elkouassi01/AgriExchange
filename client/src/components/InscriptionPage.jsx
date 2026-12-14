@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import Select from 'react-select';
-import { Gift } from 'lucide-react';
+import { Eye, EyeOff, Gift } from 'lucide-react';
 import './InscriptionPage.css';
 import useCallingCodes from '../hooks/useCallingCodes';
 import { SERVER_BASE_URL, buildApiUrl } from '../config/api';
@@ -407,7 +407,7 @@ const InscriptionPage = () => {
                 onClick={() => setShowMotDePasse((v) => !v)}
                 aria-label={showMotDePasse ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
               >
-                {showMotDePasse ? '👁️' : '👁️‍🗨️'}
+                {showMotDePasse ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
               </button>
             </div>
             {errors.motDePasse && <p className="error-message">{errors.motDePasse}</p>}
@@ -432,7 +432,7 @@ const InscriptionPage = () => {
                 onClick={() => setShowConfirmerMotDePasse((v) => !v)}
                 aria-label={showConfirmerMotDePasse ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
               >
-                {showConfirmerMotDePasse ? '👁️' : '👁️‍🗨️'}
+                {showConfirmerMotDePasse ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
               </button>
             </div>
             {errors.confirmerMotDePasse && <p className="error-message">{errors.confirmerMotDePasse}</p>}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import api from '../services/axiosConfig';
 import './SponsorPayModal.css';
+import { Star, X } from 'lucide-react';
 
 export default function SponsorPayModal({ product, onClose, onSuccess }) {
   const [loading, setLoading] = useState(false);
@@ -29,12 +30,12 @@ export default function SponsorPayModal({ product, onClose, onSuccess }) {
 
         {/* Header */}
         <div className="spm-header">
-          <div className="spm-header__icon">⭐</div>
+          <div className="spm-header__icon"><Star size={22} aria-hidden="true" /></div>
           <div>
             <h2 className="spm-title">Sponsoriser cette denrée</h2>
             <p className="spm-sub">Limite gratuite atteinte — passez au sponsoring payant</p>
           </div>
-          <button className="spm-close" onClick={onClose} aria-label="Fermer">✕</button>
+          <button className="spm-close" onClick={onClose} aria-label="Fermer"><X size={18} aria-hidden="true" /></button>
         </div>
 
         {/* Produit */}
@@ -50,17 +51,17 @@ export default function SponsorPayModal({ product, onClose, onSuccess }) {
             <span className="spm-offer__currency">FCFA</span>
           </div>
           <div className="spm-offer__details">
-            <p className="spm-offer__duration">⏱ 14 jours de visibilité</p>
+            <p className="spm-offer__duration">14 jours de visibilité</p>
             <p className="spm-offer__desc">Votre denrée sera mise en avant sur la page d'accueil et en tête de liste dans sa catégorie.</p>
           </div>
         </div>
 
         {/* Avantages */}
         <ul className="spm-benefits">
-          <li>✅ Affichage prioritaire sur la page d'accueil</li>
-          <li>✅ Badge doré "Sponsorisé" sur la fiche denrée</li>
-          <li>✅ Activation immédiate après paiement</li>
-          <li>✅ Expiration automatique après 14 jours</li>
+          <li>Affichage prioritaire sur la page d'accueil</li>
+          <li>Badge doré "Sponsorisé" sur la fiche denrée</li>
+          <li>Activation immédiate après paiement</li>
+          <li>Expiration automatique après 14 jours</li>
         </ul>
 
         {error && <p className="spm-error">{error}</p>}
@@ -68,7 +69,7 @@ export default function SponsorPayModal({ product, onClose, onSuccess }) {
         {/* Actions */}
         <div className="spm-actions">
           <button className="spm-btn spm-btn--pay" onClick={handlePay} disabled={loading}>
-            {loading ? 'Redirection…' : '💳 Payer 5 000 FCFA — CinetPay'}
+            {loading ? 'Redirection…' : 'Payer 5 000 FCFA — CinetPay'}
           </button>
           <button className="spm-btn spm-btn--cancel" onClick={onClose} disabled={loading}>
             Annuler

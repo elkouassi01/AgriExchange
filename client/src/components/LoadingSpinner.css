@@ -11,14 +11,6 @@
 }
 
 .loading-spinner {
-  width: 40px;
-  height: 40px;
-  border: 4px solid rgba(46, 204, 113, 0.2);
-  border-top-color: #2ecc71;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
+  display: flex;
+  justify-content: center;
 }

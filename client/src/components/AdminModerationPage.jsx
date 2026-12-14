@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import api from '../services/axiosConfig';
 import { buildUploadUrl } from '../config/api';
 import './AdminModerationPage.css';
+import { CheckCircle2, Package } from 'lucide-react';
 
 const STATUS_LABELS = {
   pending:  { label: 'En attente', cls: 'mod-badge--pending' },
@@ -86,7 +87,7 @@ const EditModal = ({ product, catValues, onClose, onSaved, onApprove, onReject }
         {/* En-tête */}
         <div className="mod-edit-modal__header">
           <div>
-            <h2 className="mod-edit-modal__title">✏️ Modifier la denrée</h2>
+            <h2 className="mod-edit-modal__title">Modifier la denrée</h2>
             <p className="mod-edit-modal__sub">Agriculteur : {product.seller?.nom || product.seller_nom}</p>
           </div>
           <button className="mod-edit-modal__close" onClick={onClose}>×</button>
@@ -199,13 +200,13 @@ const EditModal = ({ product, catValues, onClose, onSaved, onApprove, onReject }
             Annuler
           </button>
           <button className="mod-btn mod-btn--save" onClick={saveOnly} disabled={saving}>
-            {saving ? '…' : '💾 Enregistrer'}
+            {saving ? '…' : 'Enregistrer'}
           </button>
           <button className="mod-btn mod-btn--approve" onClick={saveAndApprove} disabled={saving}>
-            {saving ? '…' : '✅ Enreg. + Approuver'}
+            {saving ? '…' : 'Enreg. + Approuver'}
           </button>
           <button className="mod-btn mod-btn--reject" onClick={saveAndReject} disabled={saving}>
-            {saving ? '…' : showRejectNote ? '❌ Confirmer le rejet' : '❌ Enreg. + Rejeter'}
+            {saving ? '…' : showRejectNote ? 'Confirmer le rejet' : 'Enreg. + Rejeter'}
           </button>
         </div>
       </div>
@@ -271,11 +272,11 @@ export default function AdminModerationPage() {
     setActionLoading(product.id);
     try {
       await api.put(`/moderation/${product.id}/approve`);
-      showToast(`✅ "${product.nom}" approuvé.`);
+      showToast(`"${product.nom}" approuvé.`);
       fetchStats();
       fetchProducts();
     } catch (err) {
-      showToast(`❌ Erreur : ${err.response?.data?.message || 'Erreur serveur'}`);
+      showToast(`Erreur : ${err.response?.data?.message || 'Erreur serveur'}`);
     } finally {
       setActionLoading(null);
     }
@@ -296,7 +297,7 @@ export default function AdminModerationPage() {
     setActionLoading(rejectModal.id);
     try {
       await api.put(`/moderation/${rejectModal.id}/reject`, { note: rejectNote });
-      showToast(`❌ "${rejectModal.nom}" rejeté.`);
+      showToast(`"${rejectModal.nom}" rejeté.`);
       setRejectModal(null);
       setRejectNote('');
       fetchStats();
@@ -310,7 +311,7 @@ export default function AdminModerationPage() {
 
   const handleEditSaved = () => {
     setEditModal(null);
-    showToast('✅ Denrée mise à jour.');
+    showToast('Denrée mise à jour.');
     fetchStats();
     fetchProducts();
   };
@@ -323,7 +324,7 @@ export default function AdminModerationPage() {
       {/* Header */}
       <div className="mod-header">
         <div className="mod-header__left">
-          <h1 className="mod-title">🛡️ Modération des denrées</h1>
+          <h1 className="mod-title">Modération des denrées</h1>
           <p className="mod-sub">Contrôlez toutes les publications avant leur mise en ligne</p>
         </div>
         <div className="mod-stats-row">
@@ -348,14 +349,14 @@ export default function AdminModerationPage() {
           className={`mod-tab ${tab === 'pending' ? 'mod-tab--active' : ''}`}
           onClick={() => setTab('pending')}
         >
-          ⏳ En attente
+          En attente
           {stats.pending > 0 && <span className="mod-tab__badge">{stats.pending}</span>}
         </button>
         <button
           className={`mod-tab ${tab === 'all' ? 'mod-tab--active' : ''}`}
           onClick={() => setTab('all')}
         >
-          📋 Toutes les denrées
+          Toutes les denrées
         </button>
       </div>
 
@@ -383,7 +384,7 @@ export default function AdminModerationPage() {
         </div>
       ) : products.length === 0 ? (
         <div className="mod-empty">
-          <div className="mod-empty__icon">✅</div>
+          <div className="mod-empty__icon"><CheckCircle2 size={40} aria-hidden="true" /></div>
           <p>Aucune denrée {tab === 'pending' ? 'en attente' : 'trouvée'}.</p>
         </div>
       ) : (
@@ -403,7 +404,7 @@ export default function AdminModerationPage() {
                       onError={(e) => { e.target.style.display = 'none'; }}
                     />
                   ) : (
-                    <div className="mod-card__img-placeholder">📦</div>
+                    <div className="mod-card__img-placeholder"><Package size={18} aria-hidden="true" /></div>
                   )}
                 </div>
 
@@ -422,10 +423,10 @@ export default function AdminModerationPage() {
                   <p className="mod-card__desc">{p.description || '—'}</p>
 
                   <div className="mod-card__meta">
-                    <span>💰 {Number(p.prix).toLocaleString('fr-FR')} FCFA</span>
-                    <span>📦 {p.stock} {p.unite}</span>
-                    {p.etat && <span>🏷️ {p.etat}</span>}
-                    <span>📅 {new Date(p.createdAt || p.created_at).toLocaleDateString('fr-FR')}</span>
+                    <span>{Number(p.prix).toLocaleString('fr-FR')} FCFA</span>
+                    <span>{p.stock} {p.unite}</span>
+                    {p.etat && <span>{p.etat}</span>}
+                    <span>{new Date(p.createdAt || p.created_at).toLocaleDateString('fr-FR')}</span>
                   </div>
 
                   <div className="mod-card__seller">
@@ -437,7 +438,7 @@ export default function AdminModerationPage() {
 
                   {p.moderation_note && (
                     <div className="mod-card__reject-note">
-                      📝 Motif de rejet : <em>{p.moderation_note}</em>
+                      Motif de rejet : <em>{p.moderation_note}</em>
                     </div>
                   )}
                 </div>
@@ -450,7 +451,7 @@ export default function AdminModerationPage() {
                     onClick={() => setEditModal(p)}
                     disabled={actionLoading === p.id}
                   >
-                    ✏️ Modifier
+                    Modifier
                   </button>
 
                   {status === 'pending' && (
@@ -460,14 +461,14 @@ export default function AdminModerationPage() {
                         onClick={() => handleApprove(p)}
                         disabled={actionLoading === p.id}
                       >
-                        {actionLoading === p.id ? '…' : '✅ Approuver'}
+                        {actionLoading === p.id ? '…' : 'Approuver'}
                       </button>
                       <button
                         className="mod-btn mod-btn--reject"
                         onClick={() => { setRejectModal(p); setRejectNote(''); }}
                         disabled={actionLoading === p.id}
                       >
-                        ❌ Rejeter
+                        Rejeter
                       </button>
                     </>
                   )}
@@ -478,7 +479,7 @@ export default function AdminModerationPage() {
                       onClick={() => handleApprove(p)}
                       disabled={actionLoading === p.id}
                     >
-                      {actionLoading === p.id ? '…' : '✅ Réapprouver'}
+                      {actionLoading === p.id ? '…' : 'Réapprouver'}
                     </button>
                   )}
                 </div>
@@ -492,7 +493,7 @@ export default function AdminModerationPage() {
       {rejectModal && (
         <div className="mod-overlay" onClick={() => setRejectModal(null)}>
           <div className="mod-modal" onClick={(e) => e.stopPropagation()}>
-            <h2 className="mod-modal__title">❌ Rejeter cette denrée</h2>
+            <h2 className="mod-modal__title">Rejeter cette denrée</h2>
             <p className="mod-modal__product">«{rejectModal.nom}»</p>
             <label className="mod-modal__label">Motif du rejet (optionnel)</label>
             <textarea
@@ -509,7 +510,7 @@ export default function AdminModerationPage() {
                 onClick={handleRejectConfirm}
                 disabled={actionLoading === rejectModal.id}
               >
-                {actionLoading === rejectModal.id ? 'Envoi…' : '❌ Confirmer le rejet'}
+                {actionLoading === rejectModal.id ? 'Envoi…' : 'Confirmer le rejet'}
               </button>
               <button className="mod-btn mod-btn--cancel" onClick={() => setRejectModal(null)}>
                 Annuler

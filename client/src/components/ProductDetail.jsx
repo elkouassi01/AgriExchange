@@ -1,6 +1,7 @@
+import AddToCartButton from './AddToCartButton';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { Lock, MessageSquare } from 'lucide-react';
+import { Lock, MessageSquare, Search, X } from 'lucide-react';
 import './ProductDetail.css';
 import api from '../services/axiosConfig';
 import { buildUploadUrl } from '../config/api';
@@ -44,7 +45,7 @@ function ProductGallery({ mainImage, images }) {
         {allImages.length > 1 && (
           <span className="pg-main__counter">{active + 1} / {allImages.length}</span>
         )}
-        <span className="pg-main__zoom">🔍</span>
+        <span className="pg-main__zoom"><Search size={18} aria-hidden="true" /></span>
       </div>
 
       {/* Bande de vignettes */}
@@ -70,7 +71,7 @@ function ProductGallery({ mainImage, images }) {
       {lightbox && (
         <div className="pg-lightbox" onClick={() => setLightbox(false)}>
           <div className="pg-lightbox__content" onClick={(e) => e.stopPropagation()}>
-            <button className="pg-lb-close" onClick={() => setLightbox(false)}>✕</button>
+            <button className="pg-lb-close" onClick={() => setLightbox(false)}><X size={18} aria-hidden="true" /></button>
 
             {allImages.length > 1 && (
               <button
@@ -369,6 +370,14 @@ function ProductDetail() {
               </div>
             </div>
           )}
+
+          <div className="product-cart-action">
+            <AddToCartButton
+              produit={produit}
+              scopeSelector=".product-detail-card"
+              imageSelector=".pg-main__img"
+            />
+          </div>
 
           {/* Seller section — gated */}
           <div className="seller-section">

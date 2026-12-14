@@ -92,7 +92,7 @@
 }
 
 .admin-user-name::before {
-  content: "👤";
+  content: "";
   font-size: 1rem;
 }
 

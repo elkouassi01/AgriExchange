@@ -1,7 +1,7 @@
 // src/services/adminService.js
 import api from './axiosConfig';
 
-// 🔹 Récupère la liste des utilisateurs (pagination serveur)
+// Récupère la liste des utilisateurs (pagination serveur)
 export const fetchUsers = async (params = {}) => {
   try {
     const { page = 1, limit = 15, role, search } = params;
@@ -16,7 +16,7 @@ export const fetchUsers = async (params = {}) => {
   }
 };
 
-// 🔹 Met à jour le statut d’un utilisateur
+// Met à jour le statut d’un utilisateur
 export const updateUserStatus = async (userId, estActif) => {
   try {
     const response = await api.put(`/admin/users/${userId}`, { estActif });
@@ -27,7 +27,7 @@ export const updateUserStatus = async (userId, estActif) => {
   }
 };
 
-// 🔹 Supprime un utilisateur
+// Supprime un utilisateur
 export const deleteUser = async (userId) => {
   try {
     const response = await api.delete(`/admin/users/${userId}`);
@@ -38,7 +38,7 @@ export const deleteUser = async (userId) => {
   }
 };
 
-// 🔹 Récupère la liste des transactions (pagination serveur)
+// Récupère la liste des transactions (pagination serveur)
 export const fetchTransactions = async (params = {}) => {
   try {
     const { page = 1, limit = 20, status, search } = params;
@@ -53,7 +53,7 @@ export const fetchTransactions = async (params = {}) => {
   }
 };
 
-// 🔹 Statistiques globales des transactions
+// Statistiques globales des transactions
 export const fetchTransactionStats = async () => {
   try {
     const response = await api.get('/admin/transactions/stats');
@@ -64,7 +64,7 @@ export const fetchTransactionStats = async () => {
   }
 };
 
-// 🔹 Récupère la liste des abonnements (pagination serveur)
+// Récupère la liste des abonnements (pagination serveur)
 export const fetchSubscriptions = async (params = {}) => {
   try {
     const { page = 1, limit = 20, status, formule, search } = params;
@@ -80,7 +80,7 @@ export const fetchSubscriptions = async (params = {}) => {
   }
 };
 
-// 🔹 Crée un nouvel utilisateur
+// Crée un nouvel utilisateur
 export const createUser = async (userData) => {
   try {
     const response = await api.post('/admin/users', userData);
@@ -91,7 +91,7 @@ export const createUser = async (userData) => {
   }
 };
 
-// 🔹 Change le rôle d'un utilisateur
+// Change le rôle d'un utilisateur
 export const changeUserRole = async (userId, role) => {
   try {
     const response = await api.put(`/admin/users/${userId}/role`, { role });
@@ -102,7 +102,7 @@ export const changeUserRole = async (userId, role) => {
   }
 };
 
-// 🔹 Suspend ou réactive un utilisateur
+// Suspend ou réactive un utilisateur
 export const suspendUser = async (userId, suspended) => {
   try {
     const response = await api.put(`/admin/users/${userId}/suspend`, { suspended });
@@ -113,7 +113,7 @@ export const suspendUser = async (userId, suspended) => {
   }
 };
 
-// 🔹 Récupère les logs d'audit admin
+// Récupère les logs d'audit admin
 export const fetchAuditLogs = async (params = {}) => {
   try {
     const { page = 1, limit = 20, action, adminId } = params;
@@ -128,7 +128,7 @@ export const fetchAuditLogs = async (params = {}) => {
   }
 };
 
-// 🔹 Statistiques pour le tableau de bord admin
+// Statistiques pour le tableau de bord admin
 export const fetchDashboardStats = async (forceRefresh = false) => {
   try {
     const url = forceRefresh ? '/admin/dashboard?refresh=1' : '/admin/dashboard';
@@ -140,7 +140,7 @@ export const fetchDashboardStats = async (forceRefresh = false) => {
   }
 };
 
-// 🔹 Statut système (MySQL, WhatsApp, Email, serveur)
+// Statut système (MySQL, WhatsApp, Email, serveur)
 export const fetchSystemStatus = async () => {
   try {
     const response = await api.get('/admin/system-status');
@@ -151,7 +151,7 @@ export const fetchSystemStatus = async () => {
   }
 };
 
-// 🔹 Récupère un utilisateur par son ID
+// Récupère un utilisateur par son ID
 export const getUserById = async (userId) => {
   try {
     const response = await api.get(`/admin/users/${userId}`);
@@ -162,7 +162,7 @@ export const getUserById = async (userId) => {
   }
 };
 
-// 🔹 Met à jour les informations d'un utilisateur (admin)
+// Met à jour les informations d'un utilisateur (admin)
 export const updateUserInfo = async (userId, data) => {
   try {
     const response = await api.put(`/admin/users/${userId}`, data);
@@ -173,7 +173,7 @@ export const updateUserInfo = async (userId, data) => {
   }
 };
 
-// 🔹 Réinitialise le mot de passe d'un utilisateur (admin)
+// Réinitialise le mot de passe d'un utilisateur (admin)
 export const resetUserPassword = async (userId, nouveauMotDePasse) => {
   try {
     const response = await api.put(`/admin/users/${userId}/reset-password`, { nouveauMotDePasse });
@@ -184,7 +184,7 @@ export const resetUserPassword = async (userId, nouveauMotDePasse) => {
   }
 };
 
-// 🔹 Envoyer un email de test à l'admin connecté
+// Envoyer un email de test à l'admin connecté
 export const sendTestNotification = async () => {
   try {
     const response = await api.post('/admin/test-notification');

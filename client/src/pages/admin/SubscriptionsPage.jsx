@@ -6,6 +6,7 @@ import {
 } from '@mui/material';
 import { FileDownload as ExportIcon, Refresh as RefreshIcon, Search as SearchIcon } from '@mui/icons-material';
 import { fetchSubscriptions } from '../../services/adminService';
+import { AlarmClock, Banknote, CheckCircle2, ClipboardList, XCircle } from 'lucide-react';
 
 const PAGE_SIZE = 20;
 
@@ -156,11 +157,11 @@ const SubscriptionsPage = () => {
           <div className="sub-stats-loading">Chargement stats…</div>
         ) : stats ? (
           <>
-            <StatCard emoji="📋" label="Total"        value={fmtMoney(stats.total)}        color="#6366f1" />
-            <StatCard emoji="✅" label="Actifs"        value={fmtMoney(stats.active)}       color="#16a34a" />
-            <StatCard emoji="⏰" label="Expire bientôt" value={fmtMoney(stats.expiringSoon ?? '—')} color="#d97706" />
-            <StatCard emoji="❌" label="Expirés"       value={fmtMoney(stats.expired)}      color="#dc2626" />
-            <StatCard emoji="💰" label="Revenu total"  value={`${fmtMoney(stats.totalRevenue)} XOF`} color="#0369a1"
+            <StatCard emoji={<ClipboardList size={20} aria-hidden="true" />} label="Total"        value={fmtMoney(stats.total)}        color="#6366f1" />
+            <StatCard emoji={<CheckCircle2 size={20} aria-hidden="true" />} label="Actifs"        value={fmtMoney(stats.active)}       color="#16a34a" />
+            <StatCard emoji={<AlarmClock size={20} aria-hidden="true" />} label="Expire bientôt" value={fmtMoney(stats.expiringSoon ?? '—')} color="#d97706" />
+            <StatCard emoji={<XCircle size={20} aria-hidden="true" />} label="Expirés"       value={fmtMoney(stats.expired)}      color="#dc2626" />
+            <StatCard emoji={<Banknote size={20} aria-hidden="true" />} label="Revenu total"  value={`${fmtMoney(stats.totalRevenue)} XOF`} color="#0369a1"
               sub={`BLEU: ${stats.byFormule?.BLEU ?? 0} · GOLD: ${stats.byFormule?.GOLD ?? 0} · PLAT: ${stats.byFormule?.PLATINUM ?? 0}`}
             />
           </>
@@ -183,7 +184,7 @@ const SubscriptionsPage = () => {
           <Select value={statusFilter} onChange={e => handleStatusChange(e.target.value)} label="Statut">
             <MenuItem value="all">Tous les statuts</MenuItem>
             <MenuItem value="active">Actifs</MenuItem>
-            <MenuItem value="expiring_soon">⚠️ Expire bientôt</MenuItem>
+            <MenuItem value="expiring_soon">Expire bientôt</MenuItem>
             <MenuItem value="expired">Expirés</MenuItem>
             <MenuItem value="pending">En attente</MenuItem>
             <MenuItem value="cancelled">Annulés</MenuItem>

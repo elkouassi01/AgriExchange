@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import api from '../../services/axiosConfig';
+import { CheckCircle2, CreditCard, XCircle } from 'lucide-react';
 
 // Static schema: which fields each provider needs
 const PROVIDER_SCHEMAS = {
@@ -123,7 +124,7 @@ const ProviderCard = ({ provider, onUpdated }) => {
       {/* Header */}
       <div className="pp-card-header">
         <div className="pp-card-left">
-          <span className="pp-card-icon">{provider.icon}</span>
+          <span className="pp-card-icon" aria-hidden="true"><CreditCard size={22} /></span>
           <div>
             <div className="pp-card-name">{provider.label}</div>
             <div className="pp-card-desc">{provider.description}</div>
@@ -140,14 +141,14 @@ const ProviderCard = ({ provider, onUpdated }) => {
             {enabled ? 'Oui' : 'Non'}
           </button>
           <button className="pp-config-btn" onClick={handleExpand}>
-            {expanded ? '▲ Réduire' : '⚙️ Configurer'}
+            {expanded ? '▲ Réduire' : 'Configurer'}
           </button>
         </div>
       </div>
 
       {!checkoutCapable && (
         <div className="pp-no-config" style={{ padding: '0 16px 12px' }}>
-          ⚠️ Confirmation de paiement (webhook) non implémentée pour ce provider — configurable et testable, mais ne peut pas être activé comme moyen de paiement en caisse.
+          Confirmation de paiement (webhook) non implémentée pour ce provider — configurable et testable, mais ne peut pas être activé comme moyen de paiement en caisse.
         </div>
       )}
       {msg && !expanded && (
@@ -194,7 +195,7 @@ const ProviderCard = ({ provider, onUpdated }) => {
 
           {testResult && (
             <div className={`set-test-result ${testResult.ok ? 'set-test--ok' : 'set-test--error'}`} style={{ marginTop: 12 }}>
-              {testResult.ok ? '✅' : '❌'} {testResult.message}
+              {testResult.ok ? <CheckCircle2 size={18} aria-hidden="true" /> : <XCircle size={18} aria-hidden="true" />} {testResult.message}
             </div>
           )}
           {msg && (
@@ -205,10 +206,10 @@ const ProviderCard = ({ provider, onUpdated }) => {
 
           <div className="pay-actions" style={{ marginTop: 16 }}>
             <button className="set-btn-test" onClick={handleTest} disabled={testing}>
-              {testing ? 'Test…' : '🔌 Tester'}
+              {testing ? 'Test…' : 'Tester'}
             </button>
             <button className="pay-btn-save" onClick={handleSave} disabled={saving}>
-              {saving ? 'Enregistrement…' : '💾 Enregistrer'}
+              {saving ? 'Enregistrement…' : 'Enregistrer'}
             </button>
           </div>
         </div>
@@ -257,7 +258,7 @@ export default function PaymentProvidersTab() {
       </p>
       {loadError && (
         <div className="set-test-result set-test--error" style={{ marginBottom: 16 }}>
-          ❌ {loadError} — <button className="pp-config-btn" onClick={load}>Réessayer</button>
+          {loadError} — <button className="pp-config-btn" onClick={load}>Réessayer</button>
         </div>
       )}
       {!loadError && providers.length === 0 && (

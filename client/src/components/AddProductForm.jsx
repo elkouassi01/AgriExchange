@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useUser } from "../contexts/UserContext";
 import "./AddProductForm.css";
 import { buildApiUrl } from "../config/api";
+import { Banknote, BarChart3, Camera, ClipboardList, Image as ImageIcon } from 'lucide-react';
 
 const AddProductForm = () => {
   const navigate = useNavigate();
@@ -218,11 +219,11 @@ const AddProductForm = () => {
         payload,
         {
           withCredentials: true,
-          headers: { Authorization: `Bearer ${token}` } // ❌ PAS Content-Type
+          headers: { Authorization: `Bearer ${token}` } // PAS Content-Type
         }
       );
 
-      console.log("✅ Réponse de l'API:", res.data);
+      console.log("Réponse de l'API:", res.data);
 
       if (res.data.success) {
         const productId = res.data.product?.id || res.data.product?._id;
@@ -261,7 +262,7 @@ const AddProductForm = () => {
         setTimeout(() => navigate("/mes-produits"), 2000);
       }
     } catch (err) {
-      console.error("❌ Erreur API:", err.response?.data || err.message);
+      console.error("Erreur API:", err.response?.data || err.message);
       if (err.response?.data?.errors) {
         const errs = {};
         err.response.data.errors.forEach((e) => (errs[e.field] = e.message));
@@ -282,9 +283,9 @@ const AddProductForm = () => {
   // ---------- RENDU ----------
   if (userLoading)
     return (
-      <div className="loading-overlay">
-        <div className="loading-spinner"></div>
-        <span style={{ marginLeft: "1rem", color: "var(--primary-glow)" }}>
+      <div className="apf-overlay">
+        <div className="apf-spinner"></div>
+        <span style={{ marginLeft: "1rem", color: "var(--stamp-red, #a63a2c)" }}>
           Chargement...
         </span>
       </div>
@@ -292,10 +293,10 @@ const AddProductForm = () => {
 
   if (user && user.role !== "agriculteur" && user.role !== "farmer")
     return (
-      <div className="error-container">
+      <div className="apf-error-page">
         <h2>Accès non autorisé</h2>
         <p>Cette fonctionnalité est réservée aux agriculteurs.</p>
-        <button className="btn" onClick={() => navigate("/")}>
+        <button className="apf-btn" onClick={() => navigate("/")}>
           Retour à l'accueil
         </button>
       </div>
@@ -303,61 +304,61 @@ const AddProductForm = () => {
 
   return (
     <div className="add-product-form">
-      <div className="form-header">
-        <h2>🌱 Ajouter une nouvelle denrée</h2>
-        <p className="form-subtitle">
+      <div className="apf-header">
+        <h2>Ajouter une nouvelle denrée</h2>
+        <p className="apf-subtitle">
           Remplissez les informations de votre denrée agricole
         </p>
       </div>
 
       {error && (
-        <div className="alert error">
+        <div className="apf-alert apf-alert-error">
           <strong>Erreur :</strong> {error}
         </div>
       )}
 
       {success && (
-        <div className="alert success">
-          <strong>Succès :</strong> ✅ Denrée ajoutée avec succès ! Redirection
+        <div className="apf-alert apf-alert-success">
+          <strong>Succès :</strong> Denrée ajoutée avec succès ! Redirection
           en cours...
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="product-form">
+      <form onSubmit={handleSubmit} className="apf-form">
         {/* --- Informations principales --- */}
-        <div className="form-section">
-          <div className="section-header">
-            <span className="section-icon">📋</span>
-            <h3 className="section-title">Informations principales</h3>
+        <div className="apf-section">
+          <div className="apf-section-header">
+            <span className="apf-section-icon"><ClipboardList size={22} aria-hidden="true" /></span>
+            <h3 className="apf-section-title">Informations principales</h3>
           </div>
-          <div className="form-grid">
-            <div className="form-group">
-              <label htmlFor="nom" className="label-required">
+          <div className="apf-grid">
+            <div className="apf-group">
+              <label htmlFor="nom" className="apf-required">
                 Nom de la denrée
               </label>
               <input
                 id="nom"
                 name="nom"
                 type="text"
-                className="form-control"
+                className="apf-control"
                 value={formData.nom}
                 onChange={handleChange}
                 required
                 placeholder="Ex: Tomates Bio, Pommes Golden..."
               />
               {validationErrors.nom && (
-                <span className="field-error">⚠️ {validationErrors.nom}</span>
+                <span className="apf-error-text">{validationErrors.nom}</span>
               )}
             </div>
 
-            <div className="form-group">
-              <label htmlFor="categorie" className="label-required">
+            <div className="apf-group">
+              <label htmlFor="categorie" className="apf-required">
                 Catégorie
               </label>
               <select
                 id="categorie"
                 name="categorie"
-                className="form-control"
+                className="apf-control"
                 value={formData.categorie}
                 onChange={handleChange}
                 required
@@ -372,14 +373,14 @@ const AddProductForm = () => {
               </select>
             </div>
 
-            <div className="form-group">
-              <label htmlFor="etat" className="label-required">
+            <div className="apf-group">
+              <label htmlFor="etat" className="apf-required">
                 État de la denrée
               </label>
               <select
                 id="etat"
                 name="etat"
-                className="form-control"
+                className="apf-control"
                 value={formData.etat}
                 onChange={handleChange}
                 required
@@ -395,12 +396,12 @@ const AddProductForm = () => {
             </div>
           </div>
 
-          <div className="form-group">
+          <div className="apf-group">
             <label htmlFor="description">Description de la denrée</label>
             <textarea
               id="description"
               name="description"
-              className="form-control"
+              className="apf-control"
               value={formData.description}
               onChange={handleChange}
               placeholder="Décrivez votre denrée (qualité, variété, méthode de production, particularités...)"
@@ -410,21 +411,21 @@ const AddProductForm = () => {
         </div>
 
         {/* --- Stock & Prix --- */}
-        <div className="form-section">
-          <div className="section-header">
-            <span className="section-icon">💰</span>
-            <h3 className="section-title">Stock et Prix</h3>
+        <div className="apf-section">
+          <div className="apf-section-header">
+            <span className="apf-section-icon"><Banknote size={22} aria-hidden="true" /></span>
+            <h3 className="apf-section-title">Stock et Prix</h3>
           </div>
-          <div className="form-grid">
-            <div className="form-group">
-              <label htmlFor="stock" className="label-required">
+          <div className="apf-grid">
+            <div className="apf-group">
+              <label htmlFor="stock" className="apf-required">
                 Quantité en stock
               </label>
               <input
                 id="stock"
                 name="stock"
                 type="number"
-                className="form-control"
+                className="apf-control"
                 min="0"
                 value={formData.stock}
                 onChange={handleChange}
@@ -432,18 +433,18 @@ const AddProductForm = () => {
                 placeholder="0"
               />
               {validationErrors.stock && (
-                <span className="field-error">⚠️ {validationErrors.stock}</span>
+                <span className="apf-error-text">{validationErrors.stock}</span>
               )}
             </div>
 
-            <div className="form-group">
-              <label htmlFor="unite" className="label-required">
+            <div className="apf-group">
+              <label htmlFor="unite" className="apf-required">
                 Unité de vente
               </label>
               <select
                 id="unite"
                 name="unite"
-                className="form-control"
+                className="apf-control"
                 value={formData.unite}
                 onChange={handleChange}
                 required
@@ -458,15 +459,15 @@ const AddProductForm = () => {
               </select>
             </div>
 
-            <div className="form-group">
-              <label htmlFor="prix" className="label-required">
+            <div className="apf-group">
+              <label htmlFor="prix" className="apf-required">
                 Prix (FCFA)
               </label>
               <input
                 id="prix"
                 name="prix"
                 type="number"
-                className="form-control"
+                className="apf-control"
                 step="0.01"
                 min="0.01"
                 value={formData.prix}
@@ -475,27 +476,27 @@ const AddProductForm = () => {
                 placeholder="0.00"
               />
               {validationErrors.prix && (
-                <span className="field-error">⚠️ {validationErrors.prix}</span>
+                <span className="apf-error-text">{validationErrors.prix}</span>
               )}
             </div>
           </div>
         </div>
 
         {/* --- Caractéristiques --- */}
-        <div className="form-section">
-          <div className="section-header">
-            <span className="section-icon">📊</span>
-            <h3 className="section-title">Caractéristiques</h3>
+        <div className="apf-section">
+          <div className="apf-section-header">
+            <span className="apf-section-icon"><BarChart3 size={22} aria-hidden="true" /></span>
+            <h3 className="apf-section-title">Caractéristiques</h3>
           </div>
-          <div className="form-grid">
-            <div className="form-group">
+          <div className="apf-grid">
+            <div className="apf-group">
               <label htmlFor="dateRecolte">
                 Date de récolte
               </label>
-              <div className="date-input-wrapper">
+              <div className="apf-date-wrap">
                 <input
                   type="text"
-                  className="form-control date-display"
+                  className="apf-control apf-date-display"
                   value={isoToDisplay(formData.dateRecolte)}
                   placeholder="jj/mm/aaaa"
                   readOnly
@@ -506,24 +507,24 @@ const AddProductForm = () => {
                   id="dateRecolte"
                   name="dateRecolte"
                   type="date"
-                  className="date-picker-hidden"
+                  className="apf-date-hidden"
                   value={formData.dateRecolte}
                   onChange={handleChange}
                   max={new Date().toISOString().split("T")[0]}
                 />
               </div>
               {validationErrors.dateRecolte && (
-                <span className="field-error">⚠️ {validationErrors.dateRecolte}</span>
+                <span className="apf-error-text">{validationErrors.dateRecolte}</span>
               )}
             </div>
 
-            <div className="form-group">
+            <div className="apf-group">
               <label htmlFor="mensurations">Mensurations / Calibre</label>
               <input
                 id="mensurations"
                 name="mensurations"
                 type="text"
-                className="form-control"
+                className="apf-control"
                 value={formData.mensurations}
                 onChange={handleChange}
                 placeholder="Ex: Calibre 60-80mm, Poids moyen 150g..."
@@ -531,14 +532,14 @@ const AddProductForm = () => {
             </div>
           </div>
 
-          <div className="form-grid">
-            <div className="form-group">
+          <div className="apf-grid">
+            <div className="apf-group">
               <label htmlFor="tags">Tags</label>
               <input
                 id="tags"
                 name="tags"
                 type="text"
-                className="form-control"
+                className="apf-control"
                 value={Array.isArray(formData.tags) ? formData.tags.join(", ") : formData.tags}
                 onChange={handleTagsChange}
                 placeholder="bio, local, de saison, sans pesticides..."
@@ -546,13 +547,13 @@ const AddProductForm = () => {
               <small>Séparez les tags par des virgules</small>
             </div>
 
-            <div className="form-group">
+            <div className="apf-group">
               <label htmlFor="certifications">Certifications</label>
               <input
                 id="certifications"
                 name="certifications"
                 type="text"
-                className="form-control"
+                className="apf-control"
                 value={Array.isArray(formData.certifications)
                   ? formData.certifications.join(", ")
                   : formData.certifications}
@@ -565,15 +566,15 @@ const AddProductForm = () => {
         </div>
 
         {/* --- Image --- */}
-        <div className="form-section">
-          <div className="section-header">
-            <span className="section-icon">🖼️</span>
-            <h3 className="section-title">Image de la denrée</h3>
+        <div className="apf-section">
+          <div className="apf-section-header">
+            <span className="apf-section-icon"><ImageIcon size={22} aria-hidden="true" /></span>
+            <h3 className="apf-section-title">Image de la denrée</h3>
           </div>
 
 
           <div
-            className={`image-upload-area ${isDragging ? "dragging" : ""}`}
+            className={`apf-upload-area ${isDragging ? "apf-dragging" : ""}`}
             onClick={handleUploadClick}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
@@ -589,36 +590,28 @@ const AddProductForm = () => {
             />
 
             {imagePreview ? (
-              <div className="image-preview-container">
-                <img src={imagePreview} alt="Aperçu" className="image-preview" />
+              <div className="apf-preview-wrap">
+                <img src={imagePreview} alt="Aperçu" className="apf-preview" />
                 <button
                   type="button"
+                  className="apf-btn-remove"
                   onClick={(e) => {
                     e.stopPropagation();
                     removeImage();
                   }}
-                  style={{
-                    marginTop: "1rem",
-                    padding: "0.5rem 1rem",
-                    background: "rgba(255, 77, 77, 0.2)",
-                    color: "#ff6b6b",
-                    border: "1px solid rgba(255, 77, 77, 0.4)",
-                    borderRadius: "8px",
-                    cursor: "pointer"
-                  }}
                 >
-                  ❌ Supprimer l'image
+                  Supprimer l'image
                 </button>
               </div>
             ) : (
               <>
-                <div className="upload-icon">📁</div>
-                <div className="upload-text">
+                <div className="apf-upload-icon"></div>
+                <div className="apf-upload-text">
                   {isDragging
                     ? "Déposez l'image ici"
                     : "Cliquez pour parcourir ou glissez-déposez une image"}
                 </div>
-                <div className="upload-hint">
+                <div className="apf-upload-hint">
                   Formats supportés: JPEG, PNG, WEBP (max. 5MB)
                 </div>
               </>
@@ -627,19 +620,19 @@ const AddProductForm = () => {
         </div>
 
         {/* --- Galerie supplémentaire --- */}
-        <div className="form-section">
-          <div className="section-header">
-            <span className="section-icon">📷</span>
-            <h3 className="section-title">
+        <div className="apf-section">
+          <div className="apf-section-header">
+            <span className="apf-section-icon"><Camera size={22} aria-hidden="true" /></span>
+            <h3 className="apf-section-title">
               Photos supplémentaires{' '}
-              <span style={{ fontWeight: 400, fontSize: '0.85em', color: 'var(--text-muted)' }}>
+              <span style={{ fontWeight: 400, fontSize: '0.85em', color: 'var(--ink-soft, #4a3a28)' }}>
                 (optionnel, max 4)
               </span>
             </h3>
           </div>
 
           <div
-            className="gallery-upload-area"
+            className="apf-gallery-area"
             onClick={() => galleryFiles.length < 4 && galleryInputRef.current?.click()}
             style={{ cursor: galleryFiles.length < 4 ? 'pointer' : 'default' }}
           >
@@ -654,18 +647,18 @@ const AddProductForm = () => {
 
             {galleryPreviews.length === 0 ? (
               <>
-                <div className="upload-icon">📷</div>
-                <div className="upload-text">Cliquez pour ajouter des photos</div>
-                <div className="upload-hint">JPEG, PNG, WEBP · 5 Mo max par photo · max 4 photos</div>
+                <div className="apf-upload-icon"></div>
+                <div className="apf-upload-text">Cliquez pour ajouter des photos</div>
+                <div className="apf-upload-hint">JPEG, PNG, WEBP · 5 Mo max par photo · max 4 photos</div>
               </>
             ) : (
-              <div className="gallery-preview-grid" onClick={(e) => e.stopPropagation()}>
+              <div className="apf-gallery-grid" onClick={(e) => e.stopPropagation()}>
                 {galleryPreviews.map((src, i) => (
-                  <div key={i} className="gallery-preview-item">
-                    <img src={src} alt={`Galerie ${i + 1}`} className="gallery-preview-img" />
+                  <div key={i} className="apf-gallery-item">
+                    <img src={src} alt={`Galerie ${i + 1}`} className="apf-gallery-img" />
                     <button
                       type="button"
-                      className="gallery-remove-btn"
+                      className="apf-gallery-remove"
                       onClick={() => removeGalleryImage(i)}
                     >
                       ×
@@ -674,7 +667,7 @@ const AddProductForm = () => {
                 ))}
                 {galleryFiles.length < 4 && (
                   <div
-                    className="gallery-add-more"
+                    className="apf-gallery-add"
                     onClick={() => galleryInputRef.current?.click()}
                   >
                     <span>+</span>
@@ -686,19 +679,19 @@ const AddProductForm = () => {
         </div>
 
         {/* --- Actions --- */}
-        <div className="form-actions">
-          <button type="submit" disabled={loading} className={`btn ${loading ? "loading" : ""}`}>
+        <div className="apf-actions">
+          <button type="submit" disabled={loading} className={`apf-btn ${loading ? "apf-btn-loading" : ""}`}>
             {loading ? (
               <>
                 <span
-                  className="loading-spinner"
+                  className="apf-spinner"
                   style={{
                     width: "16px",
                     height: "16px",
                     border: "2px solid transparent",
                     borderTop: "2px solid currentColor",
                     borderRadius: "50%",
-                    animation: "spin 1s linear infinite",
+                    animation: "apf-spin 1s linear infinite",
                     display: "inline-block",
                     marginRight: "8px"
                   }}
@@ -706,29 +699,29 @@ const AddProductForm = () => {
                 Ajout en cours...
               </>
             ) : (
-              '✅ Ajouter la denrée'
+              'Enregistrer la denrée'
             )}
           </button>
 
           <button
             type="button"
             onClick={() => navigate("/mes-produits")}
-            className="btn btn-secondary"
+            className="apf-btn apf-btn-secondary"
           >
-            ↩️ Retour à mes denrées
+            Retour à mes denrées
           </button>
         </div>
 
-        <p className="form-help">* Les champs marqués d'une astérisque sont obligatoires</p>
+        <p className="apf-help">* Les champs marqués d'une astérisque sont obligatoires</p>
       </form>
 
       {loading && (
-        <div className="loading-overlay">
-          <div className="loading-spinner"></div>
+        <div className="apf-overlay">
+          <div className="apf-spinner"></div>
           <span
             style={{
               marginLeft: "1rem",
-              color: "var(--primary-glow)",
+              color: "var(--stamp-red, #a63a2c)",
               fontSize: "1.1rem",
               fontWeight: "600"
             }}

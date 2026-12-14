@@ -359,7 +359,7 @@
 
 /* Effet de feuille sur le bouton */
 .submit-button::after {
-  content: "🌿";
+  content: "";
   position: absolute;
   right: 1.2rem;
   opacity: 0.3;

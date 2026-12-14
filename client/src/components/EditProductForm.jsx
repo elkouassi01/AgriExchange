@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useUser } from "../contexts/UserContext";
 import "./AddProductForm.css";
 import { buildApiUrl } from "../config/api";
+import { Banknote, BarChart3, Camera, ClipboardList, Image as ImageIcon, UploadCloud } from 'lucide-react';
 
 const EditProductForm = () => {
   const { id }       = useParams();
@@ -278,14 +279,14 @@ const EditProductForm = () => {
   return (
     <div className="add-product-form">
       <div className="form-header">
-        <h2>✏️ Modifier la denrée</h2>
+        <h2>Modifier la denrée</h2>
         <p className="form-subtitle">Mettez à jour les informations de votre denrée agricole</p>
       </div>
 
       {error && <div className="alert error"><strong>Erreur :</strong> {error}</div>}
       {success && (
         <div className="alert success">
-          <strong>Succès :</strong> ✅ Denrée modifiée avec succès ! Redirection en cours…
+          <strong>Succès :</strong> Denrée modifiée avec succès ! Redirection en cours…
         </div>
       )}
 
@@ -294,7 +295,7 @@ const EditProductForm = () => {
         {/* Informations principales */}
         <div className="form-section">
           <div className="section-header">
-            <span className="section-icon">📋</span>
+            <span className="section-icon"><ClipboardList size={22} aria-hidden="true" /></span>
             <h3 className="section-title">Informations principales</h3>
           </div>
           <div className="form-grid">
@@ -303,7 +304,7 @@ const EditProductForm = () => {
               <input id="nom" name="nom" type="text" className="form-control"
                 value={formData.nom} onChange={handleChange} required
                 placeholder="Ex: Tomates Bio, Pommes Golden..." />
-              {validationErrors.nom && <span className="field-error">⚠️ {validationErrors.nom}</span>}
+              {validationErrors.nom && <span className="field-error">{validationErrors.nom}</span>}
             </div>
             <div className="form-group">
               <label htmlFor="categorie" className="label-required">Catégorie</label>
@@ -343,7 +344,7 @@ const EditProductForm = () => {
         {/* Stock & Prix */}
         <div className="form-section">
           <div className="section-header">
-            <span className="section-icon">💰</span>
+            <span className="section-icon"><Banknote size={22} aria-hidden="true" /></span>
             <h3 className="section-title">Stock et Prix</h3>
           </div>
           <div className="form-grid">
@@ -351,7 +352,7 @@ const EditProductForm = () => {
               <label htmlFor="stock" className="label-required">Quantité en stock</label>
               <input id="stock" name="stock" type="number" className="form-control"
                 min="0" value={formData.stock} onChange={handleChange} required placeholder="0" />
-              {validationErrors.stock && <span className="field-error">⚠️ {validationErrors.stock}</span>}
+              {validationErrors.stock && <span className="field-error">{validationErrors.stock}</span>}
             </div>
             <div className="form-group">
               <label htmlFor="unite" className="label-required">Unité de vente</label>
@@ -371,7 +372,7 @@ const EditProductForm = () => {
               <input id="prix" name="prix" type="number" className="form-control"
                 step="0.01" min="0.01" value={formData.prix} onChange={handleChange}
                 required placeholder="0.00" />
-              {validationErrors.prix && <span className="field-error">⚠️ {validationErrors.prix}</span>}
+              {validationErrors.prix && <span className="field-error">{validationErrors.prix}</span>}
             </div>
           </div>
         </div>
@@ -379,7 +380,7 @@ const EditProductForm = () => {
         {/* Caractéristiques */}
         <div className="form-section">
           <div className="section-header">
-            <span className="section-icon">📊</span>
+            <span className="section-icon"><BarChart3 size={22} aria-hidden="true" /></span>
             <h3 className="section-title">Caractéristiques</h3>
           </div>
           <div className="form-grid">
@@ -388,7 +389,7 @@ const EditProductForm = () => {
               <input id="dateRecolte" name="dateRecolte" type="text" className="form-control"
                 value={formData.dateRecolte} onChange={handleDateInput}
                 placeholder="jj/mm/aaaa" maxLength={10} />
-              {validationErrors.dateRecolte && <span className="field-error">⚠️ {validationErrors.dateRecolte}</span>}
+              {validationErrors.dateRecolte && <span className="field-error">{validationErrors.dateRecolte}</span>}
             </div>
             <div className="form-group">
               <label htmlFor="mensurations">Mensurations / Calibre</label>
@@ -419,7 +420,7 @@ const EditProductForm = () => {
         {/* Image principale */}
         <div className="form-section">
           <div className="section-header">
-            <span className="section-icon">🖼️</span>
+            <span className="section-icon"><ImageIcon size={22} aria-hidden="true" /></span>
             <h3 className="section-title">Image de la denrée</h3>
           </div>
           <div className="form-group">
@@ -447,12 +448,12 @@ const EditProductForm = () => {
                   style={{ marginTop: "1rem", padding: "0.5rem 1rem",
                     background: "rgba(255,77,77,0.2)", color: "#ff6b6b",
                     border: "1px solid rgba(255,77,77,0.4)", borderRadius: "8px", cursor: "pointer" }}>
-                  ❌ Supprimer l'image
+                  Supprimer l'image
                 </button>
               </div>
             ) : (
               <>
-                <div className="upload-icon">📁</div>
+                <div className="upload-icon"><UploadCloud size={40} aria-hidden="true" /></div>
                 <div className="upload-text">Cliquez pour parcourir ou glissez-déposez une image</div>
                 <div className="upload-hint">Formats supportés : JPEG, PNG, WEBP (max. 5 Mo)</div>
               </>
@@ -463,7 +464,7 @@ const EditProductForm = () => {
         {/* Galerie supplémentaire */}
         <div className="form-section">
           <div className="section-header">
-            <span className="section-icon">📷</span>
+            <span className="section-icon"><Camera size={22} aria-hidden="true" /></span>
             <h3 className="section-title">
               Photos supplémentaires{" "}
               <span style={{ fontWeight: 400, fontSize: "0.85em", color: "var(--text-muted)" }}>
@@ -479,7 +480,7 @@ const EditProductForm = () => {
               onChange={(e) => handleGalleryFiles(e.target.files)} style={{ display: "none" }} />
             {galleryPreviews.length === 0 ? (
               <>
-                <div className="upload-icon">📷</div>
+                <div className="upload-icon"><Camera size={40} aria-hidden="true" /></div>
                 <div className="upload-text">Cliquez pour ajouter des photos</div>
                 <div className="upload-hint">JPEG, PNG, WEBP · 5 Mo max par photo · max 4 photos</div>
               </>
@@ -514,7 +515,7 @@ const EditProductForm = () => {
                 }} />
                 Modification en cours...
               </>
-            ) : "✅ Enregistrer les modifications"}
+            ) : "Enregistrer les modifications"}
           </button>
           <button type="button" onClick={() => navigate("/mes-produits")} className="btn btn-secondary">
             ↩️ Retour à mes denrées

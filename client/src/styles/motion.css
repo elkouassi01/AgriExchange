@@ -1,0 +1,344 @@
+/* ============================================================
+   VivriMarket — motion design
+   Geste signature : le TAMPON qui s'imprime. Le reste est sobre.
+
+   Règles :
+   - tout est dans prefers-reduced-motion: no-preference ;
+   - on n'anime que opacity, translate, scale, rotate (propriétés
+     individuelles : elles se composent avec les `transform` existants) ;
+   - aucune animation infinie ;
+   - les classes mo-* sont posées par MotionController.jsx.
+   ============================================================ */
+
+@keyframes mo-page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes mo-hero-rise {
+  from { opacity: 0; translate: 0 18px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes mo-rule {
+  to { width: 88px; }
+}
+
+@keyframes mo-rise {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* Impact du tampon : arrivée de haut, léger rebond, anneau d'encre qui s'efface */
+@keyframes mo-stamp {
+  0% {
+    opacity: 0;
+    scale: 2.6;
+    rotate: -28deg;
+    box-shadow: 0 0 0 0 rgba(166, 58, 44, 0);
+  }
+  45% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+    scale: 0.9;
+    rotate: 0deg;
+    box-shadow: 0 0 0 0 rgba(166, 58, 44, 0.5);
+  }
+  80% {
+    scale: 1.06;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+    box-shadow: 0 0 0 22px rgba(166, 58, 44, 0);
+  }
+}
+
+@keyframes mo-shake {
+  0%, 100% { translate: 0 0; }
+  20% { translate: -4px 0; }
+  40% { translate: 4px 0; }
+  60% { translate: -3px 0; }
+  80% { translate: 3px 0; }
+}
+
+@keyframes mo-pop {
+  0% { opacity: 0; scale: 0.4; }
+  60% { opacity: 1; scale: 1.12; }
+  100% { opacity: 1; scale: 1; }
+}
+
+@keyframes mo-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ── 1. Transition de page (opacité seule : pas de bloc conteneur pour les éléments fixed) ── */
+  #contenu > * {
+    animation: mo-page-in 0.28s ease-out both;
+  }
+
+  /* ── 2. Scène d'accueil ── */
+  .hp-hero h1 {
+    animation: mo-hero-rise 0.9s var(--ease) both;
+  }
+
+  .hp-hero h1::after {
+    content: '';
+    display: block;
+    width: 0;
+    height: 4px;
+    margin: 0.75rem auto 0;
+    background: var(--stamp-red);
+    animation: mo-rule 0.7s var(--ease) 0.55s forwards;
+  }
+
+  .hp-hero p {
+    animation: mo-hero-rise 0.9s var(--ease) 0.18s both;
+  }
+
+  /* ── 3. Apparition au défilement ── */
+  .mo-rise {
+    opacity: 0;
+  }
+
+  .mo-rise.mo-in {
+    opacity: 1;
+    animation: mo-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) var(--mo-delay, 0ms) backwards;
+  }
+
+  /* ── 4. Le tampon ── */
+  .mo-stamp {
+    opacity: 0;
+  }
+
+  .mo-stamp.mo-in {
+    opacity: 1;
+    animation: mo-stamp 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) var(--mo-delay, 180ms) backwards;
+  }
+
+  /* ── 5. Retour au clic ── */
+  .hp-cta:active,
+  .hp-notice-button:active,
+  .pp-button:active,
+  .lp-submit:active:not(:disabled),
+  .fp-submit:active:not(:disabled),
+  .submit-btn:active:not(:disabled),
+  .browse-button:active,
+  .subscribe-button:active,
+  .paywall-btn:active:not(:disabled),
+  .navbar-search-btn:active {
+    translate: 0 1px;
+    scale: 0.985;
+    /* Ne s'applique qu'à l'entrée dans l'état :active : aucune transition existante n'est écrasée. */
+    transition: translate 0.1s ease-out, scale 0.1s ease-out;
+  }
+
+  /* ── 6. Erreurs : une secousse brève ── */
+  .lp-error,
+  .fp-error,
+  .submit-error-banner,
+  .inscription-container .error-message {
+    animation: mo-shake 0.4s ease-in-out 1;
+  }
+
+  /* ── 7. Succès : l'icône se pose ── */
+  .fp-success svg {
+    animation: mo-pop 0.5s var(--ease) both;
+  }
+
+  /* ── 8. Voile du menu mobile ── */
+  .navbar-overlay {
+    animation: mo-fade 0.25s ease-out both;
+  }
+}
+
+/* ── Survol des cartes de l'étal (souris uniquement) ── */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .pp-card,
+  .sp-card {
+    transition-property: translate, border-color, box-shadow;
+    transition-duration: 0.2s;
+    transition-timing-function: var(--ease);
+  }
+
+  .pp-card:hover,
+  .sp-card:hover {
+    translate: 0 -3px;
+  }
+
+  .pp-image-wrap img,
+  .sp-card__img {
+    transition: scale 0.35s var(--ease);
+  }
+
+  .pp-card:hover .pp-image-wrap img,
+  .sp-card:hover .sp-card__img {
+    scale: 1.04;
+  }
+}
+
+@keyframes mo-modal {
+  from { opacity: 0; scale: 0.94; translate: 0 10px; }
+  to { opacity: 1; scale: 1; translate: 0 0; }
+}
+
+@keyframes mo-toast {
+  from { opacity: 0; translate: 0 -12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes mo-slide-in {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ── 9. Modales : voile qui s'installe, fenêtre qui se pose ── */
+  .login-modal-overlay,
+  .mod-overlay,
+  .apf-overlay,
+  .spm-overlay {
+    animation: mo-fade 0.2s ease-out both;
+  }
+
+  .login-modal,
+  .spm-modal,
+  .mod-modal,
+  .mod-edit-modal {
+    animation: mo-modal 0.32s var(--ease) both;
+  }
+
+  /* ── 10. Notifications : elles descendent doucement ── */
+  .mod-toast {
+    animation: mo-toast 0.3s var(--ease) both;
+  }
+
+  /* ── 11. Menu déroulant des filtres ── */
+  .mp-filter-dropdown {
+    animation: mo-slide-in 0.18s ease-out both;
+  }
+
+  /* ── 12. Tableaux de bord : cartes de chiffres ── */
+  .fd-stat,
+  .stat-card,
+  .tx-stat-card,
+  .sub-stat-card {
+    transition-property: translate, box-shadow, border-color;
+    transition-duration: 0.2s;
+    transition-timing-function: var(--ease);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .fd-stat:hover,
+  .stat-card:hover,
+  .tx-stat-card:hover,
+  .sub-stat-card:hover,
+  .product-card:hover {
+    translate: 0 -2px;
+  }
+}
+
+/* ============================================================
+   Le panier de vivres — signature thématique
+   ============================================================ */
+
+@keyframes pv-drop {
+  0% { opacity: 0; transform: translateY(-64px) rotate(-14deg); }
+  55% { opacity: 1; transform: translateY(5px) rotate(4deg); }
+  75% { transform: translateY(-3px) rotate(-2deg); }
+  100% { opacity: 1; transform: translateY(0) rotate(0deg); }
+}
+
+@keyframes pv-settle {
+  0%, 100% { transform: scale(1, 1); }
+  40% { transform: scale(1.04, 0.94); }
+  70% { transform: scale(0.99, 1.02); }
+}
+
+/* Cycle de chargement : les vivres tombent un à un puis le panier se vide */
+@keyframes pv-drop-loop {
+  0% { opacity: 0; transform: translateY(-60px) rotate(-12deg); }
+  14% { opacity: 1; transform: translateY(4px) rotate(3deg); }
+  20% { transform: translateY(0) rotate(0deg); }
+  78% { opacity: 1; transform: translateY(0); }
+  92%, 100% { opacity: 0; transform: translateY(-10px); }
+}
+
+.pv { overflow: visible; }
+.pv-item, .pv-basket { transform-box: fill-box; transform-origin: center bottom; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pv--once .pv-item {
+    opacity: 0;
+    animation: pv-drop 0.75s cubic-bezier(0.3, 0.7, 0.3, 1) forwards;
+  }
+  .pv--once .pv-item--1 { animation-delay: 0.5s; }
+  .pv--once .pv-item--2 { animation-delay: 0.7s; }
+  .pv--once .pv-item--3 { animation-delay: 0.9s; }
+  .pv--once .pv-item--4 { animation-delay: 1.1s; }
+  .pv--once .pv-item--5 { animation-delay: 1.3s; }
+  .pv--once .pv-basket { animation: pv-settle 0.5s ease-out 1.75s 1; }
+
+  .pv--loop .pv-item {
+    opacity: 0;
+    animation: pv-drop-loop 2.6s ease-in-out infinite;
+  }
+  .pv--loop .pv-item--1 { animation-delay: 0s; }
+  .pv--loop .pv-item--2 { animation-delay: 0.18s; }
+  .pv--loop .pv-item--3 { animation-delay: 0.36s; }
+  .pv--loop .pv-item--4 { animation-delay: 0.54s; }
+  .pv--loop .pv-item--5 { animation-delay: 0.72s; }
+}
+
+/* ============================================================
+   Le vrai panier
+   ============================================================ */
+
+@keyframes mo-cart-badge {
+  0% { scale: 0.4; }
+  50% { scale: 1.45; }
+  75% { scale: 0.9; }
+  100% { scale: 1; }
+}
+
+@keyframes mo-cart-wobble {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -14deg; }
+  55% { rotate: 10deg; }
+  80% { rotate: -4deg; }
+}
+
+@keyframes mo-row-in {
+  from { opacity: 0; translate: -16px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Le badge est recréé à chaque ajout (key) : il rebondit à l'arrivée du produit */
+  .navbar-cart-badge {
+    animation: mo-cart-badge 0.5s var(--ease) 0.6s backwards;
+  }
+
+  .cart-landed svg {
+    animation: mo-cart-wobble 0.5s ease-in-out;
+  }
+
+  .cart-row {
+    animation: mo-row-in 0.35s var(--ease) both;
+  }
+
+  .cart-row:nth-child(2) { animation-delay: 0.05s; }
+  .cart-row:nth-child(3) { animation-delay: 0.1s; }
+  .cart-row:nth-child(4) { animation-delay: 0.15s; }
+  .cart-row:nth-child(n+5) { animation-delay: 0.2s; }
+
+  .atc-btn--added svg {
+    animation: mo-pop 0.4s var(--ease) both;
+  }
+}

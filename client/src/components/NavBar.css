@@ -64,6 +64,7 @@
 }
 
 .navbar-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -75,10 +76,28 @@
   text-decoration: none;
   background: none;
   border: none;
-  border-bottom: 2px solid transparent;
   border-radius: 0;
   cursor: pointer;
-  transition: color var(--t-fast) ease, border-color var(--t-fast) ease;
+  transition: color var(--t-fast) ease;
+}
+
+/* Soulignement : se dessine de gauche à droite (bureau). En mobile, voir le filet plus bas. */
+.navbar-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--stamp-red);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .navbar-link::after {
+    transition: transform 0.25s var(--ease);
+  }
 }
 
 .navbar-link svg {
@@ -89,7 +108,11 @@
 .navbar-link:hover,
 .navbar-link[aria-current='page'] {
   color: var(--stamp-red);
-  border-bottom-color: var(--stamp-red);
+}
+
+.navbar-link:hover::after,
+.navbar-link[aria-current='page']::after {
+  transform: scaleX(1);
 }
 
 .navbar-link:hover svg,
@@ -297,6 +320,10 @@
     flex: 1;
     width: 100%;
     font-size: 1rem;
+  }
+
+  .navbar-link::after {
+    display: none;
   }
 
   .navbar-link {

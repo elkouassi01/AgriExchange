@@ -6,6 +6,7 @@ import {
 } from '@mui/material';
 import { FileDownload as ExportIcon, Refresh as RefreshIcon, Search as SearchIcon } from '@mui/icons-material';
 import { fetchTransactions, fetchTransactionStats } from '../../services/adminService';
+import { CheckCircle2, CreditCard, Hourglass, XCircle } from 'lucide-react';
 
 const STATUS_MAP = {
   success:   { label: 'Réussie',    color: '#15803d', bg: '#dcfce7' },
@@ -155,10 +156,10 @@ const TransactionsPage = () => {
           <div style={{ padding: '1rem', color: '#94a3b8', fontSize: '0.875rem' }}>Chargement stats…</div>
         ) : stats ? (
           <>
-            <StatCard emoji="💳" label="Total transactions" value={fmt(stats.total)}         color="#6366f1" />
-            <StatCard emoji="✅" label="Revenus encaissés"  value={`${fmt(stats.revenue)} XOF`} sub={`${fmt(stats.successCount)} réussies`} color="#16a34a" />
-            <StatCard emoji="⏳" label="En attente"         value={fmt(stats.pendingCount)}  sub={`${fmt(stats.pendingAmount)} XOF`}        color="#d97706" />
-            <StatCard emoji="❌" label="Échouées"           value={fmt(stats.failedCount)}   color="#dc2626" />
+            <StatCard emoji={<CreditCard size={20} aria-hidden="true" />} label="Total transactions" value={fmt(stats.total)}         color="#6366f1" />
+            <StatCard emoji={<CheckCircle2 size={20} aria-hidden="true" />} label="Revenus encaissés"  value={`${fmt(stats.revenue)} XOF`} sub={`${fmt(stats.successCount)} réussies`} color="#16a34a" />
+            <StatCard emoji={<Hourglass size={20} aria-hidden="true" />} label="En attente"         value={fmt(stats.pendingCount)}  sub={`${fmt(stats.pendingAmount)} XOF`}        color="#d97706" />
+            <StatCard emoji={<XCircle size={20} aria-hidden="true" />} label="Échouées"           value={fmt(stats.failedCount)}   color="#dc2626" />
           </>
         ) : null}
       </div>

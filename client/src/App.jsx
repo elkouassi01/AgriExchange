@@ -9,7 +9,7 @@ import {
   useLocation
 } from 'react-router-dom';
 
-// 🌐 Pages principales
+// Pages principales
 import NavBar from './components/NavBar';
 import HomePage from './components/HomePage';
 import LoginPage from './components/LoginPage';
@@ -28,7 +28,7 @@ import NoservicePage from './components/Noservices';
 import MapPage from './components/MapPage';
 import VerifyOtp from './components/VerifyOtp';
 
-// 👨‍🌾 Agriculteur
+// Agriculteur
 import AddProductForm from './components/AddProductForm';
 import EditProductForm from './components/EditProductForm';
 import FarmerDashboard from './components/FarmerDashboard';
@@ -36,11 +36,11 @@ import MesProduits from './components/MesProduits';
 import GestionAbonnes from './components/GestionAbonnes';
 import ProfilUtilisateur from './components/ProfilUtilisateur';
 
-// 👤 Consommateur
+// Consommateur
 import ConsumerDashboard from './components/ConsumerDashboard';
 import MessagesPage from './components/MessagesPage';
 
-// ⚙️ Admin
+// Admin
 import AdminLayout from './components/admin/AdminLayout';
 import DashboardPage from './pages/admin/DashboardPage';
 import UsersPage from './pages/admin/UsersPage';
@@ -52,10 +52,12 @@ import AdminModerationPage from './components/AdminModerationPage';
 import CategoriesPage from './pages/admin/CategoriesPage';
 import EditUserPage from './pages/admin/EditUserPage';
 
-// 🧠 Contextes
+// Contextes
 import { UserProvider, useUser } from './contexts/UserContext';
+import CartPage from './components/CartPage';
+import MotionController from './components/MotionController';
 
-// 🔐 Composant pour protéger les routes par rôle
+// Composant pour protéger les routes par rôle
 const ProtectedRoute = ({ children, roles }) => {
   const { user, loading } = useUser();
   const location = useLocation();
@@ -82,7 +84,7 @@ const ProtectedRoute = ({ children, roles }) => {
   return children ? children : <Outlet />;
 };
 
-// 🌍 Contenu principal de l'application
+// Contenu principal de l'application
 const AppContent = () => {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
@@ -96,12 +98,14 @@ const AppContent = () => {
       {!isAdminRoute && <NavBar />}
 
       <div id="contenu">
+      <MotionController />
       <Routes>
-        {/* 🌐 Routes publiques */}
+        {/* Routes publiques */}
         <Route path="/" element={<HomePage />} />
         <Route path="/connexion" element={<LoginPage />} />
         <Route path="/produits" element={<ProductsPage />} />
         <Route path="/produits/:id" element={<ProductDetail />} />
+        <Route path="/panier" element={<CartPage />} />
         <Route path="/categories/:nomCategorie" element={<CategoriePage />} />
         <Route path="/inscription" element={<InscriptionPage />} />
         <Route path="/paiement-reussi" element={<PaiementReussi />} />
@@ -126,7 +130,7 @@ const AppContent = () => {
         <Route path="/profil" element={<ProfilUtilisateur />} />
         <Route path="/messages" element={<MessagesPage />} />
 
-        {/* 👨‍🌾 Routes agriculteur protégées */}
+        {/* Routes agriculteur protégées */}
         <Route
           path="/ajouter-produit"
           element={
@@ -152,7 +156,7 @@ const AppContent = () => {
           }
         />
 
-        {/* 👤 Routes consommateur protégées */}
+        {/* Routes consommateur protégées */}
         <Route
           path="/profil-consommateur"
           element={
@@ -162,7 +166,7 @@ const AppContent = () => {
           }
         />
 
-        {/* ⚙️ Routes Admin */}
+        {/* Routes Admin */}
         <Route element={<ProtectedRoute roles={['admin']} />}>
           <Route path="/admin" element={<AdminLayout />}>
             <Route path="dashboard" element={<DashboardPage />} />
@@ -184,7 +188,7 @@ const AppContent = () => {
           element={<Navigate to="/admin/dashboard" replace />} 
         />
 
-        {/* 🌪 Route inconnue => redirection vers l'accueil */}
+        {/* Route inconnue => redirection vers l'accueil */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       </div>
@@ -192,7 +196,7 @@ const AppContent = () => {
   );
 };
 
-// 📦 App principale avec structure : Router > Contextes > Contenu
+// App principale avec structure : Router > Contextes > Contenu
 function App() {
   return (
     <Router>

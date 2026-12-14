@@ -183,7 +183,7 @@ const ProfilUtilisateur = () => {
             <p className="profil-email">{user.email}</p>
             <div className="profil-badges">
               <span className={`profil-role-badge profil-role-badge--${user.role}`}>
-                {user.role === 'agriculteur' ? '🌾 Agriculteur' : user.role === 'admin' ? '🛡 Admin' : '🛒 Acheteur'}
+                {user.role === 'agriculteur' ? 'Agriculteur' : user.role === 'admin' ? 'Admin' : 'Acheteur'}
               </span>
               {user.estActif
                 ? <span className="profil-status-badge profil-status-badge--active">● Actif</span>
@@ -194,14 +194,14 @@ const ProfilUtilisateur = () => {
                   className="profil-plan-badge"
                   style={{ color: planMeta.color, background: planMeta.bg }}
                 >
-                  ★ {user.abonnement.formule}
+                  Formule {user.abonnement.formule}
                 </span>
               )}
             </div>
           </div>
           {!edition && (
             <button className="profil-btn profil-btn--edit" onClick={startEdit}>
-              ✏️ Modifier
+              Modifier
             </button>
           )}
         </div>
@@ -310,7 +310,7 @@ const ProfilUtilisateur = () => {
 
             <div className="profil-form-actions">
               <button type="submit" className="profil-btn profil-btn--primary" disabled={saving}>
-                {saving ? 'Sauvegarde…' : '💾 Enregistrer'}
+                {saving ? 'Sauvegarde…' : 'Enregistrer'}
               </button>
               <button type="button" className="profil-btn profil-btn--cancel" onClick={cancelEdit} disabled={saving}>
                 Annuler
@@ -328,7 +328,7 @@ const ProfilUtilisateur = () => {
                 {user.abonnement.formule}
               </span>
               <span className="profil-abo-statut">
-                {user.abonnement.statut === 'actif' ? '✅ Actif' : '⏸ ' + (user.abonnement.statut || 'Inconnu')}
+                {user.abonnement.statut === 'actif' ? 'Actif' : '' + (user.abonnement.statut || 'Inconnu')}
               </span>
               {user.abonnement.dateFin && (
                 <span className="profil-abo-date">

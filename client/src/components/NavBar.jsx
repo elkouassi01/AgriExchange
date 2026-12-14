@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useUser } from '../contexts/UserContext';
 import { useSocket } from '../contexts/SocketContext';
-import { Menu, X, HandCoins, Home, Leaf, User, LogIn, LogOut, Sprout, Search, MessageSquare, Map } from 'lucide-react';
+import { useCart } from '../contexts/CartContext';
+import { Menu, X, HandCoins, Home, Leaf, User, LogIn, LogOut, Sprout, Search, MessageSquare, Map, ShoppingBasket } from 'lucide-react';
 import api from '../services/axiosConfig';
 import './NavBar.css';
 
@@ -11,6 +12,7 @@ function NavBar() {
   const [searchQuery, setSearchQuery] = useState('');
   const { user, logout } = useUser();
   const { getSocket, unreadCount, setUnreadCount } = useSocket();
+  const { count: cartCount, bump: cartBump } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -133,6 +135,25 @@ function NavBar() {
         <NavLink to="/produits" icon={<Leaf size={18} />} onClick={closeMenu}>
           Étals
         </NavLink>
+
+        <Link
+          to="/panier"
+          className="navbar-link navbar-cart-link"
+          onClick={closeMenu}
+          aria-current={location.pathname === '/panier' ? 'page' : undefined}
+          aria-label={`Panier, ${cartCount} article${cartCount > 1 ? 's' : ''}`}
+        >
+          <span className="navbar-messages-icon-wrap" data-cart-target>
+            <ShoppingBasket size={18} aria-hidden="true" />
+            {cartCount > 0 && (
+              // key = bump : le badge est recréé à chaque ajout, ce qui rejoue son rebond
+              <span key={cartBump} className="navbar-msg-badge navbar-cart-badge">
+                {cartCount > 99 ? '99+' : cartCount}
+              </span>
+            )}
+          </span>
+          <span>Panier</span>
+        </Link>
 
         <NavLink to="/offres" icon={<HandCoins size={18} />} onClick={closeMenu}>
           Forfaits

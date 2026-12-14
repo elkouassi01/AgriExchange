@@ -55,7 +55,7 @@ const VerifyOtp = () => {
     }
   };
 
-  // 🔁 Renvoyer un nouveau code OTP
+  // Renvoyer un nouveau code OTP
   const handleResend = async () => {
     setResending(true);
     try {

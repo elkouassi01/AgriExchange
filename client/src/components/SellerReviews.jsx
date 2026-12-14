@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useUser } from '../contexts/UserContext';
 import api from '../services/axiosConfig';
 import './SellerReviews.css';
+import { X } from 'lucide-react';
 
 const STARS = [1, 2, 3, 4, 5];
 
@@ -49,9 +50,7 @@ function ReviewCard({ review, currentUserId, onDelete }) {
         </div>
         <span className="sr-card__date">{date}</span>
         {isOwn && (
-          <button className="sr-delete-btn" onClick={() => onDelete(review.id)} title="Supprimer mon avis">
-            ✕
-          </button>
+          <button className="sr-delete-btn" onClick={() => onDelete(review.id)} title="Supprimer mon avis"><X size={18} aria-hidden="true" /></button>
         )}
       </div>
       {review.comment && <p className="sr-card__comment">{review.comment}</p>}

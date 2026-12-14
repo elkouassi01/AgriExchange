@@ -13,6 +13,7 @@ import {
   Tooltip,
   Legend,
 } from 'chart.js';
+import { BarChart3 } from 'lucide-react';
 
 // BarController/LineController (pas seulement les éléments) sont indispensables
 // pour un graphique mixte barres+ligne comme celui-ci (datasets avec type: 'bar'
@@ -33,7 +34,7 @@ const ActivityChart = ({ data }) => {
   if (!data || data.length === 0) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 220, color: '#94a3b8', gap: 8 }}>
-        <div style={{ fontSize: '2rem' }}>📊</div>
+        <div style={{ fontSize: '2rem' }}><BarChart3 size={32} aria-hidden="true" /></div>
         <p style={{ margin: 0, fontSize: '0.875rem' }}>Aucune donnée sur les 6 derniers mois</p>
       </div>
     );

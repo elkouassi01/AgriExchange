@@ -1,3 +1,4 @@
+import AddToCartButton from './AddToCartButton';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './ProductsPage.css';
 import { useNavigate } from 'react-router-dom';
@@ -49,20 +50,20 @@ const TreeNode = ({ node, depth, selectedId, openGroups, onSelect, onToggle }) =
 
   if (depth === 0) {
     return (
-      <li className="tree-group">
+      <li className="pp-tree-group">
         <div
-          className={`tree-group-header${isActive ? ' active' : ''}`}
+          className={`pp-tree-group-header${isActive ? ' pp-active' : ''}`}
           onClick={() => onSelect(node.id)}
         >
           <span>{node.nom}</span>
           {hasChildren && (
-            <button className="tree-arrow-btn" onClick={(e) => onToggle(node.id, e)}>
+            <button className="pp-tree-arrow" onClick={(e) => onToggle(node.id, e)}>
               {openGroups[node.id] ? '▾' : '▸'}
             </button>
           )}
         </div>
         {hasChildren && openGroups[node.id] && (
-          <ul className="tree-children">
+          <ul className="pp-tree-children">
             {activeChildren.map((child) => (
               <TreeNode
                 key={child.id}
@@ -85,13 +86,13 @@ const TreeNode = ({ node, depth, selectedId, openGroups, onSelect, onToggle }) =
   return (
     <>
       <li
-        className={`tree-child${isActive ? ' active' : ''}`}
+        className={`pp-tree-child${isActive ? ' pp-active' : ''}`}
         style={extraPad}
         onClick={(e) => { e.stopPropagation(); onSelect(node.id); }}
       >
         <span style={{ flex: 1 }}>{node.nom}</span>
         {hasChildren && (
-          <button className="tree-arrow-btn" onClick={(e) => onToggle(node.id, e)}>
+          <button className="pp-tree-arrow" onClick={(e) => onToggle(node.id, e)}>
             {openGroups[node.id] ? '▾' : '▸'}
           </button>
         )}
@@ -120,7 +121,7 @@ const ProductImage = ({ src, alt }) => {
     <img
       src={imgSrc}
       alt={alt}
-      className="product-image"
+      className="pp-image"
       loading="lazy"
       onError={() => setImgSrc(DEFAULT_IMAGE)}
     />
@@ -180,7 +181,9 @@ export default function ProductsPage() {
         setOpenGroups(defaults);
       }
     } catch (err) {
-      if (!mountedRef.current) return;
+      // Une requête supplantée par une plus récente (double montage StrictMode,
+      // navigation rapide...) ne doit pas écraser l'état posé par celle qui a pris le relais.
+      if (!mountedRef.current || controller !== controllerRef.current) return;
       if (err.name === 'AbortError') {
         setError('Le serveur met trop de temps à répondre. Vérifiez votre connexion.');
       } else {
@@ -190,7 +193,7 @@ export default function ProductsPage() {
       }
     } finally {
       clearTimeout(timeout);
-      if (mountedRef.current) setLoading(false);
+      if (mountedRef.current && controller === controllerRef.current) setLoading(false);
     }
   }, []);
 
@@ -224,9 +227,9 @@ export default function ProductsPage() {
 
   if (loading) {
     return (
-      <div className="products-container">
-        <div className="loading">
-          <div className="loading-spinner" />
+      <div className="pp-container">
+        <div className="pp-loading">
+          <div className="pp-spinner" />
           Chargement des étals…
         </div>
       </div>
@@ -234,36 +237,38 @@ export default function ProductsPage() {
   }
 
   return (
-    <div className="products-container">
+    <div className="pp-container">
       {/* Denrées sponsorisées en tête de liste — masqué automatiquement si aucune */}
       {!selectedId && <SponsoredProducts />}
 
       {/* En-tête */}
-      <div className="products-header">
-        <div className="products-header-left">
-          <h2>Étals</h2>
-          <span className="products-count">
-            {filteredProducts.length} denrée{filteredProducts.length !== 1 ? 's' : ''}
-            {selectedId ? ` · ${getLabelForId(selectedId, categoryTree)}` : ''}
-          </span>
+      <div className="pp-header">
+        <div className="pp-header-left">
+          <div>
+            <h2>Étals</h2>
+            <span className="pp-count">
+              {filteredProducts.length} denrée{filteredProducts.length !== 1 ? 's' : ''}
+              {selectedId ? ` · ${getLabelForId(selectedId, categoryTree)}` : ''}
+            </span>
+          </div>
         </div>
-        <button className="sidebar-toggle-btn" onClick={() => setSidebarOpen(true)}>
-          ☰ Filtres
+        <button className="pp-sidebar-toggle" onClick={() => setSidebarOpen(true)}>
+          Filtres
         </button>
       </div>
 
-      <div className="products-layout">
+      <div className="pp-layout">
 
         {/* Sidebar filtre */}
-        <aside className={`products-sidebar${sidebarOpen ? ' sidebar-open' : ''}`}>
-          <div className="sidebar-header">
-            <span className="sidebar-title">Catégories</span>
-            <button className="sidebar-close-btn" onClick={() => setSidebarOpen(false)}>×</button>
+        <aside className={`pp-sidebar${sidebarOpen ? ' pp-sidebar-open' : ''}`}>
+          <div className="pp-sidebar-header">
+            <span className="pp-sidebar-title">Catégories</span>
+            <button className="pp-sidebar-close" onClick={() => setSidebarOpen(false)}>×</button>
           </div>
 
-          <ul className="category-tree">
+          <ul className="pp-tree">
             <li
-              className={`tree-all${!selectedId ? ' active' : ''}`}
+              className={`pp-tree-all${!selectedId ? ' pp-active' : ''}`}
               onClick={() => handleSelect(null)}
             >
               Tous les étals
@@ -285,56 +290,57 @@ export default function ProductsPage() {
 
         {/* Overlay mobile */}
         {sidebarOpen && (
-          <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />
+          <div className="pp-overlay-mobile" onClick={() => setSidebarOpen(false)} />
         )}
 
         {/* Contenu principal */}
-        <main className="products-main">
+        <main className="pp-main">
           {error ? (
-            <div className="error">
+            <div className="pp-error">
               <p>{error}</p>
-              <button className="product-button" onClick={fetchProduits}>Réessayer</button>
+              <button className="pp-button" onClick={fetchProduits}>Réessayer</button>
             </div>
           ) : filteredProducts.length === 0 ? (
-            <div className="no-products">
+            <div className="pp-empty">
               <p>Aucune denrée pour cette catégorie.</p>
-              <button className="product-button" onClick={() => setSelectedId(null)}>
+              <button className="pp-button" onClick={() => setSelectedId(null)}>
                 Voir toutes les denrées
               </button>
             </div>
           ) : (
-            <div className="products-grid">
+            <div className="pp-grid">
               {filteredProducts.map((produit) => {
                 const id = produit._id || produit.id;
                 const prix = `${Number(produit.prix || 0).toLocaleString('fr-FR')} FCFA / ${produit.unite || 'kg'}`;
                 return (
                   <div
                     key={id}
-                    className={`product-card${produit.isFeatured || produit.is_featured ? ' product-card--sponsored' : ''}`}
+                    className={`pp-card${produit.isFeatured || produit.is_featured ? ' pp-card--sponsored' : ''}`}
                     onClick={() => navigate(`/produits/${id}`)}
                   >
-                    <div className="product-image-container">
+                    <div className="pp-image-wrap">
                       <ProductImage src={produit.imageUrl} alt={produit.nom} />
                       {(produit.isFeatured || produit.is_featured) && (
-                        <span className="sponsored-badge">⭐ Sponsorisé</span>
+                        <span className="pp-sponsored-badge">Sponsorisé</span>
                       )}
                     </div>
-                    <div className="product-info">
+                    <div className="pp-info">
                       {produit.categorie && (
-                        <span className="product-category-badge">{produit.categorie}</span>
+                        <span className="pp-category-badge">{produit.categorie}</span>
                       )}
                       <h3>{produit.nom || produit.name || 'Denrée'}</h3>
                       {produit.description && (
-                        <p className="product-description">{produit.description}</p>
+                        <p className="pp-description">{produit.description}</p>
                       )}
-                      <p className="product-price">{prix}</p>
+                      <p className="pp-price">{prix}</p>
                     </div>
                     <button
-                      className="product-button"
+                      className="pp-button"
                       onClick={(e) => { e.stopPropagation(); navigate(`/produits/${id}`); }}
                     >
                       Voir l'étal
                     </button>
+                    <AddToCartButton produit={produit} compact />
                   </div>
                 );
               })}

@@ -15,14 +15,14 @@ const LoginPage = () => {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  // 🧭 Redirige automatiquement si déjà connecté
+  // Redirige automatiquement si déjà connecté
   useEffect(() => {
     if (user) {
       navigate(getRoleRedirect(user.role), { replace: true });
     }
   }, [user, navigate]);
 
-  // 🔀 Fonction de redirection selon le rôle
+  // Fonction de redirection selon le rôle
   const getRoleRedirect = (role) => {
     switch (role) {
       case "admin":
@@ -36,7 +36,7 @@ const LoginPage = () => {
     }
   };
 
-  // 🔐 Soumission du formulaire de connexion
+  // Soumission du formulaire de connexion
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
@@ -53,10 +53,10 @@ const LoginPage = () => {
         return;
       }
 
-      // ✅ Connexion réussie
+      // Connexion réussie
       login(response.data.utilisateur, response.data.token);
 
-      // 🚀 Rediriger selon le rôle
+      // Rediriger selon le rôle
       navigate(getRoleRedirect(response.data.utilisateur.role), { replace: true });
 
     } catch (err) {
@@ -66,7 +66,7 @@ const LoginPage = () => {
     }
   };
 
-  // ⚠️ Gestion des erreurs serveur
+  // Gestion des erreurs serveur
   const handleLoginError = (err) => {
     if (err.response) {
       if (err.response.status === 401) {
@@ -85,7 +85,7 @@ const LoginPage = () => {
     }
   };
 
-  // 👁️‍🗨️ Afficher / cacher le mot de passe
+  // Afficher / cacher le mot de passe
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
   };

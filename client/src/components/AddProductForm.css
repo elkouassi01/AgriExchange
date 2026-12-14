@@ -1,722 +1,477 @@
 /* AddProductForm.css */
+/* Direction : le sac de denrées de marché — coutures, tampon d'encre, registre de marché. */
+/* Toutes les classes sont préfixées "apf-" (sauf le conteneur racine .add-product-form) :
+   ce fichier n'est pas scopé (pas de CSS Modules) et cohabite avec d'autres composants
+   qui définissent aussi .btn / .form-control / .alert / body {} etc. */
 
-/* Variables CSS pour une cohérence globale */
-:root {
-  --primary-glow: #0c471e;
-  --secondary-glow: #14661f;
-  --error-glow: #ff4d4d;
-  --success-glow: #00ff88;
-  --warning-glow: #ffaa00;
-  --glass-bg: rgba(255, 255, 255, 0.9);
-  --glass-border: rgba(0, 0, 0, 0.2);
-  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-  --text-primary: #000000;
-  --text-secondary: #333333;
-  --text-muted: #666666;
-  --bg-gradient: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 50%, #dee2e6 100%);
+
+.add-product-form {
+  --sack: #ffffff;
+  --stitch: #6b4226;
+  --ink: #2a2015;
+  --ink-soft: #4a3a28;
+  --stamp-red: #a63a2c;
+  --plantation: #2f5233;
+  --chalk: #f5f0e1;
+  --chalk-dim: #e9e0c8;
+  --paper-shadow: 0 10px 0 -6px rgba(42, 32, 21, 0.08);
 }
 
-/* Reset et styles de base */
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  background: var(--bg-gradient);
-  min-height: 100vh;
-  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  color: var(--text-primary);
-}
-
-/* Conteneur principal avec effet glassmorphism */
+/* Conteneur principal — panneau cousu sur fond blanc, pas de verre */
 .add-product-form {
   max-width: 800px;
   margin: 2rem auto;
   padding: 2.5rem;
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-radius: 24px;
-  border: 1px solid var(--glass-border);
-  box-shadow: 
-    var(--glass-shadow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  animation: formAppear 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  background: var(--sack);
+  border: 3px solid var(--stitch);
+  border-radius: 4px;
+  box-shadow: var(--paper-shadow), 0 2px 10px rgba(42, 32, 21, 0.1);
   position: relative;
-  overflow: hidden;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  box-sizing: border-box;
 }
 
-/* Effet de bordure lumineuse */
-.add-product-form::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, 
-    transparent, 
-    var(--primary-glow), 
-    transparent
-  );
-  animation: borderGlow 3s ease-in-out infinite;
+.add-product-form *,
+.apf-error-page *,
+.apf-overlay * {
+  box-sizing: border-box;
 }
 
-@keyframes formAppear {
-  0% {
-    opacity: 0;
-    transform: translateY(30px) scale(0.95);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes borderGlow {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 1; }
-}
-
-/* En-tête du formulaire */
-.form-header {
-  text-align: center;
-  margin-bottom: 2.5rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid rgba(12, 71, 30, 0.3);
+/* En-tête — étiquette tamponnée */
+.apf-header {
+  text-align: left;
+  margin-bottom: 2rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 3px double var(--stitch);
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
 }
 
-.form-header h2 {
-  font-size: 2.2rem;
-  font-weight: 800;
-  margin-bottom: 0.5rem;
-  background: linear-gradient(135deg, var(--primary-glow), var(--secondary-glow));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  text-shadow: 
-    0 0 30px rgba(12, 71, 30, 0.3),
-    0 0 60px rgba(12, 71, 30, 0.1);
-  letter-spacing: -0.5px;
+.apf-header::before {
+  content: '\2713';
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 3px solid var(--stamp-red);
+  outline: 1px solid var(--stamp-red);
+  outline-offset: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--stamp-red);
+  transform: rotate(-8deg);
 }
 
-.form-subtitle {
-  color: var(--text-secondary);
-  font-size: 1.1rem;
+.apf-header h2 {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 1.7rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  margin: 0;
+}
+
+.apf-subtitle {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
   font-weight: 400;
   line-height: 1.5;
+  margin-top: 0.35rem;
 }
 
 /* Alertes */
-.alert {
-  padding: 1.2rem 1.5rem;
-  border-radius: 16px;
-  font-weight: 600;
-  margin-bottom: 2rem;
-  backdrop-filter: blur(10px);
-  border: 1px solid;
-  position: relative;
-  overflow: hidden;
-  animation: slideDown 0.4s ease-out;
-  color: var(--text-primary);
+.apf-alert {
+  padding: 1rem 1.25rem;
+  border-radius: 3px;
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+  border-left: 4px solid;
+  background: var(--chalk);
+  color: var(--ink);
 }
 
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.apf-alert-error {
+  border-color: var(--stamp-red);
 }
 
-.alert::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, 
-    transparent, 
-    rgba(0, 0, 0, 0.1), 
-    transparent
-  );
-  animation: shimmer 2.5s infinite;
-}
-
-@keyframes shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(400%); }
-}
-
-.alert.error {
-  background: rgba(255, 50, 50, 0.1);
-  border-color: rgba(255, 0, 0, 0.3);
-  color: #d32f2f;
-  box-shadow: 0 4px 20px rgba(255, 0, 0, 0.05);
-}
-
-.alert.success {
-  background: rgba(0, 255, 136, 0.1);
-  border-color: rgba(0, 255, 136, 0.3);
-  color: #2e7d32;
-  box-shadow: 0 4px 20px rgba(0, 255, 136, 0.05);
+.apf-alert-success {
+  border-color: var(--plantation);
 }
 
 /* Conteneur du formulaire */
-.product-form {
+.apf-form {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.5rem;
+  counter-reset: apf-section;
 }
 
-/* Sections du formulaire */
-.form-section {
-  border: 1px solid var(--glass-border);
-  border-radius: 20px;
-  padding: 2rem;
-  background: rgba(255, 255, 255, 0.6);
-  box-shadow: 
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    0 4px 25px rgba(0, 0, 0, 0.05);
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
+/* Sections — panneaux cousus, numérotés (ordre réel de remplissage) */
+.apf-section {
+  counter-increment: apf-section;
+  border: 2px dashed var(--stitch);
+  border-radius: 3px;
+  padding: 1.75rem;
+  background: rgba(245, 240, 225, 0.55);
 }
 
-.form-section::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 3px;
-  height: 100%;
-  background: linear-gradient(180deg, 
-    var(--primary-glow), 
-    var(--secondary-glow)
-  );
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-
-.form-section:hover {
-  border-color: rgba(12, 71, 30, 0.4);
-  box-shadow: 
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 8px 32px rgba(12, 71, 30, 0.1);
-  transform: translateY(-2px);
-}
-
-.form-section:hover::before {
-  opacity: 1;
-}
-
-.section-header {
+.apf-section-header {
   display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(107, 66, 38, 0.35);
 }
 
-.section-icon {
-  font-size: 1.8rem;
-  filter: drop-shadow(0 0 10px rgba(12, 71, 30, 0.4));
-  animation: iconFloat 3s ease-in-out infinite;
+.apf-section-header::before {
+  content: counter(apf-section, decimal-leading-zero);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--stamp-red);
+  letter-spacing: 0.05em;
 }
 
-@keyframes iconFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-5px); }
+.apf-section-icon {
+  display: none;
 }
 
-.section-title {
-  font-size: 1.4rem;
-  font-weight: 700;
-  background: linear-gradient(135deg, var(--primary-glow), var(--secondary-glow));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+.apf-section-title {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink);
   margin: 0;
 }
 
 /* Grille de formulaire responsive */
-.form-grid {
+.apf-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1.5rem;
+  gap: 1.25rem;
   margin-bottom: 1rem;
 }
 
-.form-group {
+.apf-group {
   display: flex;
   flex-direction: column;
   position: relative;
 }
 
 /* Labels */
-.form-group label {
+.apf-group label {
   font-weight: 600;
-  margin-bottom: 0.75rem;
-  color: var(--text-primary);
-  font-size: 0.95rem;
+  margin-bottom: 0.6rem;
+  color: var(--ink);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
-.label-required::after {
-  content: '*';
-  color: var(--error-glow);
-  font-weight: 700;
-  margin-left: 0.25rem;
-  animation: pulse 2s infinite;
+.apf-required::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--stamp-red);
 }
 
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.6; }
-}
-
-/* Champs de formulaire */
-.form-control {
-  padding: 1rem 1.25rem;
-  border: 1.5px solid var(--glass-border);
-  border-radius: 14px;
+/* Champs de formulaire — étiquette de craie cousue sur le sac */
+.apf-control {
+  padding: 0.85rem 1rem;
+  border: 2px solid var(--stitch);
+  border-radius: 3px;
   font-size: 1rem;
-  background: rgba(255, 255, 255, 0.8);
-  color: var(--text-primary);
+  background: var(--chalk);
+  color: var(--ink);
   outline: none;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  font-family: inherit;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  font-family: 'Inter', inherit;
+  width: 100%;
 }
 
-.form-control::placeholder {
-  color: var(--text-muted);
-  transition: color 0.3s ease;
+.apf-control::placeholder {
+  color: #9c8f77;
 }
 
-.form-control:hover {
-  border-color: rgba(0, 0, 0, 0.3);
-  background: rgba(255, 255, 255, 0.9);
+.apf-control:hover {
+  background: var(--chalk-dim);
 }
 
-.form-control:focus {
-  border-color: var(--primary-glow);
-  box-shadow: 
-    0 0 0 3px rgba(12, 71, 30, 0.1),
-    0 0 25px rgba(12, 71, 30, 0.1);
-  background: rgba(255, 255, 255, 1);
-  transform: translateY(-2px);
+.apf-control:focus {
+  border-color: var(--stamp-red);
+  background: #ffffff;
 }
 
-.form-control:focus::placeholder {
-  color: var(--text-muted);
+/* Champs numériques — registre du marché, en mono */
+.apf-section #stock,
+.apf-section #prix {
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 600;
+  font-size: 1.05rem;
 }
 
-/* Champs spéciaux */
-textarea.form-control {
-  min-height: 120px;
+.add-product-form textarea.apf-control {
+  min-height: 110px;
   resize: vertical;
   line-height: 1.5;
 }
 
-select.form-control {
+.add-product-form select.apf-control {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%230c471e' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%232a2015' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 1.25rem center;
-  background-size: 1.25rem;
+  background-position: right 1rem center;
+  background-size: 1.1rem;
   cursor: pointer;
 }
 
-/* Upload d'image */
-.image-upload-area {
-  border: 2px dashed rgba(12, 71, 30, 0.4);
-  border-radius: 16px;
-  padding: 2.5rem 2rem;
+/* Upload d'image — panneau à motif de couture */
+.apf-upload-area {
+  border: 2px dashed var(--stitch);
+  border-radius: 3px;
+  padding: 2.25rem 2rem;
   text-align: center;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background 0.2s ease;
   cursor: pointer;
-  background: rgba(12, 71, 30, 0.05);
-  position: relative;
-  overflow: hidden;
+  background: rgba(107, 66, 38, 0.06);
 }
 
-.image-upload-area::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, 
-    transparent, 
-    rgba(12, 71, 30, 0.1), 
-    transparent
-  );
-  transition: left 0.6s ease;
+.apf-upload-area:hover,
+.apf-gallery-area:hover {
+  background: rgba(107, 66, 38, 0.12);
 }
 
-.image-upload-area:hover {
-  border-color: var(--primary-glow);
-  background: rgba(12, 71, 30, 0.08);
-  transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(12, 71, 30, 0.1);
+.apf-upload-icon {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 0.75rem;
+  border: 2px solid var(--stitch);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.3rem;
+  color: var(--stitch);
 }
 
-.image-upload-area:hover::before {
-  left: 100%;
+.apf-upload-icon::before {
+  content: '+';
 }
 
-.upload-icon {
-  font-size: 3.5rem;
-  margin-bottom: 1rem;
-  filter: drop-shadow(0 0 15px rgba(12, 71, 30, 0.4));
-  animation: iconFloat 3s ease-in-out infinite;
-}
-
-.upload-text {
-  color: var(--text-primary);
+.apf-upload-text {
+  color: var(--ink);
   font-weight: 600;
-  margin-bottom: 0.5rem;
-  font-size: 1.1rem;
+  margin-bottom: 0.35rem;
+  font-size: 1rem;
 }
 
-.upload-hint {
-  color: var(--text-secondary);
-  font-size: 0.9rem;
+.apf-upload-hint {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
 }
 
 /* Aperçu d'image */
-.image-preview-container {
-  margin-top: 1.5rem;
+.apf-preview-wrap {
+  margin-top: 1.25rem;
   text-align: center;
-  animation: fadeIn 0.6s ease-out;
 }
 
-.image-preview {
+.apf-preview {
   max-width: 200px;
   max-height: 200px;
-  border-radius: 14px;
+  border-radius: 3px;
   object-fit: cover;
-  border: 2px solid var(--primary-glow);
-  box-shadow: 
-    0 0 25px rgba(12, 71, 30, 0.2),
-    0 8px 25px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
+  border: 3px solid var(--stitch);
 }
 
-.image-preview:hover {
-  transform: scale(1.05);
-  box-shadow: 
-    0 0 35px rgba(12, 71, 30, 0.3),
-    0 12px 35px rgba(0, 0, 0, 0.15);
+.apf-btn-remove {
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  background: transparent;
+  color: var(--stamp-red);
+  border: 2px solid var(--stamp-red);
+  border-radius: 3px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.apf-btn-remove:hover {
+  background: var(--stamp-red);
+  color: var(--chalk);
 }
 
 /* Actions du formulaire */
-.form-actions {
+.apf-actions {
   display: flex;
-  justify-content: center;
-  gap: 1.5rem;
-  margin-top: 2.5rem;
-  padding-top: 2rem;
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  justify-content: flex-start;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 3px double var(--stitch);
 }
 
-/* Boutons */
-.btn {
-  padding: 1.1rem 2.5rem;
-  font-size: 1.1rem;
+/* Boutons — tampon d'encre pressé sur la toile */
+.apf-btn {
+  padding: 0.9rem 2rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  border-radius: 16px;
-  border: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: 3px;
+  border: 2px solid var(--stamp-red);
   cursor: pointer;
-  color: #ffffff;
-  background: linear-gradient(135deg, var(--primary-glow), var(--secondary-glow));
-  box-shadow: 
-    0 6px 20px rgba(12, 71, 30, 0.3),
-    0 0 25px rgba(12, 71, 30, 0.1);
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
+  color: var(--chalk);
+  background: var(--stamp-red);
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
-  min-width: 200px;
+  gap: 0.6rem;
+  min-width: 190px;
+  font-family: inherit;
 }
 
-.btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, 
-    transparent, 
-    rgba(255, 255, 255, 0.3), 
-    transparent
-  );
-  transition: left 0.6s ease;
+.apf-btn:hover:not(:disabled) {
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: translate(-2px, -2px);
 }
 
-.btn:hover::before {
-  left: 100%;
+.apf-btn:active:not(:disabled) {
+  box-shadow: none;
+  transform: translate(0, 0);
 }
 
-.btn:hover:not(:disabled) {
-  transform: translateY(-4px) scale(1.05);
-  box-shadow: 
-    0 10px 30px rgba(12, 71, 30, 0.4),
-    0 0 40px rgba(12, 71, 30, 0.2);
+.apf-btn-secondary {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--stitch);
 }
 
-.btn:active {
-  transform: translateY(-1px) scale(1.02);
+.apf-btn-secondary:hover:not(:disabled) {
+  box-shadow: 3px 3px 0 var(--stitch);
+  transform: translate(-2px, -2px);
 }
 
-.btn-secondary {
-  background: linear-gradient(135deg, #6d4c41, #8d6e63);
-  box-shadow: 
-    0 6px 20px rgba(109, 76, 65, 0.3),
-    0 0 25px rgba(141, 110, 99, 0.1);
-}
-
-.btn-secondary:hover:not(:disabled) {
-  box-shadow: 
-    0 10px 30px rgba(109, 76, 65, 0.4),
-    0 0 40px rgba(141, 110, 99, 0.2);
-}
-
-.btn:disabled {
+.apf-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
   transform: none !important;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
+  box-shadow: none !important;
 }
 
 /* Messages d'erreur */
-.field-error {
-  color: var(--error-glow);
-  font-size: 0.85rem;
-  margin-top: 0.5rem;
+.apf-error-text {
+  color: var(--stamp-red);
+  font-size: 0.8rem;
+  margin-top: 0.4rem;
   font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  animation: shake 0.5s ease-in-out;
+  display: block;
 }
 
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-5px); }
-  75% { transform: translateX(5px); }
+.apf-error-text::before {
+  content: '\2715 ';
 }
 
 /* Indicateur de chargement */
-.loading-overlay {
+.apf-overlay {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(10px);
+  background: rgba(42, 32, 21, 0.75);
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 24px;
+  border-radius: 4px;
   z-index: 1000;
-  animation: fadeIn 0.3s ease-out;
 }
 
-.loading-spinner {
-  width: 60px;
-  height: 60px;
-  border: 3px solid rgba(12, 71, 30, 0.3);
-  border-top: 3px solid var(--primary-glow);
+.apf-spinner {
+  width: 44px;
+  height: 44px;
+  border: 3px solid rgba(245, 240, 225, 0.3);
+  border-top: 3px solid var(--chalk);
   border-radius: 50%;
-  animation: spin 1s linear infinite;
-  box-shadow: 0 0 20px rgba(12, 71, 30, 0.2);
+  animation: apf-spin 0.8s linear infinite;
 }
 
-@keyframes spin {
+@keyframes apf-spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
 
-/* Spinner intégré dans les boutons */
-.btn .loading-spinner {
-  width: 18px;
-  height: 18px;
+.apf-btn .apf-spinner {
+  width: 16px;
+  height: 16px;
   border: 2px solid transparent;
   border-top: 2px solid currentColor;
   margin: 0;
-  box-shadow: none;
 }
 
 /* Aide du formulaire */
-.form-help {
-  text-align: center;
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-  margin-top: 1.5rem;
-  font-style: italic;
-  line-height: 1.5;
+.apf-help {
+  text-align: left;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  margin-top: 1.25rem;
 }
 
-/* Conteneur d'erreur */
-.error-container {
+/* Conteneur d'erreur (accès refusé) */
+.apf-error-page {
   text-align: center;
   padding: 3rem 2rem;
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  border-radius: 20px;
-  border: 1px solid var(--glass-border);
+  background: #ffffff;
+  border: 3px solid var(--stitch, #6b4226);
+  border-radius: 4px;
   max-width: 500px;
   margin: 2rem auto;
-  box-shadow: var(--glass-shadow);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
-.error-container h2 {
-  color: var(--error-glow);
+.apf-error-page h2 {
+  font-family: 'Archivo Black', sans-serif;
+  color: var(--stamp-red, #a63a2c);
   margin-bottom: 1rem;
-  font-size: 1.8rem;
+  font-size: 1.4rem;
+  text-transform: uppercase;
 }
 
-.error-container p {
-  color: var(--text-secondary);
+.apf-error-page p {
+  color: var(--ink-soft, #4a3a28);
   margin-bottom: 2rem;
-  font-size: 1.1rem;
+  font-size: 1rem;
 }
 
-/* État de chargement global */
-.loading {
-  text-align: center;
-  padding: 3rem;
-  font-size: 1.2rem;
-  color: var(--primary-glow);
-  font-weight: 600;
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-  .add-product-form {
-    margin: 1rem;
-    padding: 1.5rem;
-    border-radius: 20px;
-  }
-
-  .form-header h2 {
-    font-size: 1.8rem;
-  }
-
-  .form-subtitle {
-    font-size: 1rem;
-  }
-
-  .form-grid {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-
-  .form-section {
-    padding: 1.5rem;
-    border-radius: 16px;
-  }
-
-  .section-header {
-    flex-direction: column;
-    text-align: center;
-    gap: 0.75rem;
-  }
-
-  .section-title {
-    font-size: 1.2rem;
-  }
-
-  .form-actions {
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .btn {
-    width: 100%;
-    min-width: auto;
-    padding: 1rem 2rem;
-  }
-
-  .form-control {
-    padding: 0.875rem 1rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .add-product-form {
-    padding: 1.25rem;
-    margin: 0.75rem;
-    border-radius: 16px;
-  }
-
-  .form-header h2 {
-    font-size: 1.5rem;
-  }
-
-  .form-section {
-    padding: 1.25rem;
-  }
-
-  .form-control {
-    padding: 0.75rem 0.875rem;
-    font-size: 0.95rem;
-  }
-
-  .btn {
-    padding: 0.875rem 1.5rem;
-    font-size: 1rem;
-  }
-}
-
-/* Effets de focus accessibles */
-.form-control:focus-visible {
-  outline: 2px solid var(--primary-glow);
-  outline-offset: 2px;
-}
-
-.btn:focus-visible {
-  outline: 2px solid var(--primary-glow);
-  outline-offset: 2px;
-}
-
-/* Support du mode réduit de mouvement */
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* Champ date avec calendrier natif et affichage jj/mm/aaaa */
-.date-input-wrapper {
+/* Champ date */
+.apf-date-wrap {
   position: relative;
 }
 
-.date-display {
+.apf-date-display {
   cursor: pointer;
+  font-family: 'IBM Plex Mono', monospace;
 }
 
-.date-picker-hidden {
+.apf-date-hidden {
   position: absolute;
   bottom: 0;
   left: 0;
@@ -727,53 +482,48 @@ select.form-control {
 }
 
 /* Galerie supplémentaire */
-.gallery-upload-area {
-  border: 2px dashed rgba(12, 71, 30, 0.35);
-  border-radius: 16px;
-  padding: 2rem;
+.apf-gallery-area {
+  border: 2px dashed var(--stitch);
+  border-radius: 3px;
+  padding: 1.75rem;
   text-align: center;
-  transition: all 0.3s ease;
-  min-height: 120px;
+  transition: background 0.2s ease;
+  min-height: 110px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.gallery-upload-area:hover {
-  border-color: var(--primary-glow);
-  background: rgba(12, 71, 30, 0.05);
-}
-
-.gallery-preview-grid {
+.apf-gallery-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-  gap: 0.75rem;
+  gap: 0.65rem;
   width: 100%;
 }
 
-.gallery-preview-item {
+.apf-gallery-item {
   position: relative;
-  border-radius: 10px;
+  border-radius: 3px;
   overflow: hidden;
   aspect-ratio: 1;
-  border: 2px solid rgba(12, 71, 30, 0.2);
+  border: 2px solid var(--stitch);
 }
 
-.gallery-preview-img {
+.apf-gallery-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.gallery-remove-btn {
+.apf-gallery-remove {
   position: absolute;
   top: 4px;
   right: 4px;
   width: 22px;
   height: 22px;
-  background: rgba(220, 38, 38, 0.85);
-  color: #fff;
+  background: var(--stamp-red);
+  color: var(--chalk);
   border: none;
   border-radius: 50%;
   font-size: 1rem;
@@ -782,39 +532,90 @@ select.form-control {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s;
 }
 
-.gallery-remove-btn:hover {
-  background: #dc2626;
-}
-
-.gallery-add-more {
-  border: 2px dashed rgba(12, 71, 30, 0.4);
-  border-radius: 10px;
+.apf-gallery-add {
+  border: 2px dashed var(--stitch);
+  border-radius: 3px;
   aspect-ratio: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: var(--primary-glow);
-  font-size: 2rem;
+  color: var(--stitch);
+  font-size: 1.6rem;
   font-weight: 300;
-  transition: all 0.2s;
 }
 
-.gallery-add-more:hover {
-  background: rgba(12, 71, 30, 0.08);
-  border-color: var(--primary-glow);
+.apf-gallery-add:hover {
+  background: rgba(107, 66, 38, 0.1);
 }
 
-/* Amélioration de la sélection de texte */
-::selection {
-  background: rgba(12, 71, 30, 0.2);
-  color: var(--text-primary);
+.add-product-form ::selection {
+  background: rgba(166, 58, 44, 0.25);
+  color: var(--ink);
 }
 
-::-moz-selection {
-  background: rgba(12, 71, 30, 0.2);
-  color: var(--text-primary);
+/* Responsive */
+@media (max-width: 768px) {
+  .add-product-form {
+    margin: 1rem;
+    padding: 1.5rem;
+  }
+
+  .apf-header h2 {
+    font-size: 1.3rem;
+  }
+
+  .apf-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .apf-section {
+    padding: 1.25rem;
+  }
+
+  .apf-actions {
+    flex-direction: column;
+  }
+
+  .apf-btn {
+    width: 100%;
+    min-width: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .add-product-form {
+    padding: 1.1rem;
+    margin: 0.75rem;
+  }
+
+  .apf-header::before {
+    width: 44px;
+    height: 44px;
+    font-size: 1.3rem;
+  }
+
+  .apf-header h2 {
+    font-size: 1.1rem;
+  }
+}
+
+/* Accessibilité */
+.apf-control:focus-visible,
+.apf-btn:focus-visible {
+  outline: 2px solid var(--stamp-red, #a63a2c);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .add-product-form *,
+  .apf-error-page *,
+  .apf-overlay * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

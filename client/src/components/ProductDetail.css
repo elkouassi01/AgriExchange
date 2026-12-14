@@ -1,5 +1,5 @@
 /* =============================
-   🎨 Variables design (couleurs, ombres, tailles, transitions)
+   Variables design (couleurs, ombres, tailles, transitions)
 ============================= */
 /* =============================
    Jetons locaux (scopés : l'ancien :root écrasait --primary, --danger, --success…
@@ -25,7 +25,7 @@
 }
 
 /* =============================
-   🧩 Conteneur global
+   Conteneur global
 ============================= */
 .product-detail-container {
   max-width: 1100px;
@@ -36,7 +36,7 @@
 }
 
 /* =============================
-   📦 Carte principale produit
+   Carte principale produit
 ============================= */
 .product-detail-card {
   display: flex;
@@ -50,7 +50,7 @@
 }
 
 /* =============================
-   🖼️ Section image produit
+   Section image produit
 ============================= */
 .product-image {
   flex: 1;
@@ -256,7 +256,7 @@
 }
 
 /* =============================
-   📃 Section infos produit
+   Section infos produit
 ============================= */
 .product-info {
   flex: 1.5;
@@ -290,7 +290,7 @@
 }
 
 /* =============================
-   🔖 Tags
+   Tags
 ============================= */
 .tags-container {
   display: flex;
@@ -308,7 +308,7 @@
 }
 
 /* =============================
-   📞 Contact vendeur
+   Contact vendeur
 ============================= */
 .seller-contact {
   margin-top: 2rem;
@@ -330,7 +330,7 @@
 }
 
 /* =============================
-   ⏳ Loading & error
+   Loading & error
 ============================= */
 .loading-container,
 .error-container,
@@ -409,7 +409,7 @@
 }
 
 /* =============================
-   ⬅️ Navigation bas de page
+   Navigation bas de page
 ============================= */
 .navigation-buttons {
   display: flex;
@@ -437,7 +437,7 @@
 }
 
 /* =============================
-   📱 Responsive
+   Responsive
 ============================= */
 @media (max-width: 768px) {
   .product-detail-card {
@@ -589,7 +589,7 @@
 }
 
 /* =============================
-   🔒 Paywall vendeur
+   Paywall vendeur
 ============================= */
 .seller-section {
   margin-top: 2rem;

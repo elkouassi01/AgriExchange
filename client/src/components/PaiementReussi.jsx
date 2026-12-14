@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { buildApiUrl } from '../config/api';
+import { AlertTriangle, CheckCircle2, Hourglass } from 'lucide-react';
 
 const PaiementReussi = () => {
   const [searchParams] = useSearchParams();
@@ -62,7 +63,7 @@ const PaiementReussi = () => {
 
         {status === 'paid' && (
           <>
-            <div style={{ fontSize: '3.5rem', marginBottom: '1rem' }}>🎉</div>
+            <div style={{ fontSize: '3.5rem', marginBottom: '1rem' }}><CheckCircle2 size={56} aria-hidden="true" /></div>
             <h2 style={{ ...styles.title, color: '#27ae60' }}>Paiement confirmé !</h2>
             <p style={styles.sub}>
               Votre inscription sur <strong>VivriMarket</strong> a bien été prise en compte.
@@ -76,7 +77,7 @@ const PaiementReussi = () => {
 
         {status === 'pending' && (
           <>
-            <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>⏳</div>
+            <div style={{ fontSize: '3rem', marginBottom: '1rem' }}><Hourglass size={48} aria-hidden="true" /></div>
             <h2 style={{ ...styles.title, color: '#e67e22' }}>Paiement en cours de traitement</h2>
             <p style={styles.sub}>
               Votre paiement est en cours de confirmation. Votre compte sera activé dans
@@ -90,7 +91,7 @@ const PaiementReussi = () => {
 
         {status === 'error' && (
           <>
-            <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>⚠️</div>
+            <div style={{ fontSize: '3rem', marginBottom: '1rem' }}><AlertTriangle size={48} aria-hidden="true" /></div>
             <h2 style={{ ...styles.title, color: '#e74c3c' }}>Erreur de vérification</h2>
             <p style={styles.sub}>
               Impossible de confirmer votre paiement. Si vous avez été débité, votre compte

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Save, KeyRound, User, Phone, Mail, MapPin, Sprout, ShieldCheck, ToggleLeft } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, KeyRound, Mail, MapPin, Phone, Save, ShieldCheck, Sprout, ToggleLeft, User } from 'lucide-react';
 import { getUserById, updateUserInfo, changeUserRole, resetUserPassword } from '../../services/adminService';
 import './EditUserPage.css';
 
@@ -307,7 +307,7 @@ const EditUserPage = () => {
                   />
                   <button type="button" className="password-toggle" onClick={() => setShowPwd((v) => !v)}
                     aria-label={showPwd ? 'Masquer' : 'Afficher'}>
-                    {showPwd ? '👁️' : '👁️‍🗨️'}
+                    {showPwd ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
                   </button>
                 </div>
               </div>

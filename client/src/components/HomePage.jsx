@@ -1,3 +1,4 @@
+import PanierVivrier from './PanierVivrier';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './HomePage.css';
@@ -48,72 +49,71 @@ function HomePage() {
   };
 
   return (
-    <div className="home-container">
+    <div className="hp-container">
       <PromoBanner />
 
-      <section className="hero">
-        <h1>Bienvenue sur VivriMarket 🌾</h1>
-        <p>Votre marche ivoirien de vivriers et d'elevage, ou le client rencontre les agriculteurs.</p>
+      <section className="hp-hero">
+        <PanierVivrier className="hp-hero__panier" size={132} />
+        <h1>Bienvenue sur VivriMarket</h1>
+        <p>Votre marché ivoirien de vivriers et d'élevage, où le client rencontre les agriculteurs.</p>
       </section>
 
-      <section className="sample-products">
-        <h2>🌟 Denrées à la une - Sélection premium</h2>
+      <section className="hp-featured">
+        <h2>Denrées à la une</h2>
         {loading ? (
-          <div className="carousel-loading">Chargement des denrées...</div>
+          <div className="hp-carousel-loading">Chargement des denrées...</div>
         ) : groupes.length ? (
-          <div className="carousel-wrapper">
-            <button className="carousel-button left" onClick={allerAuPrecedent}>⏮</button>
-            <div className="carousel-group">
-{groupes[indexGroupe]?.map((produit, index) => (
-                 <div key={produit.id || index} className="product-card animated-slide">
-                   <Link to={`/produits/${produit.id}`}>
-                     <img src={produit.imageUrl || produit.image} alt={produit.nom} />
-                   </Link>
-                   <p>{produit.nom}</p>
-                   <span className="price-badge">{produit.prix?.toLocaleString('fr-FR')} FCFA / {produit.unite || 'kg'}</span>
-                 </div>
-               ))}
-             </div>
-            <button className="carousel-button right" onClick={allerAuSuivant}>⏭</button>
+          <div className="hp-carousel-wrap">
+            <button className="hp-carousel-btn" onClick={allerAuPrecedent} aria-label="Précédent">&#8249;</button>
+            <div className="hp-carousel-group">
+              {groupes[indexGroupe]?.map((produit, index) => (
+                <div key={produit.id || index} className="hp-card hp-card-enter">
+                  <Link to={`/produits/${produit.id}`}>
+                    <img src={produit.imageUrl || produit.image} alt={produit.nom} />
+                  </Link>
+                  <p>{produit.nom}</p>
+                  <span className="hp-price">{produit.prix?.toLocaleString('fr-FR')} FCFA / {produit.unite || 'kg'}</span>
+                </div>
+              ))}
+            </div>
+            <button className="hp-carousel-btn" onClick={allerAuSuivant} aria-label="Suivant">&#8250;</button>
           </div>
         ) : (
-          <p className="no-products">Aucune denrée à la une pour le moment.</p>
+          <p className="hp-empty">Aucune denrée à la une pour le moment.</p>
         )}
-        <Link to="/produits" className="cta-button">Voir toutes les denrées</Link>
-        <p className="cta-subtext">Découvrez notre large catalogue et trouvez vos aliments préférés.</p>
+        <Link to="/produits" className="hp-cta">Voir toutes les denrées</Link>
+        <p className="hp-cta-subtext">Découvrez notre large catalogue et trouvez vos aliments préférés.</p>
       </section>
 
-      <section className="special-promo">
-        <div className="home-promo-card">
-          <div className="home-promo-badge">PROMO</div>
-          <h2>Offre Speciale de Lancement !</h2>
-          <p className="home-promo-highlight">
-            🎉 Offre speciale agriculteurs :
-            <br />
-            6 mois d'inscription 100% gratuite ! <strong>🎉</strong>
+      <section className="hp-notice">
+        <div className="hp-notice-card">
+          <div className="hp-notice-stamp">Promo</div>
+          <h2>Offre spéciale de lancement</h2>
+          <p className="hp-notice-highlight">
+            6 mois d'inscription 100% gratuite pour les agriculteurs
           </p>
-          <p>Valable jusqu'au 31 Decembre 2026</p>
-          <Link to="/inscription?type=agriculteur&formule=BLEU" className="home-promo-button">
+          <p>Valable jusqu'au 31 décembre 2026</p>
+          <Link to="/inscription?type=agriculteur&formule=BLEU" className="hp-notice-button">
             Profiter de l'offre
           </Link>
         </div>
       </section>
 
-      <section className="about-section">
-        <div className="about-content">
+      <section className="hp-about">
+        <div className="hp-about-content">
           <h2>Pourquoi choisir VivriMarket ?</h2>
-          <ul className="benefits-list">
-            <li>✅ Denrées fraîches directement des agriculteurs locaux</li>
-            <li>✅ Prix de gros sans intermediaire</li>
-            <li>✅ Livraison rapide dans toute la Cote d'Ivoire</li>
-            <li>✅ Paiements securises et multiples options</li>
-            <li>✅ Support client 7j/7</li>
+          <ul className="hp-benefits">
+            <li>Denrées fraîches directement des agriculteurs locaux</li>
+            <li>Prix de gros sans intermédiaire</li>
+            <li>Livraison rapide dans toute la Côte d'Ivoire</li>
+            <li>Paiements sécurisés et multiples options</li>
+            <li>Support client 7j/7</li>
           </ul>
         </div>
       </section>
 
       <a
-        href="https://wa.me/212614225951?text=Bonjour%20AgriExchange%2C%20j%27ai%20besoin%20d%27aide%20🙂"
+        href="https://wa.me/212614225951?text=Bonjour%20AgriExchange%2C%20j%27ai%20besoin%20d%27aide%20"
         className="whatsapp-float"
         target="_blank"
         rel="noopener noreferrer"

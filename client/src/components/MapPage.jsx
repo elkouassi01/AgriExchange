@@ -236,7 +236,7 @@ const MapPage = () => {
                   <p className="mp-popup__loc"><MapPin size={12} /> {f.localisation}</p>
                 )}
                 {f.distance !== null && (
-                  <p className="mp-popup__dist">📍 à {f.distance} km de vous</p>
+                  <p className="mp-popup__dist">à {f.distance} km de vous</p>
                 )}
                 {f.categories.length > 0 && (
                   <div className="mp-popup__cats">

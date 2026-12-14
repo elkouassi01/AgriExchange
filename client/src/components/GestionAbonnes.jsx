@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import './GestionAbonnes.css';
+import { BarChart3, CheckCircle2, Eye, MessageSquare, TrendingUp, Users } from 'lucide-react';
 
 const GestionAbonnes = () => {
   const [abonnes, setAbonnes] = useState([]);
@@ -20,8 +21,7 @@ const GestionAbonnes = () => {
         statut: 'actif',
         produitsConsultes: 12,
         derniereVisite: '2024-01-20',
-        localisation: 'Paris',
-        avatar: '👩‍💼'
+        localisation: 'Paris'
       },
       {
         id: 2,
@@ -32,8 +32,7 @@ const GestionAbonnes = () => {
         statut: 'actif',
         produitsConsultes: 8,
         derniereVisite: '2024-01-19',
-        localisation: 'Lyon',
-        avatar: '👨‍💼'
+        localisation: 'Lyon'
       },
       {
         id: 3,
@@ -44,8 +43,7 @@ const GestionAbonnes = () => {
         statut: 'inactif',
         produitsConsultes: 3,
         derniereVisite: '2024-01-05',
-        localisation: 'Marseille',
-        avatar: '👩‍🎨'
+        localisation: 'Marseille'
       },
       {
         id: 4,
@@ -56,8 +54,7 @@ const GestionAbonnes = () => {
         statut: 'actif',
         produitsConsultes: 15,
         derniereVisite: '2024-01-20',
-        localisation: 'Bordeaux',
-        avatar: '👨‍🔬'
+        localisation: 'Bordeaux'
       }
     ];
 
@@ -112,7 +109,7 @@ const GestionAbonnes = () => {
       {/* Statistiques */}
       <div className="stats-grid">
         <div className="stat-card">
-          <div className="stat-icon">👥</div>
+          <div className="stat-icon"><Users size={22} aria-hidden="true" /></div>
           <div className="stat-content">
             <h3>{statistiques.total}</h3>
             <p>Abonnés total</p>
@@ -121,7 +118,7 @@ const GestionAbonnes = () => {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon">✅</div>
+          <div className="stat-icon"><CheckCircle2 size={22} aria-hidden="true" /></div>
           <div className="stat-content">
             <h3>{statistiques.actifs}</h3>
             <p>Abonnés actifs</p>
@@ -130,7 +127,7 @@ const GestionAbonnes = () => {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon">📊</div>
+          <div className="stat-icon"><BarChart3 size={22} aria-hidden="true" /></div>
           <div className="stat-content">
             <h3>{statistiques.totalConsultations}</h3>
             <p>Denrées consultées</p>
@@ -139,7 +136,7 @@ const GestionAbonnes = () => {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon">📈</div>
+          <div className="stat-icon"><TrendingUp size={22} aria-hidden="true" /></div>
           <div className="stat-content">
             <h3>{statistiques.moyenneConsultations}</h3>
             <p>Moyenne par abonné</p>
@@ -181,31 +178,31 @@ const GestionAbonnes = () => {
             <div key={abonne.id} className="abonne-card">
               <div className="abonne-header">
                 <div className="abonne-avatar">
-                  {abonne.avatar}
+                  {(abonne.nom || abonne.name || '?').trim().charAt(0).toUpperCase()}
                 </div>
                 <div className="abonne-info">
                   <h3>{abonne.nom}</h3>
                   <span className={`statut-badge ${getStatutClass(abonne.statut)}`}>
-                    {abonne.statut === 'actif' ? '🟢 Actif' : '🔴 Inactif'}
+                    {abonne.statut === 'actif' ? 'Actif' : 'Inactif'}
                   </span>
                 </div>
               </div>
 
               <div className="abonne-details">
                 <div className="detail-item">
-                  <span className="detail-label">📧 Email:</span>
+                  <span className="detail-label">Email:</span>
                   <span className="detail-value">{abonne.email}</span>
                 </div>
                 <div className="detail-item">
-                  <span className="detail-label">📞 Téléphone:</span>
+                  <span className="detail-label">Téléphone:</span>
                   <span className="detail-value">{abonne.telephone}</span>
                 </div>
                 <div className="detail-item">
-                  <span className="detail-label">📍 Localisation:</span>
+                  <span className="detail-label">Localisation:</span>
                   <span className="detail-value">{abonne.localisation}</span>
                 </div>
                 <div className="detail-item">
-                  <span className="detail-label">📅 Abonné depuis:</span>
+                  <span className="detail-label">Abonné depuis:</span>
                   <span className="detail-value">
                     {new Date(abonne.dateAbonnement).toLocaleDateString('fr-FR')}
                   </span>
@@ -233,11 +230,11 @@ const GestionAbonnes = () => {
 
               <div className="abonne-actions">
                 <button className="btn-message">
-                  <span className="btn-icon">💬</span>
+                  <span className="btn-icon"><MessageSquare size={18} aria-hidden="true" /></span>
                   Message
                 </button>
                 <button className="btn-details">
-                  <span className="btn-icon">👁️</span>
+                  <span className="btn-icon"><Eye size={18} aria-hidden="true" /></span>
                   Détails
                 </button>
               </div>
@@ -248,7 +245,7 @@ const GestionAbonnes = () => {
 
       {abonnesFiltres.length === 0 && (
         <div className="empty-state">
-          <div className="empty-icon">👥</div>
+          <div className="empty-icon"><Users size={40} aria-hidden="true" /></div>
           <h3>Aucun abonné trouvé</h3>
           <p>Vous n'avez pas encore d'abonnés correspondant à ce filtre</p>
           <Link to="/mes-produits" className="btn-primary">
