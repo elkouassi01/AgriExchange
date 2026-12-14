@@ -186,7 +186,7 @@
 /* ── Action cards ── */
 .fd-actions {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
   margin-bottom: 2rem;
 }
@@ -944,3 +944,8 @@
 }
 .fd-location-btn:hover:not(:disabled) { background: #15803d; }
 .fd-location-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Trois actions : en deux colonnes, la dernière occupe toute la largeur (pas de trou) */
+@media (max-width: 900px) {
+  .fd-action-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}

@@ -1,7 +1,7 @@
 import React, { useMemo, useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  PlusCircle, Package, Users, UserCircle,
+  PlusCircle, Package, UserCircle,
   Star, Calendar, CheckCircle, AlertCircle,
   MapPin, Sprout, TrendingUp, Zap, RefreshCw, X,
   Eye, MessageSquare, Banknote, BarChart2, ShoppingBag,
@@ -13,7 +13,6 @@ import api from '../services/axiosConfig';
 const DASHBOARD_ACTIONS = [
   { path: '/ajouter-produit', Icon: PlusCircle,  text: 'Ajouter une denrée', desc: 'Publier une nouvelle offre', primary: true },
   { path: '/mes-produits',    Icon: Package,      text: 'Mes denrées',        desc: 'Gérer vos publications'       },
-  { path: '/abonne',          Icon: Users,        text: 'Mes acheteurs',      desc: 'Voir vos contacts'            },
   { path: '/profil',          Icon: UserCircle,   text: 'Mon profil',         desc: 'Modifier vos informations'    },
 ];
 
