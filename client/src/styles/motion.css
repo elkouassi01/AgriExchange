@@ -590,3 +590,36 @@
     animation: mo-pop 0.45s var(--ease) both;
   }
 }
+
+/* ============================================================
+   Dernières zones : admin (tous les tableaux, catégories), carte
+   ============================================================ */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Tous les tableaux du back-office (utilisateurs, transactions, abonnements, audit) */
+  .content-container tbody tr {
+    animation: mo-fade 0.3s ease-out backwards;
+  }
+
+  .content-container tbody tr:nth-child(2) { animation-delay: 0.03s; }
+  .content-container tbody tr:nth-child(3) { animation-delay: 0.06s; }
+  .content-container tbody tr:nth-child(4) { animation-delay: 0.09s; }
+  .content-container tbody tr:nth-child(5) { animation-delay: 0.12s; }
+  .content-container tbody tr:nth-child(6) { animation-delay: 0.15s; }
+  .content-container tbody tr:nth-child(n+7) { animation-delay: 0.18s; }
+
+  /* Arbre des catégories : les branches se déplient l'une après l'autre */
+  .cat-tree-list > * {
+    animation: mo-rise 0.4s var(--ease) backwards;
+  }
+
+  .cat-tree-list > :nth-child(2) { animation-delay: 0.05s; }
+  .cat-tree-list > :nth-child(3) { animation-delay: 0.1s; }
+  .cat-tree-list > :nth-child(4) { animation-delay: 0.15s; }
+  .cat-tree-list > :nth-child(n+5) { animation-delay: 0.2s; }
+
+  /* Carte : les marqueurs apparaissent en fondu. Opacité seule : Leaflet les place avec transform. */
+  .leaflet-marker-icon {
+    animation: mo-fade 0.45s ease-out both;
+  }
+}

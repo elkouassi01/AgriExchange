@@ -31,6 +31,15 @@ const RISE = [
   '.apf-section',
   '.set-panel',
   '.form-section',
+  '.mod-card',
+  '.fd-perf-card',
+  '.abonne-card',
+  '.produit-card',
+  '.dash-shortcut',
+  '.eup-card',
+  '.profil-card',
+  '.transactions-card',
+  '.subscriptions-card',
   '.site-footer__col',
 ];
 
@@ -41,7 +50,7 @@ const STAMP = ['.pay-seal', '.hp-notice-stamp', '.hiw-stamp', '.popular-stamp', 
 const WIPE = ['.hp-photo'];
 
 // Photos qui « se développent » : invisibles tant qu'elles ne sont pas chargées, puis nettes.
-const DEVELOP = ['.pp-image-wrap img', 'img.product-image', '.product-image img', '.hp-card img', '.sp-card__img', '.pg-main__img', '.cart-row__img'];
+const DEVELOP = ['.pp-image-wrap img', 'img.product-image', '.product-image img', '.hp-card img', '.sp-card__img', '.pg-main__img', '.cart-row__img', '.produit-card img', '.mod-card__img', '.profil-avatar__img'];
 
 const MAX_STEP = 6;
 
