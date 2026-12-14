@@ -1,10 +1,13 @@
-import PanierVivrier from './PanierVivrier';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './HomePage.css';
 import Footer from './Footer';
 import PromoBanner from './PromoBanner';
 import api from '../services/axiosConfig';
+import heroImg from '../assets/photos/marche-fruits.webp';
+import ignamesImg from '../assets/photos/ignames.webp';
+import panierImg from '../assets/photos/panier-legumes.webp';
+import maniocImg from '../assets/photos/recolte-manioc.webp';
 
 function HomePage() {
   const [sponsoredProducts, setSponsoredProducts] = useState([]);
@@ -53,9 +56,31 @@ function HomePage() {
       <PromoBanner />
 
       <section className="hp-hero">
-        <PanierVivrier className="hp-hero__panier" size={132} />
-        <h1>Bienvenue sur VivriMarket</h1>
-        <p>Votre marché ivoirien de vivriers et d'élevage, où le client rencontre les agriculteurs.</p>
+        <div className="hp-hero__media" aria-hidden="true">
+          <img className="hp-hero__img" src={heroImg} alt="" fetchPriority="high" decoding="async" />
+        </div>
+        <div className="hp-hero__text">
+          <h1>Bienvenue sur VivriMarket</h1>
+          <p>Votre marché ivoirien de vivriers et d'élevage, où le client rencontre les agriculteurs.</p>
+        </div>
+      </section>
+
+      <section className="hp-journey" aria-labelledby="hp-journey-title">
+        <h2 id="hp-journey-title">Du champ au panier</h2>
+        <div className="hp-journey__grid">
+          <figure className="hp-photo hp-photo--tall">
+            <div className="hp-photo__frame"><img src={maniocImg} alt="Agriculteurs récoltant du manioc dans un champ" loading="lazy" decoding="async" /></div>
+            <figcaption><span>01</span> La récolte</figcaption>
+          </figure>
+          <figure className="hp-photo">
+            <div className="hp-photo__frame"><img src={ignamesImg} alt="Ignames chargées dans une brouette sur un marché" loading="lazy" decoding="async" /></div>
+            <figcaption><span>02</span> Le marché</figcaption>
+          </figure>
+          <figure className="hp-photo">
+            <div className="hp-photo__frame"><img src={panierImg} alt="Panier tressé rempli de légumes frais" loading="lazy" decoding="async" /></div>
+            <figcaption><span>03</span> Le panier</figcaption>
+          </figure>
+        </div>
       </section>
 
       <section className="hp-featured">

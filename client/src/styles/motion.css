@@ -245,55 +245,73 @@
 }
 
 /* ============================================================
-   Le panier de vivres — signature thématique
+   Photographie — mouvements de caméra, pas de dessin animé
    ============================================================ */
 
-@keyframes pv-drop {
-  0% { opacity: 0; transform: translateY(-64px) rotate(-14deg); }
-  55% { opacity: 1; transform: translateY(5px) rotate(4deg); }
-  75% { transform: translateY(-3px) rotate(-2deg); }
-  100% { opacity: 1; transform: translateY(0) rotate(0deg); }
+@keyframes mo-push-in {
+  from { scale: 1.02; }
+  to { scale: 1.09; }
 }
 
-@keyframes pv-settle {
-  0%, 100% { transform: scale(1, 1); }
-  40% { transform: scale(1.04, 0.94); }
-  70% { transform: scale(0.99, 1.02); }
+@keyframes mo-wipe {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
 }
 
-/* Cycle de chargement : les vivres tombent un à un puis le panier se vide */
-@keyframes pv-drop-loop {
-  0% { opacity: 0; transform: translateY(-60px) rotate(-12deg); }
-  14% { opacity: 1; transform: translateY(4px) rotate(3deg); }
-  20% { transform: translateY(0) rotate(0deg); }
-  78% { opacity: 1; transform: translateY(0); }
-  92%, 100% { opacity: 0; transform: translateY(-10px); }
+@keyframes mo-img-settle {
+  from { scale: 1.12; }
+  to { scale: 1; }
 }
 
-.pv { overflow: visible; }
-.pv-item, .pv-basket { transform-box: fill-box; transform-origin: center bottom; }
+@keyframes mo-parallax {
+  from { translate: 0 -5%; }
+  to { translate: 0 5%; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
-  .pv--once .pv-item {
-    opacity: 0;
-    animation: pv-drop 0.75s cubic-bezier(0.3, 0.7, 0.3, 1) forwards;
+  /* Hero : lent travelling avant, une seule fois (comme un plan de caméra qui s'installe) */
+  .hp-hero__img {
+    animation: mo-push-in 16s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+    transform-origin: 50% 60%;
   }
-  .pv--once .pv-item--1 { animation-delay: 0.5s; }
-  .pv--once .pv-item--2 { animation-delay: 0.7s; }
-  .pv--once .pv-item--3 { animation-delay: 0.9s; }
-  .pv--once .pv-item--4 { animation-delay: 1.1s; }
-  .pv--once .pv-item--5 { animation-delay: 1.3s; }
-  .pv--once .pv-basket { animation: pv-settle 0.5s ease-out 1.75s 1; }
 
-  .pv--loop .pv-item {
-    opacity: 0;
-    animation: pv-drop-loop 2.6s ease-in-out infinite;
+  /* Photos : le cadre s'ouvre de haut en bas, l'image se pose derrière */
+  .mo-wipe .hp-photo__frame {
+    clip-path: inset(0 0 100% 0);
   }
-  .pv--loop .pv-item--1 { animation-delay: 0s; }
-  .pv--loop .pv-item--2 { animation-delay: 0.18s; }
-  .pv--loop .pv-item--3 { animation-delay: 0.36s; }
-  .pv--loop .pv-item--4 { animation-delay: 0.54s; }
-  .pv--loop .pv-item--5 { animation-delay: 0.72s; }
+
+  .mo-wipe figcaption {
+    opacity: 0;
+  }
+
+  .mo-wipe.mo-in .hp-photo__frame {
+    clip-path: inset(0 0 0 0);
+    animation: mo-wipe 0.9s cubic-bezier(0.65, 0, 0.2, 1) var(--mo-delay, 0ms) backwards;
+  }
+
+  .mo-wipe.mo-in figcaption {
+    opacity: 1;
+    animation: mo-fade 0.6s ease-out calc(var(--mo-delay, 0ms) + 500ms) backwards;
+  }
+
+  .mo-wipe.mo-in img {
+    animation: mo-img-settle 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) var(--mo-delay, 0ms) backwards;
+  }
+
+  /* Parallaxe au défilement : pilotée par la position dans l'écran, sans JavaScript */
+  @supports (animation-timeline: view()) {
+    .hp-photo__frame img {
+      animation: mo-parallax linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+
+    .mo-wipe.mo-in .hp-photo__frame img {
+      animation: mo-parallax linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
 }
 
 /* ============================================================

@@ -212,3 +212,10 @@
   .cart-row__subtotal { grid-area: sub; justify-self: end; }
   .cart-row__remove { grid-area: remove; }
 }
+
+.cart-empty__img {
+  width: min(320px, 80%);
+  height: auto;
+  border-radius: 3px;
+  box-shadow: 0 10px 28px rgba(42, 32, 21, 0.22);
+}

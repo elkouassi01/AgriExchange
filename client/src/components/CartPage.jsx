@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { useCart } from '../contexts/CartContext';
-import PanierVivrier from './PanierVivrier';
+import panierImg from '../assets/photos/panier-legumes.webp';
 import './CartPage.css';
 
 const fcfa = (n) => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
@@ -13,7 +13,7 @@ function CartPage() {
   if (!cartItems.length) {
     return (
       <div className="cart-container cart-empty">
-        <PanierVivrier variant="once" size={150} label="Panier vide" />
+        <img className="cart-empty__img" src={panierImg} alt="Panier tressé rempli de légumes frais" width="320" height="213" decoding="async" />
         <h1>Votre panier est vide</h1>
         <p>Parcourez les étals et ajoutez les denrées qui vous intéressent.</p>
         <Link to="/produits" className="cart-cta">Voir les étals</Link>

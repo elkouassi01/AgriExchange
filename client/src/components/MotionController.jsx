@@ -27,6 +27,10 @@ const RISE = [
 
 const STAMP = ['.hp-notice-stamp', '.hiw-stamp', '.popular-stamp', '.formule-badge'];
 
+// Le masque (clip-path) est porté par le cadre enfant : l'élément observé reste donc visible
+// pour l'IntersectionObserver (un clip-path sur la cible elle-même la rendrait « invisible »).
+const WIPE = ['.hp-photo'];
+
 const MAX_STEP = 6;
 
 function MotionController() {
@@ -62,6 +66,7 @@ function MotionController() {
 
     const scan = () => {
       RISE.forEach((sel) => prepare(sel, 'mo-rise', (i) => (i % MAX_STEP) * 90));
+      WIPE.forEach((sel) => prepare(sel, 'mo-wipe', (i) => (i % MAX_STEP) * 140));
       STAMP.forEach((sel) => prepare(sel, 'mo-stamp', (i) => 180 + Math.min(i, MAX_STEP) * 110));
     };
 
