@@ -578,3 +578,20 @@
   font-size: 0.875rem;
 }
 
+/* Mobile : les onglets défilent horizontalement au lieu de déborder */
+@media (max-width: 700px) {
+  .set-tabs {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .set-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .set-tab {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}

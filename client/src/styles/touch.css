@@ -67,4 +67,11 @@
     min-width: 44px;
     min-height: 44px;
   }
+
+  /* Recherche et pied de page des catégories */
+  .search-btn,
+  .category-footer button,
+  .set-tab {
+    min-height: 44px;
+  }
 }
