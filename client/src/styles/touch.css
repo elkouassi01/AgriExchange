@@ -74,4 +74,17 @@
   .set-tab {
     min-height: 44px;
   }
+
+  /* Paramètres admin : boutons, champs et listes des formulaires */
+  .set-btn-test,
+  .pay-btn-save,
+  .pp-config-btn,
+  .cat-toggle,
+  .pay-input {
+    min-height: 44px;
+  }
+
+  .cat-toggle {
+    min-width: 44px;
+  }
 }
