@@ -87,4 +87,21 @@
   .cat-toggle {
     min-width: 44px;
   }
+
+  /* Catégories admin : fermeture de la fenêtre et champs du formulaire */
+  .cat-modal-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .cat-form-row input:not([type='checkbox']):not([type='radio']),
+  .cat-form-row select {
+    min-height: 44px;
+  }
+
+  /* Bouton du menu admin */
+  .mobile-menu-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }

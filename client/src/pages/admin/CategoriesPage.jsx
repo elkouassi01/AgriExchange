@@ -105,7 +105,7 @@ const CategoryModal = ({ initial, tree, onSave, onClose }) => {
             <input
               value={form.categorieValue || ''}
               onChange={(e) => set('categorieValue', e.target.value)}
-              placeholder="ex : légumes  (valeur dans products.categorie)"
+              placeholder="ex : légumes"
             />
             <small>Laissez vide pour un groupe sans denrées propres</small>
           </div>
