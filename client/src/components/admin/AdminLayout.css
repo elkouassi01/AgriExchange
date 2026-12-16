@@ -57,6 +57,7 @@
 
 .admin-content {
   flex: 1;
+  min-width: 0; /* sans cela, un tableau large élargit toute la page au lieu de défiler */
   display: flex;
   flex-direction: column;
   margin-left: var(--admin-sidebar-width);
