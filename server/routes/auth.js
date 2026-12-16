@@ -8,6 +8,7 @@ const { protect } = require('../middlewares/auth');
 const notificationService = require('../utils/notificationService');
 const mysqlUserRepository = require('../repositories/mysqlUserRepository');
 const { isMysql, sanitizeUser } = require('../utils/authHelpers');
+const { isValidPassword, PASSWORD_TOO_SHORT_MESSAGE } = require('../utils/passwordPolicy');
 const { upload, cloudinary } = require('../config/upload');
 const sharp = require('sharp');
 
@@ -457,6 +458,9 @@ router.post('/inscription-consommateur', otpRateLimit, async (req, res) => {
 
   if (!nom || !email || !motDePasse || !contact) {
     return res.status(400).json({ message: 'Tous les champs sont requis.' });
+  }
+  if (!isValidPassword(motDePasse)) {
+    return res.status(400).json({ message: PASSWORD_TOO_SHORT_MESSAGE });
   }
 
   try {

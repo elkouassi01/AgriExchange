@@ -6,6 +6,7 @@ const { randomUUID } = require('crypto');
 const paymentService = require('../utils/paymentService');
 const paymentTransactions = require('../utils/paymentTransactions');
 const { getMysqlPool } = require('../config/mysql');
+const { isValidPassword, PASSWORD_TOO_SHORT_MESSAGE } = require('../utils/passwordPolicy');
 
 // Auto-migrate : crée la table si absente
 let tableReady = false;
@@ -65,6 +66,11 @@ router.post('/initiate', async (req, res) => {
 
   if (!amount || !notify_url || !return_url) {
     return res.status(400).json({ success: false, message: 'Paramètres manquants' });
+  }
+
+  // Inscription jointe au paiement : on refuse avant de débiter si le mot de passe est invalide
+  if (motDePasse !== undefined && motDePasse !== null && motDePasse !== '' && !isValidPassword(motDePasse)) {
+    return res.status(400).json({ success: false, message: PASSWORD_TOO_SHORT_MESSAGE });
   }
 
   try {

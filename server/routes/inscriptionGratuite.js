@@ -5,6 +5,7 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const mysqlUserRepository = require('../repositories/mysqlUserRepository');
 const { isMysql } = require('../utils/authHelpers');
+const { isValidPassword, PASSWORD_TOO_SHORT_MESSAGE } = require('../utils/passwordPolicy');
 const notificationService = require('../utils/notificationService');
 const { protect } = require('../middlewares/auth');
 
@@ -23,6 +24,10 @@ router.post('/', async (req, res) => {
       surface, description,
       formule: rawFormule,
     } = req.body;
+
+    if (!isValidPassword(motDePasse)) {
+      return res.status(400).json({ message: PASSWORD_TOO_SHORT_MESSAGE });
+    }
 
     const formule = VALID_FORMULES.includes(rawFormule) ? rawFormule : 'BLEU';
     const durationMonths = FORMULE_DURATIONS_MONTHS[formule];
