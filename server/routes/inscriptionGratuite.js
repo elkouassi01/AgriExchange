@@ -6,6 +6,7 @@ const bcrypt = require('bcryptjs');
 const mysqlUserRepository = require('../repositories/mysqlUserRepository');
 const { isMysql } = require('../utils/authHelpers');
 const { isValidPassword, PASSWORD_TOO_SHORT_MESSAGE } = require('../utils/passwordPolicy');
+const { resolveRegistrationTarget } = require('../utils/registrationHelpers');
 const notificationService = require('../utils/notificationService');
 const { protect } = require('../middlewares/auth');
 
@@ -33,19 +34,15 @@ router.post('/', async (req, res) => {
     const durationMonths = FORMULE_DURATIONS_MONTHS[formule];
 
     if (isMysql()) {
-      const emailExists = await mysqlUserRepository.findUserByEmail(email);
-      if (emailExists) {
-        return res.status(409).json({ message: 'Email déjà utilisé.' });
-      }
-
-      const contactExists = await mysqlUserRepository.findUserByContact(contact);
-      if (contactExists) {
-        return res.status(409).json({ message: 'Contact déjà utilisé.' });
+      // Un compte jamais validé (inscription abandonnée) est repris au lieu de bloquer l'e-mail
+      const target = await resolveRegistrationTarget(email, contact);
+      if (target.conflict) {
+        return res.status(409).json({ message: target.conflict });
       }
 
       const hashedPassword = await bcrypt.hash(motDePasse, 12);
 
-      const user = await mysqlUserRepository.createUser({
+      const data = {
         nom,
         email,
         motDePasse: hashedPassword,
@@ -57,7 +54,16 @@ router.post('/', async (req, res) => {
         surface: surface || null,
         description: description || null,
         isVerified: false,
-      });
+      };
+      let user;
+      if (target.reusable) {
+        if (!(await mysqlUserRepository.reclaimUnverifiedUser(target.reusable.id, data))) {
+          return res.status(409).json({ message: 'Email déjà utilisé.' }); // compte devenu actif entre-temps
+        }
+        user = await mysqlUserRepository.findUserById(target.reusable.id);
+      } else {
+        user = await mysqlUserRepository.createUser(data);
+      }
 
       const dateDebut = new Date();
       const dateFin = new Date();

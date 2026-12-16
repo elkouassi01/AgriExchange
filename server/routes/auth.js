@@ -9,6 +9,7 @@ const notificationService = require('../utils/notificationService');
 const mysqlUserRepository = require('../repositories/mysqlUserRepository');
 const { isMysql, sanitizeUser } = require('../utils/authHelpers');
 const { isValidPassword, PASSWORD_TOO_SHORT_MESSAGE } = require('../utils/passwordPolicy');
+const { resolveRegistrationTarget } = require('../utils/registrationHelpers');
 const { upload, cloudinary } = require('../config/upload');
 const sharp = require('sharp');
 
@@ -465,17 +466,20 @@ router.post('/inscription-consommateur', otpRateLimit, async (req, res) => {
 
   try {
     if (isMysql()) {
-      const emailExists = await mysqlUserRepository.findUserByEmail(email);
-      if (emailExists) return res.status(409).json({ message: 'Email déjà utilisé.' });
-
-      const contactExists = await mysqlUserRepository.findUserByContact(contact);
-      if (contactExists) return res.status(409).json({ message: 'Contact déjà utilisé.' });
+      // Un compte jamais validé (inscription abandonnée) est repris au lieu de bloquer l'e-mail
+      const target = await resolveRegistrationTarget(email, contact);
+      if (target.conflict) return res.status(409).json({ message: target.conflict });
 
       const hashedPassword = await bcrypt.hash(motDePasse, 12);
-      const user = await mysqlUserRepository.createUser({
-        nom, email, motDePasse: hashedPassword, contact,
-        role: 'consommateur', isVerified: false,
-      });
+      const data = { nom, email, motDePasse: hashedPassword, contact, role: 'consommateur', isVerified: false };
+      let user;
+      if (target.reusable && await mysqlUserRepository.reclaimUnverifiedUser(target.reusable.id, data)) {
+        user = await mysqlUserRepository.findUserById(target.reusable.id);
+      } else if (target.reusable) {
+        return res.status(409).json({ message: 'Email déjà utilisé.' }); // compte devenu actif entre-temps
+      } else {
+        user = await mysqlUserRepository.createUser(data);
+      }
 
       const otp = generateOtp();
       const otpExpire = new Date(Date.now() + 10 * 60 * 1000);

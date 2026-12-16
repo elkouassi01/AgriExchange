@@ -145,6 +145,39 @@ const createUser = async (data) => {
 // Grâce à la contrainte UNIQUE(user_id) (voir dbMigrations.ensureUserSubscriptionsUnique),
 // cet upsert est atomique côté MySQL — plus besoin de SELECT-puis-transaction, qui
 // laissait une fenêtre de race entre deux requêtes concurrentes.
+// Reprend, pour une nouvelle inscription, un compte créé mais jamais validé
+// (OTP non saisi) : même ligne, nouvelles données. La garde du WHERE rend l'opération
+// atomique — un compte vérifié ou déjà connecté n'est jamais touché. Renvoie true si repris.
+const reclaimUnverifiedUser = async (id, data) => {
+  const pool = getMysqlPool();
+  const [result] = await pool.query(
+    `UPDATE users SET
+       nom = ?, email = ?, mot_de_passe = ?, contact = ?, role = ?,
+       ferme_nom = ?, localisation = ?, type_exploitation = ?, surface = ?, description = ?,
+       otp = NULL, otp_expire = NULL
+     WHERE id = ? AND is_verified = 0 AND derniere_connexion IS NULL AND role <> 'admin'`,
+    [
+      data.nom,
+      data.email.toLowerCase(),
+      data.motDePasse,
+      data.contact,
+      data.role || 'consommateur',
+      data.fermeNom || null,
+      data.localisation || null,
+      data.typeExploitation || null,
+      data.surface || null,
+      data.description || null,
+      id,
+    ]
+  );
+  if (result.affectedRows === 0) return false;
+  // Un ancien abonnement d'une inscription agriculteur abandonnée ne doit pas suivre un compte consommateur
+  if ((data.role || 'consommateur') === 'consommateur') {
+    await pool.query('DELETE FROM user_subscriptions WHERE user_id = ?', [id]);
+  }
+  return true;
+};
+
 const updateUserSubscription = async (userId, subscriptionData) => {
   const pool = getMysqlPool();
   const subId = randomUUID();
@@ -258,6 +291,7 @@ module.exports = {
   countMonthlyViews,
   createProductView,
   createUser,
+  reclaimUnverifiedUser,
   updateUserSubscription,
   listUsers,
   countUsers,
