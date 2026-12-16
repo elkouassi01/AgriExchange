@@ -17,11 +17,33 @@ import {
 } from 'react-icons/hi';
 import './AdminSidebar.css'; 
 
+const TABLET_QUERY = '(min-width: 769px) and (max-width: 1024px)';
+const MOBILE_QUERY = '(max-width: 768px)';
+
+function useMediaQuery(query) {
+  const [matches, setMatches] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(query).matches
+  );
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const onChange = (e) => setMatches(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [query]);
+  return [matches, setMatches];
+}
+
 const AdminSidebar = () => {
   const { logout } = useUser();
   useLocation(); // Required for NavLink to work properly
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
+
+  // Tablette (769–1024 px) : la barre est étroite (80 px), on n'affiche que les icônes
+  const [isTablet] = useMediaQuery(TABLET_QUERY);
+  const [isMobile] = useMediaQuery(MOBILE_QUERY);
+  // Le tiroir mobile affiche toujours les libellés, quel que soit l'état « replié » choisi sur bureau
+  const collapsed = !isMobile && (isCollapsed || isTablet);
 
   // Échap ferme le tiroir mobile
   useEffect(() => {
@@ -61,20 +83,20 @@ const AdminSidebar = () => {
       )}
 
       <aside 
-        className={`admin-sidebar ${mobileMenuOpen ? 'mobile-open' : ''} ${isCollapsed ? 'collapsed' : ''}`}
+        className={`admin-sidebar ${mobileMenuOpen ? 'mobile-open' : ''} ${collapsed ? 'collapsed' : ''}`}
         aria-label="Navigation principale"
       >
         <div className="admin-sidebar-header">
           <div className="brand-icon">
             <HiChartPie className="w-6 h-6" />
           </div>
-          {!isCollapsed && <h1 className="brand-text"> Admin</h1>}
+          {!collapsed && <h1 className="brand-text"> Admin</h1>}
           <button 
             onClick={() => setIsCollapsed(!isCollapsed)}
             className="collapse-button"
-            aria-label={isCollapsed ? "Développer" : "Replier"}
+            aria-label={collapsed ? "Développer" : "Replier"}
           >
-            {isCollapsed ? <HiChevronRight /> : <HiChevronLeft />}
+            {collapsed ? <HiChevronRight /> : <HiChevronLeft />}
           </button>
         </div>
 
@@ -85,14 +107,16 @@ const AdminSidebar = () => {
                 <NavLink
                   to={item.path}
                   className={({ isActive }) => 
-                    `nav-link ${isActive ? 'active' : ''} ${isCollapsed ? 'collapsed' : ''}`
+                    `nav-link ${isActive ? 'active' : ''} ${collapsed ? 'collapsed' : ''}`
                   }
                   onClick={() => setMobileMenuOpen(false)}
+                  title={collapsed ? item.label : undefined}
+                  aria-label={collapsed ? item.label : undefined}
                 >
                   <span className="nav-icon">{item.icon}</span>
-                  {!isCollapsed && <span>{item.label}</span>}
+                  {!collapsed && <span>{item.label}</span>}
                   {/* Ajout du tooltip pour l'état replié */}
-                  {isCollapsed && (
+                  {collapsed && (
                     <span className="tooltip">{item.label}</span>
                   )}
                 </NavLink>
@@ -104,13 +128,14 @@ const AdminSidebar = () => {
         <div className="mt-auto">
           <button
             onClick={() => { setMobileMenuOpen(false); logout(); }}
-            className={`logout-button ${isCollapsed ? 'collapsed' : ''}`}
+            className={`logout-button ${collapsed ? 'collapsed' : ''}`}
             aria-label="Déconnexion"
+            title={collapsed ? 'Déconnexion' : undefined}
           >
             <HiLogout className="w-5 h-5" />
-            {!isCollapsed && <span>Déconnexion</span>}
+            {!collapsed && <span>Déconnexion</span>}
             {/* Ajout du tooltip pour le bouton de déconnexion en état replié */}
-            {isCollapsed && (
+            {collapsed && (
               <span className="tooltip">Déconnexion</span>
             )}
           </button>
