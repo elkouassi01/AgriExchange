@@ -48,7 +48,7 @@ router.post('/initiate', async (req, res) => {
     customer_name,
     customer_email,
     customer_phone,
-    notify_url,
+    // notify_url envoyé par le navigateur est ignoré : voir serverNotifyUrl ci-dessous
     return_url,
     cancel_url,
     // Données d'inscription (facultatif — si présentes, enregistrées en attente)
@@ -64,7 +64,7 @@ router.post('/initiate', async (req, res) => {
     userDescription,
   } = req.body;
 
-  if (!amount || !notify_url || !return_url) {
+  if (!amount || !return_url) {
     return res.status(400).json({ success: false, message: 'Paramètres manquants' });
   }
 
@@ -74,6 +74,11 @@ router.post('/initiate', async (req, res) => {
   }
 
   try {
+    // L'URL de rappel (webhook CinetPay) est fixée côté serveur : le navigateur ne connaît pas
+    // forcément le bon domaine (bundle sans VITE_API_URL → ancien repli sur vivrimarket.com).
+    const serverBase = (process.env.SERVER_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+    const serverNotifyUrl = `${serverBase}/api/v1/cinetpay-notify`;
+
     const transactionId = 'CP' + Date.now() + randomUUID().replace(/-/g, '').substring(0, 8);
     const providerId = await paymentService.getActiveProviderId();
 
@@ -88,7 +93,7 @@ router.post('/initiate', async (req, res) => {
       clientPhone: customer_phone || '',
       successUrl: return_url,
       failedUrl: cancel_url || return_url,
-      notifyUrl: notify_url,
+      notifyUrl: serverNotifyUrl,
     });
 
     if (!result.paymentUrl) {

@@ -42,7 +42,9 @@ async function ensurePendingTable() {
   tableReady = true;
 }
 
-router.post('/cinetpay-notify', async (req, res) => {
+// Monté sur /api/v1/cinetpay-notify (server.js) : '/' est l'URL réelle donnée à CinetPay.
+// L'ancien chemin doublé (/api/v1/cinetpay-notify/cinetpay-notify) reste servi par compatibilité.
+router.post(['/', '/cinetpay-notify'], async (req, res) => {
   // CinetPay exige une réponse 200 rapide — on répond avant de traiter
   res.status(200).send('OK');
 
