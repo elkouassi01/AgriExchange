@@ -1,5 +1,5 @@
 // src/components/admin/AdminSidebar.jsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useUser } from '../../contexts/UserContext';
 import {
@@ -22,6 +22,14 @@ const AdminSidebar = () => {
   useLocation(); // Required for NavLink to work properly
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
+
+  // Échap ferme le tiroir mobile
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setMobileMenuOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [mobileMenuOpen]);
 
   const navItems = [
     { path: '/admin', label: 'Tableau de bord', icon: <HiChartPie /> },
@@ -46,6 +54,11 @@ const AdminSidebar = () => {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
+
+      {/* Voile derrière le tiroir mobile */}
+      {mobileMenuOpen && (
+        <div className="admin-sidebar-overlay" onClick={() => setMobileMenuOpen(false)} aria-hidden="true" />
+      )}
 
       <aside 
         className={`admin-sidebar ${mobileMenuOpen ? 'mobile-open' : ''} ${isCollapsed ? 'collapsed' : ''}`}
@@ -90,7 +103,7 @@ const AdminSidebar = () => {
 
         <div className="mt-auto">
           <button
-            onClick={logout}
+            onClick={() => { setMobileMenuOpen(false); logout(); }}
             className={`logout-button ${isCollapsed ? 'collapsed' : ''}`}
             aria-label="Déconnexion"
           >
