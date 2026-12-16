@@ -39,9 +39,10 @@ const AdminSidebar = () => {
       <button 
         className="mobile-menu-button"
         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        aria-label="Toggle menu"
+        aria-label={mobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+        aria-expanded={mobileMenuOpen}
       >
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>

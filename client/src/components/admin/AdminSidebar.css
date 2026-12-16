@@ -294,3 +294,55 @@
     display: none;
   }
 }
+
+/* Bouton du menu mobile : caché sur grand écran */
+.mobile-menu-button {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-menu-button {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 60; /* au-dessus de la barre latérale (50) */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: #f8fafc;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.3);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+  }
+
+  .mobile-menu-button:hover {
+    background: linear-gradient(135deg, #1e293b, #334155);
+  }
+
+  .mobile-menu-button:active {
+    transform: scale(0.96);
+  }
+
+  .mobile-menu-button:focus-visible {
+    outline: 2px solid var(--admin-primary, #3b82f6);
+    outline-offset: 2px;
+  }
+
+  .mobile-menu-button svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Menu ouvert : le bouton passe à droite pour ne pas masquer le titre */
+  .mobile-menu-button[aria-expanded='true'] {
+    left: auto;
+    right: 8px;
+  }
+}
+
