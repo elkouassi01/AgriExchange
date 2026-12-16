@@ -43,7 +43,7 @@ const AdminSidebar = () => {
   ];
 
   return (
-    <div className="admin-sidebar-container">
+    <div className={`admin-sidebar-container ${isCollapsed ? 'is-collapsed' : ''}`}>
       <button 
         className="mobile-menu-button"
         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}

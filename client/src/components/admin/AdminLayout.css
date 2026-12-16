@@ -63,8 +63,11 @@
   transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.admin-sidebar.collapsed + .admin-content {
-  margin-left: var(--admin-sidebar-collapsed);
+/* Le contenu suit l'état replié (il n'est pas voisin de l'<aside>, mais de son conteneur) */
+@media (min-width: 1025px) {
+  .admin-sidebar-container.is-collapsed + .admin-content {
+    margin-left: var(--admin-sidebar-collapsed);
+  }
 }
 
 .admin-header {
@@ -122,13 +125,10 @@
     margin-left: var(--admin-sidebar-collapsed);
   }
   
+  /* Tablette : barre toujours réduite à 80 px (icônes) — pas de repli à 0,
+     sinon plus aucun moyen de la rouvrir */
   .admin-sidebar.collapsed {
-    width: 0;
-    transform: translateX(-100%);
-  }
-  
-  .admin-sidebar.collapsed + .admin-content {
-    margin-left: 0;
+    width: var(--admin-sidebar-collapsed);
   }
 }
 

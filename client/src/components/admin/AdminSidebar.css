@@ -22,6 +22,7 @@
 
 /* Header */
 .admin-sidebar-header {
+  position: relative; /* repère du bouton de repli */
   padding: 1.5rem 1.25rem;
   display: flex;
   align-items: center;
@@ -213,6 +214,8 @@
   transform: translateY(-50%);
   width: 28px;
   height: 28px;
+  padding: 0; /* le style global « button » ajouterait du padding et écraserait l'icône */
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -230,9 +233,28 @@
   transform: translateY(-50%) scale(1.1);
 }
 
+/* Replié : le bouton passe sous l'icône, centré, au lieu de la recouvrir */
+.admin-sidebar.collapsed .admin-sidebar-header {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1rem 0;
+}
+
 .admin-sidebar.collapsed .collapse-button {
-  right: 50%;
-  transform: translate(50%, -50%);
+  position: static;
+  transform: none;
+}
+
+.admin-sidebar.collapsed .collapse-button:hover {
+  transform: scale(1.1);
+}
+
+/* Tablette : la barre reste en mode icônes, le bouton de repli n'a pas lieu d'être */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .collapse-button {
+    display: none;
+  }
 }
 
 /* Scrollbar */
