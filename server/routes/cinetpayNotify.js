@@ -10,6 +10,7 @@ const paymentTransactions = require('../utils/paymentTransactions');
 const mysqlPaymentRepository = require('../repositories/mysqlPaymentRepository');
 const mysqlUserRepository = require('../repositories/mysqlUserRepository');
 const { getMysqlPool } = require('../config/mysql');
+const { resolveRegistrationTarget } = require('../utils/registrationHelpers');
 
 // Crée la table pending_registrations si absente (auto-migrate)
 let tableReady = false;
@@ -88,41 +89,66 @@ router.post(['/', '/cinetpay-notify'], async (req, res) => {
 
     if (!reg) return;
 
-    // Vérifier si l'email est déjà utilisé
+    // L'e-mail peut déjà exister. Deux cas très différents :
+    //  - inscription abandonnée (OTP jamais saisi, jamais connecté) → on la reprend : le paiement
+    //    prouve la démarche, le compte est validé et reçoit son abonnement ;
+    //  - vrai compte (vérifié / déjà utilisé) → on ne touche à rien, l'inscription est close.
     const [existing] = await pool.query(
       'SELECT id FROM users WHERE email = ? LIMIT 1',
       [reg.email]
     );
 
+    let userId;
     if (existing.length > 0) {
-      await pool.query(
-        `UPDATE pending_registrations SET status = 'completed' WHERE transaction_id = ?`,
-        [txId]
-      );
-      console.log('[CinetPay Notify] Email déjà utilisé, inscription marquée complète:', reg.email);
-      return;
-    }
+      const target = await resolveRegistrationTarget(reg.email, reg.contact);
+      const reclaimed = !target.conflict && target.reusable
+        && await mysqlUserRepository.reclaimUnverifiedUser(target.reusable.id, {
+          nom: reg.nom,
+          email: reg.email,
+          motDePasse: reg.mot_de_passe, // déjà haché à l'initiation du paiement
+          contact: reg.contact,
+          role: reg.role || 'agriculteur',
+          fermeNom: reg.ferme_nom,
+          localisation: reg.localisation,
+          typeExploitation: reg.type_exploitation,
+          surface: reg.surface,
+          description: reg.description,
+        });
 
-    const userId = randomUUID();
-    await pool.query(
-      `INSERT INTO users
-       (id, nom, email, mot_de_passe, contact, role, ferme_nom, localisation,
-        type_exploitation, surface, description, is_verified, est_actif, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, NOW())`,
-      [
-        userId,
-        reg.nom,
-        reg.email,
-        reg.mot_de_passe,
-        reg.contact,
-        reg.role || 'agriculteur',
-        reg.ferme_nom   || null,
-        reg.localisation || null,
-        reg.type_exploitation || null,
-        reg.surface     || null,
-        reg.description || null,
-      ]
-    );
+      if (!reclaimed) {
+        await pool.query(
+          `UPDATE pending_registrations SET status = 'completed' WHERE transaction_id = ?`,
+          [txId]
+        );
+        console.log('[CinetPay Notify] Email déjà utilisé, inscription marquée complète:', reg.email);
+        return;
+      }
+
+      userId = target.reusable.id;
+      await mysqlUserRepository.markUserVerified(userId);
+      console.log('[CinetPay Notify] Inscription abandonnée reprise après paiement:', reg.email);
+    } else {
+      userId = randomUUID();
+      await pool.query(
+        `INSERT INTO users
+         (id, nom, email, mot_de_passe, contact, role, ferme_nom, localisation,
+          type_exploitation, surface, description, is_verified, est_actif, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, NOW())`,
+        [
+          userId,
+          reg.nom,
+          reg.email,
+          reg.mot_de_passe,
+          reg.contact,
+          reg.role || 'agriculteur',
+          reg.ferme_nom   || null,
+          reg.localisation || null,
+          reg.type_exploitation || null,
+          reg.surface     || null,
+          reg.description || null,
+        ]
+      );
+    }
 
     // Activer l'abonnement — réservé aux agriculteurs (les consommateurs n'ont plus
     // de formule payante depuis le passage au paiement à l'unité pour débloquer un
