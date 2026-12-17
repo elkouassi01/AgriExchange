@@ -166,6 +166,11 @@ const initializeEmail = () => {
 };
 
 const sendEmail = async (to, template) => {
+  // Domaine réservé (.invalid) : adresse de substitution d'un compte léger, jamais délivrable
+  if (/\.invalid$/i.test(String(to || '').trim())) {
+    return { success: false, skipped: true };
+  }
+
   if (!transporter) {
     console.warn('[EmailService] Transport non initialisé, tentative de réinitialisation...');
     initializeEmail();

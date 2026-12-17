@@ -7,6 +7,7 @@ const User = require('../models/User');
 const { protect } = require('../middlewares/auth');
 const notificationService = require('../utils/notificationService');
 const { sendOtpSafely, registrationMessage, resendMessage, resetMessage } = require('../utils/otpDelivery');
+const { normalizePhone } = require('../utils/contactRules');
 const mysqlUserRepository = require('../repositories/mysqlUserRepository');
 const { isMysql, sanitizeUser } = require('../utils/authHelpers');
 const { isValidPassword, PASSWORD_TOO_SHORT_MESSAGE } = require('../utils/passwordPolicy');
@@ -155,6 +156,12 @@ router.post('/verify-otp', verifyOtpRateLimit, async (req, res) => {
 });
 
 const generateOtp = () => Math.floor(100000 + Math.random() * 900000);
+
+// Numéro tel que saisi, sinon quel que soit son format en base (+225 07 07… / 2250707…) :
+// un compte léger doit pouvoir s'activer par « Mot de passe oublié » même avec des espaces.
+const findUserByPhoneLoose = async (telephone) =>
+  (await mysqlUserRepository.findUserByContact(telephone)) ||
+  (await mysqlUserRepository.findUserByNormalizedContact(normalizePhone(telephone)));
 
 router.post('/resend-otp', otpRateLimit, async (req, res) => {
   const { telephone } = req.body;
@@ -314,7 +321,7 @@ router.post('/forgot-password', otpRateLimit, async (req, res) => {
 
   try {
     const user = isMysql()
-      ? await mysqlUserRepository.findUserByContact(telephone)
+      ? await findUserByPhoneLoose(telephone)
       : await User.findOne({ contact: telephone });
 
     // On ne révèle pas si le numéro existe — réponse identique dans tous les cas
@@ -376,7 +383,7 @@ router.post('/reset-password', verifyOtpRateLimit, async (req, res) => {
 
   try {
     const user = isMysql()
-      ? await mysqlUserRepository.findUserByContact(telephone)
+      ? await findUserByPhoneLoose(telephone)
       : await User.findOne({ contact: telephone });
 
     if (!user) {
@@ -395,6 +402,8 @@ router.post('/reset-password', verifyOtpRateLimit, async (req, res) => {
 
     if (isMysql()) {
       await mysqlUserRepository.updateUserPassword(user.id, hashedPassword);
+      // Compte léger (créé au paiement d'un contact) : choisir un mot de passe l'active
+      if (user.compteLeger) await mysqlUserRepository.activateLightUser(user.id);
     } else {
       user.motDePasse = hashedPassword;
       user.otp = null;

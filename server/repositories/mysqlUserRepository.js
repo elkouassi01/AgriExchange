@@ -184,7 +184,7 @@ const reclaimUnverifiedUser = async (id, data) => {
     `UPDATE users SET
        nom = ?, email = ?, mot_de_passe = ?, contact = ?, role = ?,
        ferme_nom = ?, localisation = ?, type_exploitation = ?, surface = ?, description = ?,
-       otp = NULL, otp_expire = NULL
+       otp = NULL, otp_expire = NULL, compte_leger = 0
      WHERE id = ? AND is_verified = 0 AND derniere_connexion IS NULL AND role <> 'admin'`,
     [
       data.nom,
