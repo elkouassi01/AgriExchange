@@ -12,20 +12,27 @@ const skip = !DB && 'TEST_MYSQL_DATABASE non défini';
 test('dépôts du contact payé', { skip }, async (t) => {
   process.env.MYSQL_DATABASE = DB;
   const { getMysqlPool } = require('../../config/mysql');
-  const { ensureContactRelaySchema } = require('../../utils/dbMigrations');
+  const { ensureColumns, ensureContactRelaySchema } = require('../../utils/dbMigrations');
   const contactRepo = require('../../repositories/mysqlContactRequestRepository');
   const userRepo = require('../../repositories/mysqlUserRepository');
   const pool = getMysqlPool();
+  // Même ordre qu'au démarrage du serveur (connectToMysql)
+  await ensureColumns();
   await ensureContactRelaySchema();
 
   const tag = randomUUID().slice(0, 8);
-  const seller = await userRepo.createUser({ nom: 'Vendeur ' + tag, email: `v${tag}@test.invalid`, motDePasse: 'x', contact: `+225 07 ${tag.replace(/\D/g, '').padEnd(8, '1').slice(0, 8)}`, role: 'agriculteur' });
-  const buyer = await userRepo.createLightUser({ nom: 'Client ' + tag, contactDigits: '99' + Date.now(), passwordHash: 'x' });
+  const created = [];
   t.after(async () => {
-    await pool.query('DELETE FROM contact_requests WHERE seller_id = ?', [seller.id]);
-    await pool.query('DELETE FROM users WHERE id IN (?, ?)', [seller.id, buyer.id]);
+    if (created.length) {
+      await pool.query('DELETE FROM contact_requests WHERE seller_id IN (?)', [created]);
+      await pool.query('DELETE FROM users WHERE id IN (?)', [created]);
+    }
     await pool.end();
   });
+  const seller = await userRepo.createUser({ nom: 'Vendeur ' + tag, email: `v${tag}@test.invalid`, motDePasse: 'x', contact: `+225 07 ${String(Date.now()).slice(-8)}`, role: 'agriculteur' });
+  created.push(seller.id);
+  const buyer = await userRepo.createLightUser({ nom: 'Client ' + tag, contactDigits: '99' + Date.now(), passwordHash: 'x' });
+  created.push(buyer.id);
 
   await t.test('insertIfAbsent : un seul contact par paiement', async () => {
     const data = { paymentId: 'PVTEST' + tag, productId: 'p1', productNom: 'Tomates', sellerId: seller.id, sellerPhone: seller.contact, buyerId: buyer.id, buyerPhone: buyer.contact, buyerEmail: null, amount: 150, expiresAt: new Date(Date.now() + 3600e3) };
@@ -39,6 +46,34 @@ test('dépôts du contact payé', { skip }, async (t) => {
   await t.test('findUserByNormalizedContact ignore le format', async () => {
     const found = await userRepo.findUserByNormalizedContact(seller.contact.replace(/\D/g, ''));
     assert.equal(found && found.id, seller.id);
+  });
+
+  await t.test('findUsersByNormalizedContact, listRecentOpenForUsers, markEstablished, hasSellerMessageSince', async () => {
+    const all = await userRepo.findUsersByNormalizedContact(seller.contact.replace(/\D/g, ''));
+    assert.deepEqual(all.map((u) => u.id), [seller.id]);
+    const recent = await contactRepo.listRecentOpenForUsers([buyer.id], 30);
+    assert.equal(recent.length, 1);
+    assert.equal(recent[0].seller_id, seller.id);
+    assert.equal(await contactRepo.hasSellerMessageSince(seller.id, buyer.id, new Date(Date.now() - 3600e3)), false);
+    const linkRepo = require('../../repositories/mysqlRelayLinkRepository');
+    await linkRepo.save('WATEST' + tag, recent[0].id, buyer.id);
+    assert.equal((await linkRepo.find('WATEST' + tag)).recipient_user_id, buyer.id);
+    await pool.query('DELETE FROM whatsapp_relay_links WHERE wa_message_id = ?', ['WATEST' + tag]);
+  });
+
+  await t.test('getStats, listToRefund, listSuspendedSellers s\'exécutent', async () => {
+    const stats = await contactRepo.getStats();
+    assert.ok(stats.pending >= 1);
+    assert.ok(Array.isArray(await contactRepo.listToRefund()));
+    assert.ok(Array.isArray(await contactRepo.listSuspendedSellers()));
+  });
+
+  await t.test('convertToLightUser sur un compte non vérifié', async () => {
+    const squat = await userRepo.createUser({ nom: 'Squat', email: `s${tag}@test.invalid`, motDePasse: 'x', contact: '+98' + Date.now(), role: 'consommateur' });
+    created.push(squat.id);
+    const converted = await userRepo.convertToLightUser(squat.id, { nom: 'Awa', contactDigits: '98000', passwordHash: 'h' });
+    assert.equal(converted.compteLeger, true);
+    assert.equal(converted.email, '98000@compte-leger.invalid');
   });
 
   await t.test('markRefunded refuse un contact non échoué', async () => {
