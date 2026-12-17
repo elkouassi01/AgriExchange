@@ -28,8 +28,16 @@ const findOrCreateBuyer = async ({ buyerUserId, phone, name }, deps = defaultDep
   if (existing) return { user: existing, created: false };
 
   const nom = (name || '').trim() || `Client ••${digits.slice(-2)}`;
-  const user = await userRepo.createLightUser({ nom, contactDigits: digits, passwordHash: await hashPassword() });
-  return { user, created: true };
+  try {
+    const user = await userRepo.createLightUser({ nom, contactDigits: digits, passwordHash: await hashPassword() });
+    return { user, created: true };
+  } catch (err) {
+    // Le webhook et /check arrivent ensemble : l'autre appel vient de créer ce compte
+    if (err.code !== 'ER_DUP_ENTRY') throw err;
+    const raced = await userRepo.findUserByNormalizedContact(digits);
+    if (!raced) throw err;
+    return { user: raced, created: false };
+  }
 };
 
 module.exports = { findOrCreateBuyer };

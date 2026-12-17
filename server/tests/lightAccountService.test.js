@@ -42,6 +42,18 @@ test('visiteur sans nom : « Client ••61 »', async () => {
   assert.equal(repo.calls.createLightUser[0].nom, 'Client ••61');
 });
 
+test('création simultanée (numéro déjà pris entre-temps) : on reprend le compte créé par l\'autre appel', async () => {
+  let lookups = 0;
+  const repo = {
+    findUserById: async () => null,
+    findUserByNormalizedContact: async () => (lookups++ === 0 ? null : { id: 'other' }),
+    createLightUser: async () => { const e = new Error('Duplicate entry'); e.code = 'ER_DUP_ENTRY'; throw e; },
+  };
+  const r = await findOrCreateBuyer({ phone: '2250779440961' }, deps(repo));
+  assert.equal(r.user.id, 'other');
+  assert.equal(r.created, false);
+});
+
 test('ni compte ni numéro valide : erreur BUYER_PHONE_REQUIRED', async () => {
   await assert.rejects(findOrCreateBuyer({ phone: '12' }, deps(makeRepo())), { code: 'BUYER_PHONE_REQUIRED' });
 });

@@ -142,7 +142,7 @@ function ProductDetail() {
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [modalStep, setModalStep] = useState('login'); // 'login' | 'visitor'
   const [loginForm, setLoginForm] = useState({ email: '', motDePasse: '' });
-  const [visitorForm, setVisitorForm] = useState({ email: '', phone: '' });
+  const [visitorForm, setVisitorForm] = useState({ name: '', email: '', phone: '' });
   const [loginError, setLoginError] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
 
@@ -246,9 +246,9 @@ function ProductDetail() {
     }
     try {
       const res = await api.post(`/product-payments/${id}/initiate`, {
-        customer_name: user?.nom || visitorInfo?.name || 'Visiteur',
+        customer_name: user?.nom || visitorInfo?.name || '',
         customer_email: user?.email || visitorInfo?.email || 'guest@vivrimarket.com',
-        customer_phone: visitorInfo?.phone || '',
+        customer_phone: user?.contact || visitorInfo?.phone || '',
       });
       if (res.data.success && res.data.payment_url) {
         window.location.href = res.data.payment_url;
@@ -305,7 +305,7 @@ function ProductDetail() {
       phone: visitorForm.phone,
       email: visitorForm.email,
     }).catch(() => {/* silencieux — le paiement continue même si le WA échoue */});
-    initiatePayment({ email: visitorForm.email, phone: visitorForm.phone });
+    initiatePayment({ email: visitorForm.email, phone: visitorForm.phone, name: visitorForm.name.trim() });
   };
 
   if (loading) {
@@ -475,9 +475,17 @@ function ProductDetail() {
 
                   {modalStep === 'visitor' && (
                     <>
-                      <h3>Restez informé de votre commande</h3>
-                      <p className="login-modal-sub">Votre WhatsApp & email pour vous notifier</p>
+                      <h3>Échangez avec le vendeur</h3>
+                      <p className="login-modal-sub">Vos échanges avec le vendeur passeront par ce numéro WhatsApp</p>
                       <form onSubmit={handleVisitorPay}>
+                        <input
+                          type="text"
+                          placeholder="Votre nom"
+                          autoComplete="name"
+                          maxLength={50}
+                          value={visitorForm.name}
+                          onChange={(e) => setVisitorForm((f) => ({ ...f, name: e.target.value }))}
+                        />
                         <input
                           type="email"
                           placeholder="Adresse email *"
@@ -487,9 +495,11 @@ function ProductDetail() {
                         />
                         <input
                           type="tel"
-                          placeholder="Numéro WhatsApp (ex: +2250700000000) *"
+                          placeholder="Numéro WhatsApp avec indicatif (ex: +2250700000000) *"
                           value={visitorForm.phone}
                           onChange={(e) => setVisitorForm((f) => ({ ...f, phone: e.target.value }))}
+                          pattern="\+[0-9 ]{8,20}"
+                          title="Numéro avec l'indicatif du pays, par exemple +2250700000000"
                           required
                         />
                         <button type="submit" className="login-modal-btn" disabled={paymentLoading}>

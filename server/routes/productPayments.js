@@ -6,11 +6,11 @@ const { isMysql } = require('../utils/authHelpers');
 const mysqlPaymentRepository = require('../repositories/mysqlPaymentRepository');
 const mysqlProductRepository = require('../repositories/mysqlProductRepository');
 const mysqlContactRequestRepository = require('../repositories/mysqlContactRequestRepository');
-const mysqlUserRepository = require('../repositories/mysqlUserRepository');
-const notificationService = require('../utils/notificationService');
 const { sendPushToUser } = require('../utils/pushNotificationService');
 
 const paymentService = require('../utils/paymentService');
+const { openContactFromPayment } = require('../services/contactService');
+const { normalizePhone } = require('../utils/contactRules');
 const paymentTransactions = require('../utils/paymentTransactions');
 const PRICE_VISITOR = 300;
 const PRICE_CONSUMER = 150;
@@ -41,6 +41,8 @@ router.post('/webhook', async (req, res) => {
 
     if (isAccepted && isMysql()) {
       await mysqlPaymentRepository.markAsPaid(txId);
+      // Ouvre la conversation même si l'acheteur ne revient jamais sur la page (pas de doublon avec /check)
+      openContactFromPayment(txId).catch((e) => console.error('[ProductPayment] Ouverture contact (webhook) :', e.message));
     }
     return res.status(200).send('OK');
   } catch (err) {
@@ -54,14 +56,26 @@ router.post('/:productId/initiate', async (req, res) => {
   const { productId } = req.params;
 
   try {
+    const decoded = optionalAuth(req);
+
     if (isMysql()) {
       const product = await mysqlProductRepository.findProductById(productId);
       if (!product) {
         return res.status(404).json({ success: false, message: 'Denrée introuvable' });
       }
+      if (decoded?.id && decoded.id === product.sellerId) {
+        return res.status(400).json({ success: false, message: 'Vous ne pouvez pas débloquer votre propre denrée.' });
+      }
     }
 
-    const decoded = optionalAuth(req);
+    // Un visiteur sans compte est mis en relation via WhatsApp : son numéro est indispensable
+    if (!decoded?.id && !normalizePhone(req.body.customer_phone)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Votre numéro WhatsApp est requis pour être mis en relation avec le vendeur.',
+      });
+    }
+
     const isConsumer = decoded?.role === 'consommateur';
     const amount = isConsumer ? PRICE_CONSUMER : PRICE_VISITOR;
 
@@ -91,6 +105,8 @@ router.post('/:productId/initiate', async (req, res) => {
           amount,
           buyerPhone: req.body.customer_phone || null,
           buyerEmail: req.body.customer_email || null,
+          buyerUserId: decoded?.id || null,
+          buyerName: req.body.customer_name ? String(req.body.customer_name).slice(0, 100) : null,
         });
       }
       return res.json({
@@ -187,67 +203,20 @@ router.get('/:productId/check', async (req, res) => {
       }).catch(() => {});
     }
 
-    // Envoyer WhatsApp au vendeur (une seule fois par paiement — scopé par transaction,
-    // pas par numéro de vendeur, sinon un 2e acheteur payant pour le même vendeur
-    // pendant qu'une 1re demande est encore "pending" ne serait jamais notifié)
-    if (seller.contact) {
-      const existing = await mysqlContactRequestRepository.findByPaymentId(tx_id);
-      if (!existing) {
-        await mysqlContactRequestRepository.ensureTables();
-        await mysqlContactRequestRepository.createContactRequest({
-          paymentId: tx_id,
-          productId,
-          productNom: product.nom,
-          sellerId: product.sellerId,
-          sellerPhone: seller.contact,
-          buyerPhone: buyer_phone || null,
-          buyerEmail: buyer_email || null,
-        });
-
-         // Confirmation WhatsApp + Email à l'acheteur
-         if (buyer_phone) {
-           const confirmMsg =
-             `*VivriMarket* — Paiement reçu !\n\n` +
-             `Merci pour votre paiement pour la denrée :\n` +
-             `*${product.nom}*\n\n` +
-             `Le vendeur a *24 heures* pour confirmer sa disponibilité.\n` +
-             `Vous serez notifié ici dès sa réponse.\n\n` +
-             `— VivriMarket`;
-
-           await notificationService.sendByPhone(
-             buyer_phone,
-             'Paiement confirmé',
-             confirmMsg,
-             { channels: ['whatsapp', 'email', 'inapp'] }
-           ).catch(() => {});
-         }
-
-         const ferme = seller.fermeNom || seller.nom || 'vendeur';
-         const msg =
-           `*VivriMarket* — Nouveau contact !\n\n` +
-           `Bonjour *${ferme}* \n\n` +
-           `Un acheteur est intéressé par votre denrée :\n` +
-           `*${product.nom}*\n\n` +
-           `Répondez *OUI* pour confirmer votre disponibilité.\n` +
-           `Vous avez *24 heures* pour répondre.\n\n` +
-           `_Sans réponse, votre étale sera suspendu et l'acheteur remboursé._\n` +
-           `— VivriMarket`;
-
-         await notificationService.sendByPhone(
-           seller.contact,
-           'Nouvel acheteur intéressé',
-           msg,
-           { channels: ['whatsapp', 'email', 'inapp'] }
-         ).catch(console.error);
-
-         // Push "Intérêt" au vendeur — ciblé sur sellerId directement (connu via
-         // le produit), indépendamment de si son numéro est enregistré ou non.
-         sendPushToUser(product.sellerId, {
-           title: 'Quelqu\'un s\'intéresse à votre produit',
-           body: `Un acheteur vient de débloquer vos coordonnées pour "${product.nom}".`,
-           data: { type: 'buyer_interest', productId },
-         }).catch(() => {});
+    // Ouvre la conversation acheteur ↔ vendeur (une seule fois par paiement, même si le
+    // webhook l'a déjà fait) : messages relayés sur WhatsApp, délai de réponse de 72 h.
+    try {
+      const { created } = await openContactFromPayment(tx_id);
+      if (created) {
+        // Push "Intérêt" au vendeur — ciblé sur sellerId directement (connu via le produit)
+        sendPushToUser(product.sellerId, {
+          title: 'Quelqu\'un s\'intéresse à votre produit',
+          body: `Un acheteur vient de débloquer vos coordonnées pour "${product.nom}".`,
+          data: { type: 'buyer_interest', productId },
+        }).catch(() => {});
       }
+    } catch (e) {
+      console.error('[ProductPayment] Ouverture contact (/check) :', e.message);
     }
 
     return res.json({ success: true, paid: true, seller });
