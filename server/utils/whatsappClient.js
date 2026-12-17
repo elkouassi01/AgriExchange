@@ -29,9 +29,13 @@ const attachListeners = (c) => {
   });
 
   c.on('message', async (msg) => {
-    // Traitement des réponses vendeurs (OUI)
-    const { handleVendorReply } = require('../routes/contactRequests');
-    await handleVendorReply(msg);
+    // Réponses des acheteurs et vendeurs d'un contact payé → conversation de la plateforme
+    try {
+      const { handleIncoming } = require('../services/whatsappInbound');
+      await handleIncoming(msg);
+    } catch (err) {
+      console.error('[WhatsApp] Message entrant :', err.message);
+    }
   });
 };
 

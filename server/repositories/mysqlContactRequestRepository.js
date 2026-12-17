@@ -206,6 +206,12 @@ const insertIfAbsent = async ({
   return { created: result.affectedRows > 0, id: rows[0] ? rows[0].id : null };
 };
 
+const findById = async (id) => {
+  const pool = getMysqlPool();
+  const [rows] = await pool.query('SELECT * FROM contact_requests WHERE id = ? LIMIT 1', [id]);
+  return rows[0] || null;
+};
+
 // Contact non remboursé le plus récent entre deux personnes (dans un sens ou dans l'autre)
 const findOpenBetween = async (userA, userB) => {
   const pool = getMysqlPool();
@@ -348,6 +354,7 @@ module.exports = {
   getPendingRefunds,
   getDistinctBuyerIdsForSeller,
   insertIfAbsent,
+  findById,
   findOpenBetween,
   findLatestOpenForUser,
   markEstablished,

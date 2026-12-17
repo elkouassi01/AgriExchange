@@ -5,56 +5,6 @@ const repo = require('../repositories/mysqlContactRequestRepository');
 const notificationService = require('../utils/notificationService');
 const { protect, authorize } = require('../middlewares/auth');
 
-// ─── Traitement des réponses WhatsApp vendeur ─────────────────────────────────
-const handleVendorReply = async (msg) => {
-  try {
-    const body = (msg.body || '').trim().toUpperCase();
-    if (body !== 'OUI') return;
-
-    // Extraire le numéro de l'expéditeur : "2250700000001@c.us" → "+2250700000001"
-    const rawPhone = msg.from.replace('@c.us', '');
-    const phone = rawPhone.startsWith('+') ? rawPhone : `+${rawPhone}`;
-
-    const request = await repo.findPendingBySellerPhone(phone);
-    if (!request) return;
-
-    await repo.markResponded(request.id);
-
-    // Confirmer au vendeur (WhatsApp + Email + in-app)
-    const msgVendeur =
-      `*VivriMarket* — Merci pour votre réponse !\n\n` +
-      `Vous êtes maintenant en contact avec l'acheteur.\n` +
-      `Bonne transaction !`;
-    await notificationService.sendByPhone(
-      phone,
-      'Réponse enregistrée',
-      msgVendeur,
-      { channels: ['whatsapp', 'email', 'inapp'] }
-    );
-
-    // Notifier l'acheteur si on a son numéro
-    if (request.buyer_phone) {
-      const ferme = request.seller_ferme_nom || 'le vendeur';
-      const msgAcheteur =
-        `*VivriMarket* — Le vendeur a confirmé !\n\n` +
-        `*${ferme}* est disponible pour votre commande de :\n` +
-        `*${request.product_nom}*\n\n` +
-        `Vous pouvez le contacter directement.\n` +
-        `Bonne transaction !`;
-      await notificationService.sendByPhone(
-        request.buyer_phone,
-        'Vendeur disponible',
-        msgAcheteur,
-        { channels: ['whatsapp', 'email', 'inapp'] }
-      ).catch(() => {});
-    }
-
-    console.log(`[ContactRequest] Réponse OUI de ${phone} pour produit ${request.product_id}`);
-  } catch (err) {
-    console.error('[ContactRequest] handleVendorReply error:', err.message);
-  }
-};
-
 // ─── Cron job : vérifie les demandes expirées toutes les heures ───────────────
 const startContactRequestCron = () => {
   cron.schedule('0 * * * *', async () => {
@@ -133,5 +83,4 @@ router.post('/:sellerId/reactivate', protect, authorize(['admin']), async (req, 
 });
 
 module.exports = router;
-module.exports.handleVendorReply = handleVendorReply;
 module.exports.startContactRequestCron = startContactRequestCron;
