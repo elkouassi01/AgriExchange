@@ -7,13 +7,22 @@
 // n'est pas admin : on le reprend alors au lieu de refuser la nouvelle inscription.
 const mysqlUserRepository = require('../repositories/mysqlUserRepository');
 
-const isAbandoned = (u) => Boolean(u) && !u.isVerified && !u.derniereConnexion && u.role !== 'admin';
+const { normalizePhone } = require('./contactRules');
+
+// Un compte léger (créé au paiement d'un contact) porte des conversations : il ne s'active
+// que par « Mot de passe oublié » (OTP sur le numéro), jamais en le reprenant à l'inscription.
+const isAbandoned = (u) => Boolean(u) && !u.isVerified && !u.derniereConnexion && u.role !== 'admin' && !u.compteLeger;
+
+const LIGHT_ACCOUNT_CONFLICT = 'Ce numéro a déjà un compte VivriMarket. Utilisez « Mot de passe oublié » pour l\'activer.';
 
 // Renvoie { conflict: 'message' } (compte réel déjà existant), ou { reusable: user|null }.
 async function resolveRegistrationTarget(email, contact) {
   const byEmail = await mysqlUserRepository.findUserByEmail(email);
-  const byContact = await mysqlUserRepository.findUserByContact(contact);
+  // Numéro tel que saisi, sinon quel que soit son format en base (+225 07 07… / +2250707…)
+  const byContact = (await mysqlUserRepository.findUserByContact(contact)) ||
+    (await mysqlUserRepository.findUserByNormalizedContact(normalizePhone(contact)));
 
+  if (byContact && byContact.compteLeger) return { conflict: LIGHT_ACCOUNT_CONFLICT };
   if (byEmail && !isAbandoned(byEmail)) return { conflict: 'Email déjà utilisé.' };
   if (byContact && !isAbandoned(byContact)) return { conflict: 'Contact déjà utilisé.' };
   // Deux inscriptions abandonnées différentes (e-mail d'une, numéro d'une autre) : cas rare, on refuse

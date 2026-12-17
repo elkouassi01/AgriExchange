@@ -21,8 +21,18 @@ test('acheteur connecté : on prend son compte', async () => {
   assert.equal(repo.calls.createLightUser.length, 0);
 });
 
-test('visiteur dont le numéro a déjà un compte : on le rattache', async () => {
-  const repo = makeRepo({ byDigits: { '2250779440961': { id: 'u2' } } });
+test('numéro porté par un compte NON vérifié (créé par n\'importe qui) : converti en compte léger, pas rattaché tel quel', async () => {
+  const repo = makeRepo({ byDigits: { '2250779440961': { id: 'squat', isVerified: false, compteLeger: false } } });
+  repo.calls.convert = [];
+  repo.convertToLightUser = async (id, data) => { repo.calls.convert.push({ id, ...data }); return { id, compteLeger: true }; };
+  const r = await findOrCreateBuyer({ phone: '+225 07 79 44 09 61', name: 'Awa' }, deps(repo));
+  assert.deepEqual(repo.calls.convert, [{ id: 'squat', nom: 'Awa', contactDigits: '2250779440961', passwordHash: 'hash' }]);
+  assert.equal(r.user.id, 'squat');
+  assert.equal(r.created, true);
+});
+
+test('visiteur dont le numéro a déjà un compte vérifié : on le rattache', async () => {
+  const repo = makeRepo({ byDigits: { '2250779440961': { id: 'u2', isVerified: true } } });
   const r = await findOrCreateBuyer({ phone: '+225 07 79 44 09 61', name: 'Awa' }, deps(repo));
   assert.equal(r.user.id, 'u2');
   assert.equal(r.created, false);

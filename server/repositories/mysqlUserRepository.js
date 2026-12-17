@@ -88,6 +88,17 @@ const createLightUser = async ({ nom, contactDigits, passwordHash }) => {
   return findUserById(id);
 };
 
+// Compte non vérifié portant le numéro d'un acheteur : converti en compte léger
+const convertToLightUser = async (id, { nom, contactDigits, passwordHash }) => {
+  const pool = getMysqlPool();
+  await pool.query(
+    `UPDATE users SET nom = ?, email = ?, mot_de_passe = ?, compte_leger = 1, otp = NULL, otp_expire = NULL
+     WHERE id = ? AND is_verified = 0 AND role <> 'admin'`,
+    [String(nom).slice(0, 50), `${contactDigits}@compte-leger.invalid`, passwordHash, id]
+  );
+  return findUserById(id);
+};
+
 const activateLightUser = async (id) => {
   const pool = getMysqlPool();
   await pool.query('UPDATE users SET compte_leger = 0, is_verified = 1 WHERE id = ?', [id]);
@@ -185,7 +196,7 @@ const reclaimUnverifiedUser = async (id, data) => {
        nom = ?, email = ?, mot_de_passe = ?, contact = ?, role = ?,
        ferme_nom = ?, localisation = ?, type_exploitation = ?, surface = ?, description = ?,
        otp = NULL, otp_expire = NULL, compte_leger = 0
-     WHERE id = ? AND is_verified = 0 AND derniere_connexion IS NULL AND role <> 'admin'`,
+     WHERE id = ? AND is_verified = 0 AND derniere_connexion IS NULL AND role <> 'admin' AND compte_leger = 0`,
     [
       data.nom,
       data.email.toLowerCase(),
@@ -315,6 +326,7 @@ module.exports = {
   findUserByContact,
   findUserByNormalizedContact,
   createLightUser,
+  convertToLightUser,
   activateLightUser,
   findUserById,
   updateUserLastLogin,

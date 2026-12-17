@@ -24,10 +24,20 @@ const findOrCreateBuyer = async ({ buyerUserId, phone, name }, deps = defaultDep
     throw err;
   }
 
-  const existing = await userRepo.findUserByNormalizedContact(digits);
-  if (existing) return { user: existing, created: false };
-
   const nom = (name || '').trim() || `Client ••${digits.slice(-2)}`;
+
+  const existing = await userRepo.findUserByNormalizedContact(digits);
+  if (existing && (existing.isVerified || existing.compteLeger || existing.role === 'admin')) {
+    return { user: existing, created: false };
+  }
+  if (existing) {
+    // Compte jamais vérifié : rien ne prouve que son créateur possède ce numéro. On le
+    // convertit en compte léger (nouveau mot de passe inconnu, e-mail de substitution) :
+    // seul le vrai titulaire pourra l'activer, par OTP sur ce numéro.
+    const user = await userRepo.convertToLightUser(existing.id, { nom, contactDigits: digits, passwordHash: await hashPassword() });
+    return { user, created: true };
+  }
+
   try {
     const user = await userRepo.createLightUser({ nom, contactDigits: digits, passwordHash: await hashPassword() });
     return { user, created: true };
