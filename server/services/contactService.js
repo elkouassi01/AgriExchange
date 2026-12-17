@@ -13,14 +13,13 @@ const defaultDeps = () => ({
   chatSend: (message) => require('./chatService').send(message),
   notifyByPhone: (phone, subject, message) =>
     require('../utils/notificationService').sendByPhone(phone, subject, message, CHANNELS),
-  now: () => new Date(),
 });
 
 const NOTHING = { created: false, contactRequestId: null };
 
 // Appelée par le webhook de paiement ET par /check : un seul contact par paiement (uq_cr_payment).
 const openContactFromPayment = async (txId, deps = defaultDeps()) => {
-  const { paymentRepo, productRepo, contactRequestRepo, findOrCreateBuyer, chatSend, notifyByPhone, now } = deps;
+  const { paymentRepo, productRepo, contactRequestRepo, findOrCreateBuyer, chatSend, notifyByPhone } = deps;
 
   const payment = await paymentRepo.findByTransactionId(txId);
   if (!payment || payment.status !== 'paid') return NOTHING;
@@ -58,7 +57,9 @@ const openContactFromPayment = async (txId, deps = defaultDeps()) => {
     buyerPhone: buyer.contact || payment.buyer_phone,
     buyerEmail: payment.buyer_email,
     amount,
-    expiresAt: new Date(now().getTime() + CONTACT_DELAY_HOURS * 3600 * 1000),
+    // Calculée par la base : la connexion mysql2 est en UTC, NOW() dans le fuseau du serveur
+    // (CET) — une date JS donnerait 71 h au lieu de 72 h.
+    delayHours: CONTACT_DELAY_HOURS,
   });
   if (!created) return { created: false, contactRequestId: id };
 

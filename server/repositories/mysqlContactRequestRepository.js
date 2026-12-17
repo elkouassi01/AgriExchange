@@ -111,16 +111,16 @@ const markRefunded = async (id) => {
 // Crée le contact d'un paiement s'il n'existe pas encore (index unique uq_cr_payment).
 // created=false quand un autre appel (webhook ou /check) l'a déjà créé.
 const insertIfAbsent = async ({
-  paymentId, productId, productNom, sellerId, sellerPhone, buyerId, buyerPhone, buyerEmail, amount, expiresAt,
+  paymentId, productId, productNom, sellerId, sellerPhone, buyerId, buyerPhone, buyerEmail, amount, delayHours,
 }) => {
   await ensureTables();
   const pool = getMysqlPool();
   const [result] = await pool.query(
     `INSERT IGNORE INTO contact_requests
        (id, payment_id, product_id, product_nom, seller_id, seller_phone, buyer_id, buyer_phone, buyer_email, amount, status, expires_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', NOW() + INTERVAL ? HOUR)`,
     [randomUUID(), paymentId, String(productId), productNom ? String(productNom).slice(0, 100) : null, sellerId,
-      sellerPhone, buyerId || null, buyerPhone || null, buyerEmail || null, amount, expiresAt]
+      sellerPhone, buyerId || null, buyerPhone || null, buyerEmail || null, amount, Number(delayHours)]
   );
   const [rows] = await pool.query('SELECT id FROM contact_requests WHERE payment_id = ? LIMIT 1', [paymentId]);
   return { created: result.affectedRows > 0, id: rows[0] ? rows[0].id : null };

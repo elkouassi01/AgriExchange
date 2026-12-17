@@ -34,7 +34,9 @@ test('premier appel : contact à 72 h, message d\'ouverture, notifications', asy
   assert.equal(calls.insert[0].amount, 150);
   assert.equal(calls.insert[0].buyerId, 'buyer');
   assert.equal(calls.insert[0].sellerId, 'seller');
-  assert.equal(calls.insert[0].expiresAt.getTime(), NOW.getTime() + 72 * 3600e3);
+  // Échéance calculée par la base (même horloge que NOW() dans la tâche horaire), pas en JS
+  assert.equal(calls.insert[0].delayHours, 72);
+  assert.equal(calls.insert[0].expiresAt, undefined);
   assert.equal(calls.chat.length, 1);
   assert.equal(calls.chat[0].senderId, 'buyer');
   assert.equal(calls.chat[0].receiverId, 'seller');

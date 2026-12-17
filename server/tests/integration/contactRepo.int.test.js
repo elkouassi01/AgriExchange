@@ -35,10 +35,12 @@ test('dépôts du contact payé', { skip }, async (t) => {
   created.push(buyer.id);
 
   await t.test('insertIfAbsent : un seul contact par paiement', async () => {
-    const data = { paymentId: 'PVTEST' + tag, productId: 'p1', productNom: 'Tomates', sellerId: seller.id, sellerPhone: seller.contact, buyerId: buyer.id, buyerPhone: buyer.contact, buyerEmail: null, amount: 150, expiresAt: new Date(Date.now() + 3600e3) };
+    const data = { paymentId: 'PVTEST' + tag, productId: 'p1', productNom: 'Tomates', sellerId: seller.id, sellerPhone: seller.contact, buyerId: buyer.id, buyerPhone: buyer.contact, buyerEmail: null, amount: 150, delayHours: 72 };
     const first = await contactRepo.insertIfAbsent(data);
     const second = await contactRepo.insertIfAbsent(data);
     assert.equal(first.created, true);
+    const [[gap]] = await pool.query('SELECT TIMESTAMPDIFF(MINUTE, created_at, expires_at) AS m FROM contact_requests WHERE id = ?', [first.id]);
+    assert.equal(Number(gap.m), 72 * 60);
     assert.equal(second.created, false);
     assert.equal(second.id, first.id);
   });
