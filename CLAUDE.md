@@ -93,7 +93,14 @@ Provider credentials: enter them via the admin UI (stored in `payment_providers.
 Cloudinary (configured via `CLD_CLOUD`, `CLD_KEY`, `CLD_SECRET`) or local `server/uploads/`. `buildUploadUrl()` in `config/api.js` resolves both.
 
 ### Real-time Messaging
-Socket.IO server on the same HTTP server. Auth via JWT in `socket.handshake.auth.token`. Each user joins a personal room (their userId). Events: `send_message`, `new_message`, `mark_read`.
+Socket.IO server on the same HTTP server. Auth via JWT in `socket.handshake.auth.token`. Each user joins a personal room (their userId). Events: `send_message`, `new_message`, `mark_read`. Every message — socket, `POST /chat/send`, or incoming WhatsApp — goes through `server/services/chatService.send()`, which saves it, emits `new_message` and handles the WhatsApp relay below.
+
+### Paid contact → conversation relayed over WhatsApp
+Spec: `docs/superpowers/specs/2026-12-17-contact-chat-whatsapp-design.md`. Business rules live in `server/utils/contactRules.js`.
+- A confirmed contact payment (webhook **and** `/product-payments/:id/check`, deduplicated by `UNIQUE(contact_requests.payment_id)`) calls `services/contactService.openContactFromPayment()`: it finds or creates the buyer, records the contact (72 h deadline), and sends an opening message from the buyer to the seller.
+- **Light account** (`users.compte_leger = 1`): created for a visitor who pays without an account, from the WhatsApp number they entered (now required). Its e-mail is `<digits>@compte-leger.invalid`, which `emailService` never sends to. It is activated by "Mot de passe oublié", or reclaimed by a normal registration with the same number.
+- Messages between a buyer and seller with a non-refunded contact are relayed to the recipient's WhatsApp (`services/whatsappRelay.js` queue: one send at a time, ≥1.5 s apart, 3 tries). Replies arriving on WhatsApp (`services/whatsappInbound.js`) are routed to the conversation of the quoted message (`whatsapp_relay_links`), otherwise to the user's most recent open contact. The sender is identified by `msg.getContact().number`, because `msg.from` may be an `…@lid` id.
+- The seller's **first message** (platform or WhatsApp) makes the contact `responded`, which counts as a sale. After 72 h without one, the hourly cron (`processExpiredContacts`) re-checks the messages table, then sets the contact `expired`, suspends the seller and adds a penalty of `ceil(amount × 110 %)` (165 / 330 FCFA). The admin refunds the buyer by hand (Mobile Money) and records it in **Admin → Contacts & ventes**, which is also where sellers are reactivated.
 
 ## Production Environment
 
