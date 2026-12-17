@@ -8,6 +8,7 @@ const { isMysql } = require('../utils/authHelpers');
 const { isValidPassword, PASSWORD_TOO_SHORT_MESSAGE } = require('../utils/passwordPolicy');
 const { resolveRegistrationTarget } = require('../utils/registrationHelpers');
 const notificationService = require('../utils/notificationService');
+const { sendOtpSafely, registrationMessage } = require('../utils/otpDelivery');
 const { protect } = require('../middlewares/auth');
 
 const VALID_FORMULES = ['BLEU', 'GOLD', 'PLATINUM'];
@@ -82,7 +83,8 @@ router.post('/', async (req, res) => {
       await mysqlUserRepository.updateUserOtp(user.id, otp, otpExpire);
 
       // Envoyer OTP via WhatsApp + Email + sauvegarde in-app
-      await notificationService.sendOTPNotification(
+      const otpDelivery = await sendOtpSafely(
+        notificationService,
         user.id,
         contact,
         user.email,
@@ -93,7 +95,8 @@ router.post('/', async (req, res) => {
       return res.status(201).json({
         success: true,
         pendingVerification: true,
-        message: 'Inscription réussie ! Vérifiez votre WhatsApp pour le code OTP.',
+        message: registrationMessage(otpDelivery),
+        otpDelivery,
         telephone: contact,
       });
     }

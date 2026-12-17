@@ -144,9 +144,13 @@ const sendOTPNotification = async (userId, phone, email, otp, options = {}) => {
       const whatsappNumber = formatPhoneForWhatsApp(phone);
       if (whatsappNumber && (await isWhatsAppReady())) {
         const message = `*AgriExchange*\n\nBonjour ${userName},\nVotre code de vérification est : *${otp}*\n\nNe partagez jamais ce code.\nValide pendant ${expiryMinutes} minutes.`;
-        await sendWhatsApp(whatsappNumber, message);
-        results.whatsapp.success = true;
-        console.log(`[Notification] OTP WhatsApp envoyé à ${phone}`);
+        const sent = await sendWhatsApp(whatsappNumber, message);
+        if (sent && sent.success) {
+          results.whatsapp.success = true;
+          console.log(`[Notification] OTP WhatsApp envoyé à ${phone}`);
+        } else {
+          results.whatsapp.error = (sent && sent.error) || 'envoi WhatsApp non confirmé';
+        }
       } else {
         results.whatsapp.error = 'WhatsApp non prêt ou numéro manquant';
       }

@@ -19,8 +19,14 @@ const ForgotPassword = () => {
     setError('');
     setLoading(true);
     try {
-      await api.post('/auth/forgot-password', { telephone });
-      setStep('otp');
+      const res = await api.post('/auth/forgot-password', { telephone });
+      const delivery = res.data?.otpDelivery;
+      if (delivery && !delivery.whatsapp && !delivery.email) {
+        // Le serveur n'a réussi à envoyer le code sur aucun canal : ne pas faire croire qu'il arrive
+        setError(res.data.message);
+      } else {
+        setStep('otp');
+      }
     } catch (err) {
       setError(err.response?.data?.message || 'Erreur serveur. Réessayez.');
     } finally {

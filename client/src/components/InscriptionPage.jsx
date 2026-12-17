@@ -168,7 +168,7 @@ const InscriptionPage = () => {
         const data = await res.json();
         if (res.ok && data.pendingVerification) {
           localStorage.setItem('pendingPhone', fullPhone);
-          navigate('/verify-otp', { state: { telephone: fullPhone } });
+          navigate('/verify-otp', { state: { telephone: fullPhone, otpDelivery: data.otpDelivery } });
         } else {
           setSubmitError(data.message || "Erreur lors de l'inscription");
         }
@@ -189,7 +189,7 @@ const InscriptionPage = () => {
         const data = await res.json();
         if (res.ok && data.pendingVerification) {
           localStorage.setItem('pendingPhone', fullPhone);
-          navigate('/verify-otp', { state: { telephone: fullPhone } });
+          navigate('/verify-otp', { state: { telephone: fullPhone, otpDelivery: data.otpDelivery } });
         } else {
           setSubmitError(data.message || "Erreur lors de l'inscription");
         }

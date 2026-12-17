@@ -3,7 +3,7 @@ import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";
 import { buildApiUrl } from "../config/api";
 import { useUser } from "../contexts/UserContext";
-import { AlertCircle, CheckCircle2, MessageCircle } from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle2, MessageCircle } from "lucide-react";
 import "./VerifyOtp.css";
 
 const VerifyOtp = () => {
@@ -14,6 +14,8 @@ const VerifyOtp = () => {
   const telephone =
     location.state?.telephone || localStorage.getItem("pendingPhone") || "";
 
+  // Canaux ayant réellement livré le code ; inconnu (ex. page rechargée) = null
+  const [delivery, setDelivery] = useState(location.state?.otpDelivery || null);
   const [otp, setOtp] = useState("");
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
@@ -24,6 +26,15 @@ const VerifyOtp = () => {
   };
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
+
+  const deliveryFailed = !!delivery && !delivery.whatsapp && !delivery.email;
+  const channelText = !delivery
+    ? "par WhatsApp ou par e-mail"
+    : delivery.whatsapp && delivery.email
+      ? "par WhatsApp et par e-mail"
+      : delivery.whatsapp
+        ? "par WhatsApp"
+        : "par e-mail";
 
   const getRoleRedirect = (role) => {
     switch (role) {
@@ -36,7 +47,7 @@ const VerifyOtp = () => {
 
   const handleVerify = async (e) => {
     e.preventDefault();
-    if (!otp) return notify("Veuillez entrer le code OTP reçu par WhatsApp.", true);
+    if (!otp) return notify("Veuillez entrer le code OTP reçu.", true);
 
     setLoading(true);
     try {
@@ -69,8 +80,11 @@ const VerifyOtp = () => {
         buildApiUrl('/auth/resend-otp'),
         { telephone }
       );
-      notify(res.data.message || "Nouveau code envoyé !", false);
+      if (res.data?.otpDelivery) setDelivery(res.data.otpDelivery);
+      const failed = res.data?.otpDelivery && !res.data.otpDelivery.whatsapp && !res.data.otpDelivery.email;
+      notify(res.data.message || "Nouveau code envoyé !", !!failed);
     } catch (error) {
+      if (error.response?.data?.otpDelivery) setDelivery(error.response.data.otpDelivery);
       notify(error.response?.data?.message || "Erreur lors du renvoi du code.", true);
     } finally {
       setResending(false);
@@ -83,9 +97,19 @@ const VerifyOtp = () => {
         <div className="vo-icon" aria-hidden="true"><MessageCircle size={40} /></div>
         <h2>Vérification du code</h2>
         <p className="vo-lead">
-          Entrez le code à 6 chiffres reçu par <strong>WhatsApp</strong>
-          {telephone ? <> sur <strong>{telephone}</strong></> : null}.
+          Entrez le code à 6 chiffres reçu <strong>{channelText}</strong>
+          {telephone ? <> pour <strong>{telephone}</strong></> : null}.
         </p>
+
+        {deliveryFailed && (
+          <div className="vo-warning" role="alert">
+            <AlertTriangle size={20} aria-hidden="true" />
+            <span>
+              Le code n'a pas pu être envoyé (ni par WhatsApp, ni par e-mail).
+              Appuyez sur « Renvoyer le code » ou contactez le support si le problème continue.
+            </span>
+          </div>
+        )}
 
         {message && (
           <div className={`vo-message ${isError ? "vo-message--error" : "vo-message--ok"}`} role={isError ? "alert" : "status"}>
@@ -114,7 +138,7 @@ const VerifyOtp = () => {
           {loading ? "Vérification…" : "Valider le code"}
         </button>
 
-        <button type="button" onClick={handleResend} disabled={resending} className="vo-resend">
+        <button type="button" onClick={handleResend} disabled={resending} className={`vo-resend${deliveryFailed ? " vo-resend--primary" : ""}`}>
           {resending ? "Renvoi en cours…" : "Renvoyer le code"}
         </button>
       </form>

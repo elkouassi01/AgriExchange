@@ -124,6 +124,21 @@
   border-color: var(--plantation);
 }
 
+.vo-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2, 0.5rem);
+  padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: #7a4a00;
+  background: #fff4dc;
+  border-left: 4px solid #c27a00;
+  border-radius: var(--vm-radius-md, 3px);
+}
+
+.vo-warning svg { flex-shrink: 0; margin-top: 0.1rem; }
+
 .vo-submit {
   padding: 0.9rem 1rem;
   font-family: inherit;
@@ -150,6 +165,15 @@
   background: none;
   border: 0;
   cursor: pointer;
+}
+
+.vo-resend--primary {
+  padding: 0 var(--space-4, 1rem);
+  font-weight: 700;
+  text-decoration: none;
+  color: #fff;
+  background: var(--plantation);
+  border-radius: var(--vm-radius-md, 3px);
 }
 
 .vo-resend:disabled { opacity: 0.6; cursor: not-allowed; }

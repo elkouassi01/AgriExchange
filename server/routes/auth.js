@@ -6,6 +6,7 @@ const router = express.Router();
 const User = require('../models/User');
 const { protect } = require('../middlewares/auth');
 const notificationService = require('../utils/notificationService');
+const { sendOtpSafely, registrationMessage, resendMessage, resetMessage } = require('../utils/otpDelivery');
 const mysqlUserRepository = require('../repositories/mysqlUserRepository');
 const { isMysql, sanitizeUser } = require('../utils/authHelpers');
 const { isValidPassword, PASSWORD_TOO_SHORT_MESSAGE } = require('../utils/passwordPolicy');
@@ -182,7 +183,8 @@ router.post('/resend-otp', otpRateLimit, async (req, res) => {
     }
 
     // Envoyer OTP via WhatsApp + Email + sauvegarde in-app
-    await notificationService.sendOTPNotification(
+    const otpDelivery = await sendOtpSafely(
+      notificationService,
       user.id || user._id,
       telephone,
       user.email,
@@ -190,7 +192,11 @@ router.post('/resend-otp', otpRateLimit, async (req, res) => {
       { expiryMinutes: 10 }
     );
 
-    return res.status(200).json({ message: 'Nouveau code OTP envoye !' });
+    return res.status(200).json({
+      success: otpDelivery.whatsapp || otpDelivery.email,
+      message: resendMessage(otpDelivery),
+      otpDelivery,
+    });
   } catch (error) {
     console.error('[Resend OTP] Erreur serveur :', error);
     return res.status(500).json({ message: 'Erreur serveur' });
@@ -312,6 +318,7 @@ router.post('/forgot-password', otpRateLimit, async (req, res) => {
       : await User.findOne({ contact: telephone });
 
     // On ne révèle pas si le numéro existe — réponse identique dans tous les cas
+    let otpDelivery = null;
     if (user && user.estActif !== false && user.est_actif !== 0) {
       const otp = generateOtp();
       const otpExpire = new Date(Date.now() + 10 * 60 * 1000);
@@ -331,16 +338,25 @@ router.post('/forgot-password', otpRateLimit, async (req, res) => {
         `Ne le partagez avec personne.`;
 
       // Envoyer via notification service (multi-canal)
-      await notificationService.sendOTPNotification(
+      otpDelivery = await sendOtpSafely(
+        notificationService,
         user.id || user._id,
         telephone,
         user.email,
         otp,
         { expiryMinutes: 10 }
-      ).catch((e) => console.error('[Reset OTP]', e.message));
+      );
     }
 
-    return res.json({ success: true, message: 'Si ce numéro est enregistré, vous recevrez un code WhatsApp.' });
+    // Numéro inconnu : réponse générique (pas d'énumération). Compte connu : on dit la vérité sur l'envoi.
+    const body = {
+      success: true,
+      message: otpDelivery
+        ? resetMessage(otpDelivery)
+        : 'Si ce numéro est enregistré, vous recevrez un code de réinitialisation.',
+    };
+    if (otpDelivery) body.otpDelivery = otpDelivery;
+    return res.json(body);
   } catch (error) {
     console.error('[Forgot Password]', error);
     return res.status(500).json({ success: false, message: 'Erreur serveur' });
@@ -486,7 +502,8 @@ router.post('/inscription-consommateur', otpRateLimit, async (req, res) => {
       await mysqlUserRepository.updateUserOtp(user.id, otp, otpExpire);
 
       // Envoyer OTP via WhatsApp + Email + sauvegarde in-app
-      await notificationService.sendOTPNotification(
+      const otpDelivery = await sendOtpSafely(
+        notificationService,
         user.id,
         contact,
         user.email,
@@ -497,7 +514,8 @@ router.post('/inscription-consommateur', otpRateLimit, async (req, res) => {
       return res.status(201).json({
         success: true,
         pendingVerification: true,
-        message: 'Inscription réussie ! Vérifiez votre WhatsApp pour le code OTP.',
+        message: registrationMessage(otpDelivery),
+        otpDelivery,
         telephone: contact,
       });
     }
