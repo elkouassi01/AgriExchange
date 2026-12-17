@@ -306,6 +306,10 @@ const io = new SocketIOServer(httpServer, {
   cors: { origin: getCorsOrigins(), credentials: true },
 });
 
+// Le service de messagerie émet par Socket.IO (messages venant aussi de l'API REST et de WhatsApp)
+const chatService = require('./services/chatService');
+chatService.setEmitter((rooms, evt, payload) => io.to(rooms).emit(evt, payload));
+
 // Auth JWT pour les sockets
 io.use((socket, next) => {
   const token = socket.handshake.auth?.token;
@@ -326,14 +330,13 @@ io.on('connection', (socket) => {
   socket.on('send_message', async ({ receiverId, texte, produitId }) => {
     if (!receiverId || !texte?.trim()) return;
     try {
-      const message = await msgRepo.sendMessage({
+      // Enregistre, émet 'new_message' aux deux salles et relaie sur WhatsApp si contact payé
+      await chatService.send({
         senderId: socket.userId,
         receiverId,
         texte: texte.trim(),
         produitId: produitId || null,
       });
-      // Envoyer à l'expéditeur ET au destinataire
-      io.to(socket.userId).to(receiverId).emit('new_message', message);
 
       // Push "Nouveau message" au destinataire — s'il a l'app ouverte sur cette
       // conversation, l'event socket ci-dessus suffit déjà ; la notif système ne

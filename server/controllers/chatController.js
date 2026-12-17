@@ -3,6 +3,7 @@ const mysqlUserRepository = require('../repositories/mysqlUserRepository');
 const { isMysql } = require('../utils/authHelpers');
 const Message = require('../models/Message');
 const { sendPushToUser } = require('../utils/pushNotificationService');
+const chatService = require('../services/chatService');
 
 exports.envoyerMessage = async (req, res) => {
   try {
@@ -22,8 +23,9 @@ exports.envoyerMessage = async (req, res) => {
       texte,
     };
 
+    // MySQL : via le service de messagerie (émission socket + relais WhatsApp des contacts payés)
     const message = isMysql()
-      ? await mysqlMessageRepository.sendMessage(payload)
+      ? await chatService.send(payload)
       : await Message.create({
           produitId: produitId || null,
           sender: senderId,
