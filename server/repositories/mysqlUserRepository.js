@@ -25,6 +25,7 @@ const mapUserRow = (row) => {
     estActif: Boolean(row.est_actif),
     suspended: Boolean(row.suspended || 0),
     suspendedAt: row.suspended_at || null,
+    compteLeger: Boolean(row.compte_leger || 0),
     derniereConnexion: row.derniere_connexion,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -61,6 +62,35 @@ const findUserByContact = async (contact) => {
   const pool = getMysqlPool();
   const [rows] = await pool.query('SELECT * FROM users WHERE contact = ? LIMIT 1', [contact]);
   return mapUserRow(rows[0]);
+};
+
+// Retrouve un utilisateur par numéro quel que soit son format en base (+225 07 79…, 2250779…)
+const findUserByNormalizedContact = async (digits) => {
+  if (!digits) return null;
+  const pool = getMysqlPool();
+  const [rows] = await pool.query(
+    "SELECT * FROM users WHERE REGEXP_REPLACE(contact, '[^0-9]', '') = ? ORDER BY created_at ASC LIMIT 1",
+    [String(digits)]
+  );
+  return mapUserRow(rows[0]);
+};
+
+// Compte léger : créé au paiement d'un contact par un visiteur. E-mail non délivrable,
+// mot de passe inconnu de tous : il s'active par « Mot de passe oublié » (OTP WhatsApp).
+const createLightUser = async ({ nom, contactDigits, passwordHash }) => {
+  const pool = getMysqlPool();
+  const id = randomUUID();
+  await pool.query(
+    `INSERT INTO users (id, nom, email, mot_de_passe, contact, role, is_verified, compte_leger)
+     VALUES (?, ?, ?, ?, ?, 'consommateur', 0, 1)`,
+    [id, String(nom).slice(0, 50), `${contactDigits}@compte-leger.invalid`, passwordHash, `+${contactDigits}`]
+  );
+  return findUserById(id);
+};
+
+const activateLightUser = async (id) => {
+  const pool = getMysqlPool();
+  await pool.query('UPDATE users SET compte_leger = 0, is_verified = 1 WHERE id = ?', [id]);
 };
 
 const findUserById = async (id) => {
@@ -283,6 +313,9 @@ const getAdmins = async () => {
 module.exports = {
   findUserByEmail,
   findUserByContact,
+  findUserByNormalizedContact,
+  createLightUser,
+  activateLightUser,
   findUserById,
   updateUserLastLogin,
   updateUserOtp,

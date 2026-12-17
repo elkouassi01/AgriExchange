@@ -42,13 +42,24 @@ const ensureTable = async () => {
 // buyerPhone/buyerEmail sont capturés dès le lancement du paiement (pas seulement
 // à la confirmation) pour qu'une trace de qui a initié la transaction existe même
 // si l'acheteur ne revient jamais compléter le flux /check.
-const createPendingPayment = async (transactionId, productId, { amount = 300, buyerPhone = null, buyerEmail = null } = {}) => {
+const createPendingPayment = async (transactionId, productId, {
+  amount = 300, buyerPhone = null, buyerEmail = null, buyerUserId = null, buyerName = null,
+} = {}) => {
   await ensureTable();
   const pool = getMysqlPool();
   await pool.query(
-    'INSERT INTO product_payments (transaction_id, product_id, status, amount, buyer_phone, buyer_email) VALUES (?, ?, "pending", ?, ?, ?)',
-    [transactionId, String(productId), amount, buyerPhone, buyerEmail]
+    `INSERT INTO product_payments
+       (transaction_id, product_id, status, amount, buyer_phone, buyer_email, buyer_user_id, buyer_name)
+     VALUES (?, ?, "pending", ?, ?, ?, ?, ?)`,
+    [transactionId, String(productId), amount, buyerPhone, buyerEmail, buyerUserId, buyerName]
   );
+};
+
+const findByTransactionId = async (transactionId) => {
+  await ensureTable();
+  const pool = getMysqlPool();
+  const [rows] = await pool.query('SELECT * FROM product_payments WHERE transaction_id = ? LIMIT 1', [transactionId]);
+  return rows[0] || null;
 };
 
 const markAsPaid = async (transactionId) => {
@@ -93,4 +104,4 @@ const checkPaymentForProduct = async (transactionId, productId) => {
   return rows[0] || null;
 };
 
-module.exports = { createPendingPayment, markAsPaid, checkPaymentForProduct, findPaidByProductAndBuyer, ensureTable };
+module.exports = { createPendingPayment, findByTransactionId, markAsPaid, checkPaymentForProduct, findPaidByProductAndBuyer, ensureTable };

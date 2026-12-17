@@ -207,8 +207,9 @@ const connectToMysql = async () => {
   // les vues gagnées grâce au sponsoring) — sans ça, toute la liste des denrées
   // planterait sur une base neuve tant qu'aucun sponsoring payant n'a été acheté.
   await sponsoredRepo.ensureTable();
-  const { ensureIndexes, ensureColumns, ensureAuditLogsTable, ensureMessagesSenderNullable, ensureCategoriesTable, ensureSellerReviewsTable, ensureAppSettingsTable, ensurePaymentProvidersTable, ensureUserSubscriptionsUnique, ensurePushTokensTable } = require('./utils/dbMigrations');
+  const { ensureIndexes, ensureColumns, ensureAuditLogsTable, ensureMessagesSenderNullable, ensureCategoriesTable, ensureSellerReviewsTable, ensureAppSettingsTable, ensurePaymentProvidersTable, ensureUserSubscriptionsUnique, ensurePushTokensTable, ensureContactRelaySchema } = require('./utils/dbMigrations');
   await ensureColumns();
+  await ensureContactRelaySchema();
   await ensureIndexes();
   await ensureAuditLogsTable();
   await ensureMessagesSenderNullable();

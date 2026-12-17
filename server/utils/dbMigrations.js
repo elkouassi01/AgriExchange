@@ -14,6 +14,7 @@ const REQUIRED_COLUMNS = [
   { table: 'products', column: 'views_count',         definition: 'INT NOT NULL DEFAULT 0' },
   { table: 'product_sponsor_payments', column: 'views_at_start',   definition: 'INT NULL' },
   { table: 'product_sponsor_payments', column: 'reminder_sent_at', definition: 'DATETIME NULL' },
+  { table: 'users',    column: 'compte_leger',        definition: 'TINYINT(1) NOT NULL DEFAULT 0' },
 ];
 
 const columnExists = async (pool, table, column) => {
@@ -342,4 +343,50 @@ const ensurePushTokensTable = async () => {
   }
 };
 
-module.exports = { ensureIndexes, ensureColumns, ensureAuditLogsTable, ensureMessagesSenderNullable, ensureCategoriesTable, ensureSellerReviewsTable, ensureAppSettingsTable, ensurePaymentProvidersTable, ensureUserSubscriptionsUnique, ensurePushTokensTable };
+// Contact payé relayé par WhatsApp : contact_requests et product_payments sont créées
+// paresseusement par leurs dépôts, on les crée donc d'abord, puis on ajoute colonnes et index.
+const ensureContactRelaySchema = async () => {
+  const pool = getMysqlPool();
+  await require('../repositories/mysqlContactRequestRepository').ensureTables();
+  await require('../repositories/mysqlPaymentRepository').ensureTable();
+
+  const columns = [
+    ['product_payments', 'buyer_user_id', 'CHAR(36) NULL'],
+    ['product_payments', 'buyer_name', 'VARCHAR(100) NULL'],
+    ['contact_requests', 'buyer_id', 'CHAR(36) NULL'],
+    ['contact_requests', 'amount', 'INT NULL'],
+    ['contact_requests', 'penalty_amount', 'INT NULL'],
+    ['contact_requests', 'established_via', "ENUM('platform','whatsapp') NULL"],
+  ];
+  for (const [table, column, definition] of columns) {
+    await ensureColumn(pool, table, column, definition);
+  }
+
+  // Un seul contact par paiement : le webhook et /check peuvent arriver en même temps
+  if (!(await indexExists(pool, 'contact_requests', 'uq_cr_payment'))) {
+    const [dups] = await pool.query(
+      'SELECT payment_id FROM contact_requests GROUP BY payment_id HAVING COUNT(*) > 1 LIMIT 1'
+    );
+    if (dups.length) {
+      console.warn('[DB] uq_cr_payment non créé : doublons de payment_id dans contact_requests (ex. ' + dups[0].payment_id + ')');
+    } else {
+      await pool.query('ALTER TABLE contact_requests ADD UNIQUE KEY uq_cr_payment (payment_id)');
+      console.log('[DB] Index unique créé: uq_cr_payment');
+    }
+  }
+
+  if (!(await tableExists(pool, 'whatsapp_relay_links'))) {
+    await pool.query(`
+      CREATE TABLE whatsapp_relay_links (
+        wa_message_id      VARCHAR(128) NOT NULL PRIMARY KEY,
+        contact_request_id CHAR(36)     NOT NULL,
+        recipient_user_id  CHAR(36)     NOT NULL,
+        created_at         DATETIME     DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_wrl_contact (contact_request_id)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    `);
+    console.log('[DB] Table créée: whatsapp_relay_links');
+  }
+};
+
+module.exports = { ensureContactRelaySchema, ensureIndexes, ensureColumns, ensureAuditLogsTable, ensureMessagesSenderNullable, ensureCategoriesTable, ensureSellerReviewsTable, ensureAppSettingsTable, ensurePaymentProvidersTable, ensureUserSubscriptionsUnique, ensurePushTokensTable };
