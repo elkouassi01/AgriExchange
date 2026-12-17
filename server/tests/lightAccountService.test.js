@@ -1,0 +1,47 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { findOrCreateBuyer } = require('../services/lightAccountService');
+
+const makeRepo = ({ byId = {}, byDigits = {} } = {}) => {
+  const calls = { createLightUser: [] };
+  return {
+    calls,
+    findUserById: async (id) => byId[id] || null,
+    findUserByNormalizedContact: async (d) => byDigits[d] || null,
+    createLightUser: async (data) => { calls.createLightUser.push(data); return { id: 'new', nom: data.nom, compteLeger: true }; },
+  };
+};
+const deps = (userRepo) => ({ userRepo, hashPassword: async () => 'hash' });
+
+test('acheteur connecté : on prend son compte', async () => {
+  const repo = makeRepo({ byId: { u1: { id: 'u1' } } });
+  const r = await findOrCreateBuyer({ buyerUserId: 'u1', phone: '+225 07 79 44 09 61' }, deps(repo));
+  assert.equal(r.user.id, 'u1');
+  assert.equal(r.created, false);
+  assert.equal(repo.calls.createLightUser.length, 0);
+});
+
+test('visiteur dont le numéro a déjà un compte : on le rattache', async () => {
+  const repo = makeRepo({ byDigits: { '2250779440961': { id: 'u2' } } });
+  const r = await findOrCreateBuyer({ phone: '+225 07 79 44 09 61', name: 'Awa' }, deps(repo));
+  assert.equal(r.user.id, 'u2');
+  assert.equal(r.created, false);
+  assert.equal(repo.calls.createLightUser.length, 0);
+});
+
+test('visiteur inconnu : compte léger avec le nom saisi', async () => {
+  const repo = makeRepo();
+  const r = await findOrCreateBuyer({ phone: '+225 07 79 44 09 61', name: 'Awa K.' }, deps(repo));
+  assert.equal(r.created, true);
+  assert.deepEqual(repo.calls.createLightUser[0], { nom: 'Awa K.', contactDigits: '2250779440961', passwordHash: 'hash' });
+});
+
+test('visiteur sans nom : « Client ••61 »', async () => {
+  const repo = makeRepo();
+  await findOrCreateBuyer({ phone: '2250779440961', name: '  ' }, deps(repo));
+  assert.equal(repo.calls.createLightUser[0].nom, 'Client ••61');
+});
+
+test('ni compte ni numéro valide : erreur BUYER_PHONE_REQUIRED', async () => {
+  await assert.rejects(findOrCreateBuyer({ phone: '12' }, deps(makeRepo())), { code: 'BUYER_PHONE_REQUIRED' });
+});
