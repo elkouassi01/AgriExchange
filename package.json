@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server/server.js",
     "dev": "nodemon server/server.js",
-    "test": "echo \"No tests\"",
+    "test": "node --test server/tests/",
     "db:mysql:init": "node server/scripts/initMysql.js",
     "db:mysql:migrate": "node server/scripts/migrate-to-mysql.js"
   },
