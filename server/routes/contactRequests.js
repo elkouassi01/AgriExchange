@@ -4,6 +4,7 @@ const cron = require('node-cron');
 const repo = require('../repositories/mysqlContactRequestRepository');
 const { protect, authorize } = require('../middlewares/auth');
 const { processExpiredContacts } = require('../services/contactService');
+const { refundContact, reactivateSeller } = require('../services/contactAdmin');
 
 // ─── Tâche horaire : contacts sans réponse du vendeur après 72 h ──────────────
 // (pénalité de 110 %, suspension, remboursement à faire par l'admin — voir contactService)
@@ -20,40 +21,46 @@ const startContactRequestCron = () => {
   console.log('[Cron] Surveillance contact_requests démarrée (toutes les heures)');
 };
 
-// ─── Route admin : liste des remboursements à effectuer ──────────────────────
-router.get('/pending-refunds', protect, authorize(['admin']), async (req, res) => {
+// ─── Routes admin « Contacts & ventes » ──────────────────────────────────────
+const adminOnly = [protect, authorize(['admin'])];
+const serverError = (res, label, err) => {
+  console.error(`[ContactRequest] ${label} :`, err.message);
+  return res.status(500).json({ success: false, message: 'Erreur serveur' });
+};
+
+// Compteurs : contacts établis (= ventes), en attente, à rembourser, remboursés, chiffre d'affaires
+router.get('/admin/stats', ...adminOnly, async (req, res) => {
   try {
-    const refunds = await repo.getPendingRefunds();
-    return res.json({ success: true, data: refunds });
-  } catch (err) {
-    console.error('[ContactRequest] pending-refunds error:', err.message);
-    return res.status(500).json({ success: false, message: 'Erreur serveur' });
-  }
+    return res.json({ success: true, data: await repo.getStats() });
+  } catch (err) { return serverError(res, 'stats', err); }
 });
 
-// Route admin : marquer un remboursement comme effectué
-router.post('/:id/mark-refunded', protect, authorize(['admin']), async (req, res) => {
+// Contacts échoués à rembourser (remboursement Mobile Money fait à la main par l'admin)
+router.get('/pending-refunds', ...adminOnly, async (req, res) => {
   try {
-    await repo.markRefunded(req.params.id);
-    return res.json({ success: true, message: 'Remboursement enregistré' });
-  } catch (err) {
-    return res.status(500).json({ success: false, message: 'Erreur serveur' });
-  }
+    return res.json({ success: true, data: await repo.listToRefund() });
+  } catch (err) { return serverError(res, 'pending-refunds', err); }
 });
 
-// Route admin : réactiver un vendeur après paiement pénalité
-router.post('/:sellerId/reactivate', protect, authorize(['admin']), async (req, res) => {
+router.get('/admin/suspended-sellers', ...adminOnly, async (req, res) => {
   try {
-    const { getMysqlPool } = require('../config/mysql');
-    const pool = getMysqlPool();
-    await pool.query(
-      `UPDATE users SET suspended = 0, penalty_amount = 0, suspended_at = NULL WHERE id = ?`,
-      [req.params.sellerId]
-    );
-    return res.json({ success: true, message: 'Vendeur réactivé' });
-  } catch (err) {
-    return res.status(500).json({ success: false, message: 'Erreur serveur' });
-  }
+    return res.json({ success: true, data: await repo.listSuspendedSellers() });
+  } catch (err) { return serverError(res, 'suspended-sellers', err); }
+});
+
+router.post('/:id/mark-refunded', ...adminOnly, async (req, res) => {
+  try {
+    const { status, body } = await refundContact({ id: req.params.id, admin: req.user });
+    return res.status(status).json(body);
+  } catch (err) { return serverError(res, 'mark-refunded', err); }
+});
+
+// Réactiver un vendeur après paiement de sa pénalité
+router.post('/:sellerId/reactivate', ...adminOnly, async (req, res) => {
+  try {
+    const { status, body } = await reactivateSeller({ sellerId: req.params.sellerId, admin: req.user });
+    return res.status(status).json(body);
+  } catch (err) { return serverError(res, 'reactivate', err); }
 });
 
 module.exports = router;

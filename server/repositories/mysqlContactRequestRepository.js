@@ -106,20 +106,6 @@ const markRefunded = async (id) => {
   return result.affectedRows > 0;
 };
 
-const getPendingRefunds = async () => {
-  const pool = getMysqlPool();
-  const [rows] = await pool.query(
-    `SELECT cr.*, u.nom AS seller_nom, u.contact AS seller_phone_num,
-            pp.amount AS montant_paye
-     FROM contact_requests cr
-     JOIN users u ON u.id = cr.seller_id
-     LEFT JOIN product_payments pp ON pp.transaction_id = cr.payment_id
-     WHERE cr.status = 'expired'
-     ORDER BY cr.expires_at DESC`
-  );
-  return rows;
-};
-
 // ─── Contact payé relayé par WhatsApp ────────────────────────────────────────
 
 // Crée le contact d'un paiement s'il n'existe pas encore (index unique uq_cr_payment).
@@ -256,6 +242,25 @@ const listToRefund = async () => {
   return rows.map((r) => ({ ...r, seller_replied_late: Number(r.seller_replied_late) }));
 };
 
+const listSuspendedSellers = async () => {
+  const pool = getMysqlPool();
+  const [rows] = await pool.query(
+    `SELECT id, nom, ferme_nom, contact, penalty_amount, suspended_at
+     FROM users WHERE suspended = 1 ORDER BY suspended_at DESC`
+  );
+  return rows.map((r) => ({ ...r, penalty_amount: Number(r.penalty_amount || 0) }));
+};
+
+// Après paiement de la pénalité : levée de la suspension et remise à zéro de la dette
+const reactivateSeller = async (sellerId) => {
+  const pool = getMysqlPool();
+  const [result] = await pool.query(
+    'UPDATE users SET suspended = 0, penalty_amount = 0, suspended_at = NULL WHERE id = ?',
+    [sellerId]
+  );
+  return result.affectedRows > 0;
+};
+
 // Acheteurs distincts ayant déjà payé pour débloquer le contact de ce vendeur —
 // sert de proxy "intéressé par ce vendeur" pour la notif "nouvelle récolte"
 // (voir routes/moderation.js), sans construire un vrai système de "suivi".
@@ -279,7 +284,6 @@ module.exports = {
   findByProductAndBuyer,
   getExpiredPending,
   markRefunded,
-  getPendingRefunds,
   getDistinctBuyerIdsForSeller,
   insertIfAbsent,
   findById,
@@ -290,4 +294,6 @@ module.exports = {
   expireWithPenalty,
   getStats,
   listToRefund,
+  listSuspendedSellers,
+  reactivateSeller,
 };
