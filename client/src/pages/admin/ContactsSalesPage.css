@@ -1,0 +1,52 @@
+/* Contacts & ventes — complète TransactionsPage.css (mêmes cartes et tableaux) */
+.cs-section-title {
+  margin: 1.75rem 0 0.25rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.cs-section-help {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.cs-notice {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.9rem;
+  border-left: 4px solid #15803d;
+  border-radius: 4px;
+  background: #dcfce7;
+  color: #14532d;
+  font-size: 0.88rem;
+}
+
+.cs-btn {
+  min-height: 36px;
+  padding: 0 0.85rem;
+  border: 1px solid #15803d;
+  border-radius: 6px;
+  background: #fff;
+  color: #15803d;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cs-btn:hover:not(:disabled) {
+  background: #15803d;
+  color: #fff;
+}
+
+.cs-btn:focus-visible {
+  outline: 2px solid #15803d;
+  outline-offset: 2px;
+}
+
+.cs-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

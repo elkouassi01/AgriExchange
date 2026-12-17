@@ -378,6 +378,17 @@
   color: #6b7280;
 }
 
+.cd-contact-row__chat {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #4ade80; /* même vert que le badge « Contact établi », lisible sur le fond sombre */
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* Status chips */
 .cd-status-chip {
   display: inline-flex;

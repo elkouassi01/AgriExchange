@@ -10,10 +10,10 @@ import { useUser } from '../contexts/UserContext';
 import api from '../services/axiosConfig';
 
 const STATUS_META = {
-  pending:   { label: 'En attente',  icon: Clock,        cls: 'status--pending'   },
-  responded: { label: 'Répondu',     icon: CheckCircle,  cls: 'status--responded' },
-  expired:   { label: 'Expiré',      icon: XCircle,      cls: 'status--expired'   },
-  refunded:  { label: 'Remboursé',   icon: RefreshCw,    cls: 'status--refunded'  },
+  pending:   { label: 'En attente du vendeur (72 h)',            icon: Clock,       cls: 'status--pending'   },
+  responded: { label: 'Contact établi',                          icon: CheckCircle, cls: 'status--responded' },
+  expired:   { label: 'Sans réponse — remboursement en cours',   icon: XCircle,     cls: 'status--expired'   },
+  refunded:  { label: 'Remboursé',                               icon: RefreshCw,   cls: 'status--refunded'  },
 };
 
 const fmtPrice = (n) => `${Number(n).toLocaleString('fr-FR')} FCFA`;
@@ -191,8 +191,16 @@ const ConsumerDashboard = () => {
                     {meta.label}
                   </span>
                   <span className="cd-contact-row__date">
-                    {c.expires_at ? `Exp. ${fmtDate(c.expires_at)}` : ''}
+                    {c.status === 'pending' && c.expires_at ? `Réponse attendue avant le ${fmtDate(c.expires_at)}` : ''}
                   </span>
+                  {c.seller_id && c.status !== 'refunded' && (
+                    <Link
+                      className="cd-contact-row__chat"
+                      to={`/messages?with=${encodeURIComponent(c.seller_id)}&nom=${encodeURIComponent(c.seller_nom || '')}`}
+                    >
+                      Ouvrir la conversation
+                    </Link>
+                  )}
                 </div>
               </div>
             );

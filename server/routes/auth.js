@@ -242,20 +242,22 @@ router.get('/mes-contacts', protect, async (req, res) => {
     const contact = req.user.contact || '';
 
     const [rows] = await pool.query(
-      `SELECT cr.id, cr.product_id, cr.product_nom, cr.seller_phone,
-              cr.status, cr.expires_at,
+      `SELECT cr.id, cr.product_id, cr.product_nom, cr.seller_phone, cr.seller_id,
+              cr.status, cr.expires_at, cr.amount,
               u.nom AS seller_nom
        FROM contact_requests cr
        LEFT JOIN users u ON u.id = cr.seller_id
-       WHERE cr.buyer_email = ? OR cr.buyer_phone = ?
+       WHERE cr.buyer_id = ? OR cr.buyer_email = ? OR cr.buyer_phone = ?
        ORDER BY cr.expires_at DESC
        LIMIT 50`,
-      [email, contact]
+      [req.user.id, email, contact]
     );
 
-    const PRIX_CONTACT = 300;
+    // Montant réellement payé (150 ou 300) ; 300 pour les contacts antérieurs sans montant
     const actifs  = rows.filter(r => r.status !== 'expired' && r.status !== 'refunded');
-    const depense = rows.filter(r => r.status !== 'refunded').length * PRIX_CONTACT;
+    const depense = rows
+      .filter(r => r.status !== 'refunded')
+      .reduce((sum, r) => sum + (Number(r.amount) || 300), 0);
 
     return res.json({
       contacts: rows,

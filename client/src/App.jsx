@@ -44,6 +44,7 @@ import AdminLayout from './components/admin/AdminLayout';
 import DashboardPage from './pages/admin/DashboardPage';
 import UsersPage from './pages/admin/UsersPage';
 import TransactionsPage from './pages/admin/TransactionsPage';
+import ContactsSalesPage from './pages/admin/ContactsSalesPage';
 import SubscriptionsPage from './pages/admin/SubscriptionsPage';
 import SettingsPage from './pages/admin/SettingsPage';
 import AuditLogPage from './pages/admin/AuditLogPage';
@@ -170,6 +171,7 @@ const AppContent = () => {
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path="users" element={<UsersPage />} />
             <Route path="transactions" element={<TransactionsPage />} />
+            <Route path="contacts" element={<ContactsSalesPage />} />
             <Route path="subscriptions" element={<SubscriptionsPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="audit" element={<AuditLogPage />} />

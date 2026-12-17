@@ -84,14 +84,14 @@ const DashboardPage = () => {
             </button>
           )}
           {suspendedFarmers > 0 && (
-            <button className="dash-alert dash-alert--warn" onClick={() => navigate('/admin/users')}>
+            <button className="dash-alert dash-alert--warn" onClick={() => navigate('/admin/contacts')}>
               <strong>{suspendedFarmers}</strong> agriculteur{suspendedFarmers > 1 ? 's' : ''} suspendu{suspendedFarmers > 1 ? 's' : ''} → Gérer
             </button>
           )}
           {pendingContacts > 0 && (
-            <div className="dash-alert dash-alert--info">
-              <strong>{pendingContacts}</strong> demande{pendingContacts > 1 ? 's' : ''} vendeur en attente
-            </div>
+            <button className="dash-alert dash-alert--info" onClick={() => navigate('/admin/contacts')}>
+              <strong>{pendingContacts}</strong> contact{pendingContacts > 1 ? 's' : ''} en attente du vendeur → Voir
+            </button>
           )}
         </div>
       )}

@@ -184,6 +184,31 @@ export const resetUserPassword = async (userId, nouveauMotDePasse) => {
   }
 };
 
+// ─── Contacts & ventes (contacts payés acheteur ↔ vendeur) ───────────────────
+const contactCall = async (fn, fallback) => {
+  try {
+    const response = await fn();
+    return response.data;
+  } catch (error) {
+    throw new Error(error.response?.data?.message || fallback);
+  }
+};
+
+export const fetchContactStats = () =>
+  contactCall(() => api.get('/contact-requests/admin/stats'), 'Impossible de charger les statistiques');
+
+export const fetchContactsToRefund = () =>
+  contactCall(() => api.get('/contact-requests/pending-refunds'), 'Impossible de charger les remboursements');
+
+export const fetchSuspendedSellers = () =>
+  contactCall(() => api.get('/contact-requests/admin/suspended-sellers'), 'Impossible de charger les vendeurs suspendus');
+
+export const markContactRefunded = (contactId) =>
+  contactCall(() => api.post(`/contact-requests/${contactId}/mark-refunded`), "Échec de l'enregistrement du remboursement");
+
+export const reactivateSeller = (sellerId) =>
+  contactCall(() => api.post(`/contact-requests/${sellerId}/reactivate`), 'Échec de la réactivation');
+
 // Envoyer un email de test à l'admin connecté
 export const sendTestNotification = async () => {
   try {
