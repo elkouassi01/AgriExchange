@@ -50,14 +50,23 @@ npm run preview  # Preview production build locally
 ```
 
 ### Deploy to production
-```bash
-# From client/ — build then upload to VPS
-npm run build
-scp -r dist/* root@31.207.37.95:/var/www/agriexchange/client/dist/
+Access is by SSH key (`root@185.98.128.20`) — no password prompt is possible from Claude Code (`!` has no TTY).
 
-# On VPS — restart backend
-pm2 restart agriexchange-api
+```bash
+# Frontend — from client/. VITE_API_BASE_URL MUST be overridden: client/.env.production
+# hardcodes https://vivrimarket.com/api/v1, which breaks CORS on any other domain.
+VITE_API_BASE_URL=/api/v1 npm run build
+tar -czf dist.tgz -C dist . && scp dist.tgz root@185.98.128.20:/root/
+ssh root@185.98.128.20 "cd /var/www/agriexchange && rm -rf client/dist/* && tar -xzf /root/dist.tgz -C client/dist --no-same-owner"
+
+# Backend — send ONLY server/, package.json, package-lock.json (git archive HEAD is safest).
+# Never send server/.env, server/uploads, or server/.wwebjs_auth (WhatsApp session).
+ssh root@185.98.128.20 "cd /var/www/agriexchange && npm ci --omit=dev && pm2 restart agriexchange-api"
 ```
+
+`server/.env` lives only on the VPS (mode 600) and is not overwritten by deploys. `server.js` loads `server/.env`, but `scripts/initMysql.js` loads `.env` from the cwd — export it first: `set -a; . server/.env; set +a; npm run db:mysql:init`.
+
+When building from a git worktree, don't link `node_modules` with a junction and then `git worktree remove --force`: it follows the junction and empties the real `node_modules`.
 
 ## Architecture
 
@@ -71,7 +80,7 @@ Three roles: `agriculteur`, `consommateur`, `admin`. `ProtectedRoute` in `App.js
 
 ### API URL Resolution (`client/src/config/api.js`)
 - Local browser (localhost): uses `/api/v1` (relative, proxied by Vite)
-- Production: uses `VITE_API_BASE_URL` env var, or falls back to `/api/v1` (works because Nginx proxies `/api/` to port 5000)
+- Production: uses `VITE_API_BASE_URL` env var, or falls back to `/api/v1` (works because Apache proxies `/api/` to port 5000). Build with `VITE_API_BASE_URL=/api/v1` so the same bundle works on every domain.
 
 ### Payment Flow
 CinetPay v1 handles payments via the official `cinetpay-js` SDK, called **server-side only** (no API credentials in the browser). Three checkout entry points — subscription (`server/routes/paiement.js`), seller-contact unlock (`server/routes/productPayments.js`), product sponsoring (`server/routes/products.js`) — all call `server/utils/paymentService.js`, which dispatches to the active provider adapter under `server/utils/providers/` (`cinetpay.js` by default). The active provider is whichever of `cinetpay` / `cinetpay_legacy` is toggled on in the admin "Moyens de paiement" tab (table `payment_providers`); `paydunya`/`stripe` adapters exist but can't be activated for checkout — no webhook receiver exists for their payload format yet.
@@ -88,16 +97,26 @@ Socket.IO server on the same HTTP server. Auth via JWT in `socket.handshake.auth
 
 ## Production Environment
 
-- **VPS**: LWS hosting, IP `31.207.37.95`
-- **App path**: `/var/www/agriexchange/`
-- **Process manager**: PM2, process name `agriexchange-api`
-- **Web server**: Nginx — serves `client/dist/` for `/*`, proxies `/api/` and `/uploads/` to `localhost:5000`
-- **SSL**: Let's Encrypt via Certbot, expires 2026-08-23, auto-renews
-- **Domain**: vivrimarket.com and www.vivrimarket.com
+The VPS was reinstalled in Dec 2026; the old IP `31.207.37.95` and the old Nginx setup no longer exist.
+
+- **VPS**: LWS hosting, IP `185.98.128.20`, Debian 13, hostname `vps127995.serveur-vps.net`. ISPConfig is installed (its panel uses ports 8080/8081 — don't touch)
+- **App path**: `/var/www/agriexchange/` (backend in `server/`, built frontend in `client/dist/`, env in `server/.env`)
+- **Process manager**: PM2, process name `agriexchange-api`, started on boot (`pm2 save` + systemd)
+- **Runtime / DB**: Node 20, MariaDB (database and user `agriexchange`)
+- **Web server**: Apache (not Nginx) — vhosts in `/etc/apache2/sites-available/vivrimarket.conf`: one `:443` vhost per domain, each with its own cert; serves `client/dist/` (SPA fallback to `index.html`) and proxies `/api/`, `/uploads/` and `/socket.io/` (websocket) to `127.0.0.1:5000`. Edit that file by hand: `certbot --apache` rewrites and duplicates vhosts. Always `apache2ctl configtest` before `systemctl reload apache2`
+- **Domains**: **vivrimarket.net** + `www` (GoDaddy DNS, A records → `185.98.128.20`) is the live domain; `https://vps127995.serveur-vps.net` also works. **vivrimarket.com** is unreachable (GoDaddy account access lost; DNS is a parking page) — it is still listed in `CORS_ORIGIN` for when it's recovered
+- **SSL**: Let's Encrypt via Certbot (`certbot.timer` active), auto-renews; check with `certbot renew --dry-run`. Certs: `vivrimarket.net` (expires 2027-03-13) and `vps127995.serveur-vps.net_ecc`
+- **Public URLs in `server/.env`**: `CLIENT_URL` and `SERVER_URL` are `https://vivrimarket.net` (used for CinetPay return/notify URLs); `CORS_ORIGIN` is a comma-separated list
+- **Admin account**: no public way to create one — register normally, then `UPDATE users SET role='admin' WHERE email=...` in MariaDB
+
+### Still to do (as of 2026-12-14)
+- CinetPay: whitelist `185.98.128.20`, enter production credentials in the admin UI (`CINETPAY_ENV` is still `sandbox`)
+- Brevo: authenticate `vivrimarket.net` (SPF/DKIM) and change `EMAIL_FROM` (still `noreply@vivrimarket.com`) — until then password-reset e-mails may not be delivered
+- Server hardening: MariaDB listens on `0.0.0.0:3306` and `ufw` is inactive; change the root password
 
 ## Key Business Rules
 
 - Farmer subscription promo (free inscription) active until `2026-12-31` — controlled by `PROMO_FIN_AGRICULTEUR` in `client/src/config/constants.js`
 - Accessing seller contact details costs 150 XOF (consumer) or 300 XOF (visitor) — `PRICE_CONSUMER` / `PRICE_VISITOR` in `constants.js`, must match `server/routes/productPayments.js`
 - Rate limiting: 100 requests per 15 min in production (applied to `/api/` only)
-- WhatsApp notifications disabled by default (`WHATSAPP_ENABLED=false`)
+- WhatsApp notifications: the code only disables them when `WHATSAPP_ENABLED=false` is set **explicitly** (`!== 'false'` in `server.js`), so production sets it in `server/.env`. Otherwise it launches Puppeteer/Chrome, which is not installed on the VPS
