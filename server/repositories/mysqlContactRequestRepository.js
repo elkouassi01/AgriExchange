@@ -145,16 +145,19 @@ const findOpenBetween = async (userA, userB) => {
   return rows[0] || null;
 };
 
-// Contact non remboursé le plus récent où cet utilisateur est acheteur ou vendeur
-const findLatestOpenForUser = async (userId) => {
+// Contacts non remboursés des N derniers jours où l'un de ces comptes est acheteur ou vendeur,
+// du plus récent au plus ancien (rattachement d'une réponse WhatsApp non citée)
+const listRecentOpenForUsers = async (userIds, days) => {
+  if (!userIds.length) return [];
   const pool = getMysqlPool();
   const [rows] = await pool.query(
     `SELECT * FROM contact_requests
-     WHERE status <> 'refunded' AND (seller_id = ? OR buyer_id = ?)
-     ORDER BY created_at DESC LIMIT 1`,
-    [userId, userId]
+     WHERE status <> 'refunded' AND created_at >= NOW() - INTERVAL ? DAY
+       AND (seller_id IN (?) OR buyer_id IN (?))
+     ORDER BY created_at DESC LIMIT 50`,
+    [days, userIds, userIds]
   );
-  return rows[0] || null;
+  return rows;
 };
 
 // Le vendeur a écrit : tous les contacts en attente de ce couple deviennent des ventes
@@ -288,7 +291,7 @@ module.exports = {
   insertIfAbsent,
   findById,
   findOpenBetween,
-  findLatestOpenForUser,
+  listRecentOpenForUsers,
   markEstablished,
   hasSellerMessageSince,
   expireWithPenalty,

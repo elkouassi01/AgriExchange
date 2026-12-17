@@ -370,8 +370,13 @@ const ensureContactRelaySchema = async () => {
     if (dups.length) {
       console.warn('[DB] uq_cr_payment non créé : doublons de payment_id dans contact_requests (ex. ' + dups[0].payment_id + ')');
     } else {
-      await pool.query('ALTER TABLE contact_requests ADD UNIQUE KEY uq_cr_payment (payment_id)');
-      console.log('[DB] Index unique créé: uq_cr_payment');
+      try {
+        await pool.query('ALTER TABLE contact_requests ADD UNIQUE KEY uq_cr_payment (payment_id)');
+        console.log('[DB] Index unique créé: uq_cr_payment');
+      } catch (e) {
+        // Ne pas bloquer les migrations suivantes ; l'absence de l'index est signalée
+        console.warn('[DB] uq_cr_payment non créé —', e.message.split('\n')[0]);
+      }
     }
   }
 

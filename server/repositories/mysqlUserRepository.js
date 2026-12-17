@@ -75,6 +75,17 @@ const findUserByNormalizedContact = async (digits) => {
   return mapUserRow(rows[0]);
 };
 
+// Tous les comptes portant ce numéro (le format en base peut différer d'un compte à l'autre)
+const findUsersByNormalizedContact = async (digits) => {
+  if (!digits) return [];
+  const pool = getMysqlPool();
+  const [rows] = await pool.query(
+    "SELECT * FROM users WHERE REGEXP_REPLACE(contact, '[^0-9]', '') = ? ORDER BY created_at ASC",
+    [String(digits)]
+  );
+  return rows.map(mapUserRow);
+};
+
 // Compte léger : créé au paiement d'un contact par un visiteur. E-mail non délivrable,
 // mot de passe inconnu de tous : il s'active par « Mot de passe oublié » (OTP WhatsApp).
 const createLightUser = async ({ nom, contactDigits, passwordHash }) => {
@@ -325,6 +336,7 @@ module.exports = {
   findUserByEmail,
   findUserByContact,
   findUserByNormalizedContact,
+  findUsersByNormalizedContact,
   createLightUser,
   convertToLightUser,
   activateLightUser,

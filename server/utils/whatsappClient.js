@@ -32,7 +32,12 @@ const attachListeners = (c) => {
     // Réponses des acheteurs et vendeurs d'un contact payé → conversation de la plateforme
     try {
       const { handleIncoming } = require('../services/whatsappInbound');
-      await handleIncoming(msg);
+      const result = await handleIncoming(msg);
+      if (!result.routed && result.reason !== 'ignored') {
+        // Trace sans numéro complet : utile pour repérer une réponse de vendeur perdue (ex. @lid)
+        const from = String(msg.from || '');
+        console.warn(`[WhatsApp] Message non transmis (${result.reason}) de …${from.replace(/@.*/, '').slice(-4)}@${from.split('@')[1] || '?'}`);
+      }
     } catch (err) {
       console.error('[WhatsApp] Message entrant :', err.message);
     }
@@ -103,4 +108,11 @@ const sendWhatsApp = async (phone, message) => {
 
 const isWhatsAppReady = () => isReady;
 
-module.exports = { getClient, sendWhatsApp, isWhatsAppReady, reconnect, getQrImage };
+// Numéro de téléphone associé à un identifiant interne WhatsApp (…@lid), ou null
+const getPhoneForLid = async (lid) => {
+  if (!isReady || !client || typeof client.getContactLidAndPhone !== 'function') return null;
+  const [entry] = await client.getContactLidAndPhone([lid]);
+  return entry && entry.pn ? entry.pn : null;
+};
+
+module.exports = { getClient, sendWhatsApp, isWhatsAppReady, reconnect, getQrImage, getPhoneForLid };
