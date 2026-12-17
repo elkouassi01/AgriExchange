@@ -87,9 +87,10 @@ const sendWhatsApp = async (phone, message) => {
   }
 
   try {
-    await client.sendMessage(chatId, message);
+    const sent = await client.sendMessage(chatId, message);
     console.log(`[WhatsApp] ✓ Message envoyé à ${phone}`);
-    return { success: true };
+    // L'identifiant sert au relais : rattacher une réponse faite avec « Répondre » à sa conversation
+    return { success: true, id: sent && sent.id ? sent.id._serialized : null };
   } catch (err) {
     console.error(`[WhatsApp] Erreur envoi ${phone}:`, err.message);
     return { success: false, error: err.message };
