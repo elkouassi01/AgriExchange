@@ -56,6 +56,9 @@ const { getClient: initWhatsApp } = require('./utils/whatsappClient');
 const app = express();
 const httpServer = http.createServer(app);
 const PORT = process.env.PORT || 5000;
+// En production, HOST=127.0.0.1 : seul Apache (reverse proxy) joint l'API. Exposée en direct,
+// elle accepterait un X-Forwarded-For forgé (trust proxy) et le rate limiting serait contournable.
+const HOST = process.env.HOST || undefined;
 const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI;
 const DATABASE_PROVIDER = (process.env.DATABASE_PROVIDER || 'mysql').toLowerCase();
 
@@ -377,9 +380,9 @@ const startServer = async () => {
   try {
     await connectToDatabase();
 
-    server = httpServer.listen(PORT, () => {
+    server = httpServer.listen(PORT, HOST, () => {
       const mode = process.env.NODE_ENV === 'production' ? 'production' : 'development';
-      console.log(`Server listening on port ${PORT} (${mode})`);
+      console.log(`Server listening on ${HOST || 'all interfaces'}:${PORT} (${mode})`);
       console.log(`Database provider: ${DATABASE_PROVIDER}`);
       console.log(`Allowed CORS origins: ${getCorsOrigins().join(', ')}`);
       console.log(`Cloudinary cloud: ${process.env.CLD_CLOUD || 'not configured'}`);
