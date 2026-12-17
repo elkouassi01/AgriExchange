@@ -100,4 +100,49 @@ const openContactFromPayment = async (txId, deps = defaultDeps()) => {
   return { created: true, contactRequestId: id };
 };
 
-module.exports = { openContactFromPayment };
+// Tâche horaire : contacts dont les 72 h sont écoulées sans message du vendeur.
+const processExpiredContacts = async (deps = defaultDeps()) => {
+  const { contactRequestRepo, notifyByPhone } = deps;
+  const rows = await contactRequestRepo.getExpiredPending();
+  let expired = 0;
+  let rescued = 0;
+
+  for (const row of rows) {
+    // Filet de sécurité : le vendeur a pu écrire sans que le contact passe en « établi »
+    // (WhatsApp coupé, réponse non rattachée…) — on ne pénalise jamais un vendeur qui a écrit.
+    if (row.buyer_id && await contactRequestRepo.hasSellerMessageSince(row.seller_id, row.buyer_id, row.created_at)) {
+      await contactRequestRepo.markEstablished(row.seller_id, row.buyer_id, 'platform');
+      rescued++;
+      continue;
+    }
+
+    const amount = Number(row.amount) || Number(row.payment_amount) || 300;
+    const penalty = computePenalty(amount);
+    if (!(await contactRequestRepo.expireWithPenalty(row.id, row.seller_id, penalty))) continue;
+    expired++;
+
+    const produit = row.product_nom || 'votre denrée';
+    await notifyByPhone(
+      row.seller_phone,
+      'Étale suspendu',
+      `Bonjour ${row.seller_nom || ''},\n\nVous n'avez pas répondu dans les ${CONTACT_DELAY_HOURS} heures à l'acheteur ` +
+        `qui a payé pour vous contacter au sujet de *${produit}*.\n\n` +
+        `Votre étale est *suspendu* et une pénalité de *${penalty} FCFA* vous est appliquée. ` +
+        'Pour être réactivé, réglez cette pénalité auprès de VivriMarket.'
+    ).catch((e) => console.error('[Contact] Avis de suspension :', e.message));
+
+    if (row.buyer_phone) {
+      await notifyByPhone(
+        row.buyer_phone,
+        'Vendeur sans réponse',
+        `Le vendeur de *${produit}* n'a pas répondu dans les ${CONTACT_DELAY_HOURS} heures. ` +
+          `Vous serez remboursé de ${amount} FCFA par VivriMarket.`
+      ).catch((e) => console.error('[Contact] Avis de remboursement :', e.message));
+    }
+  }
+
+  if (rows.length) console.log(`[Contact] Échéances : ${expired} échec(s), ${rescued} rattrapé(s)`);
+  return { expired, rescued };
+};
+
+module.exports = { openContactFromPayment, processExpiredContacts };

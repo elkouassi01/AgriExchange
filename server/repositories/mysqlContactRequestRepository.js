@@ -56,35 +56,6 @@ const ensureTables = async () => {
 
 const { randomUUID } = require('crypto');
 
-const createContactRequest = async ({ paymentId, productId, productNom, sellerId, sellerPhone, buyerPhone, buyerEmail }) => {
-  await ensureTables();
-  const pool = getMysqlPool();
-  const id = randomUUID();
-  const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-
-  await pool.query(
-    `INSERT INTO contact_requests
-       (id, payment_id, product_id, product_nom, seller_id, seller_phone, buyer_phone, buyer_email, status, expires_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
-    [id, paymentId, productId, productNom, sellerId, sellerPhone, buyerPhone || null, buyerEmail || null, expiresAt]
-  );
-  return id;
-};
-
-const findPendingBySellerPhone = async (phone) => {
-  const pool = getMysqlPool();
-  const normalized = phone.replace(/\D/g, '');
-  const [rows] = await pool.query(
-    `SELECT * FROM contact_requests
-     WHERE REPLACE(REPLACE(seller_phone, '+', ''), ' ', '') = ?
-       AND status = 'pending'
-       AND expires_at > NOW()
-     ORDER BY created_at DESC LIMIT 1`,
-    [normalized]
-  );
-  return rows[0] || null;
-};
-
 // Reconnaît un acheteur qui a déjà payé pour ce produit, indépendamment de
 // l'appareil/navigateur utilisé (le localStorage côté client ne survit pas à un
 // changement de navigateur ou une navigation privée) — recherche par téléphone
@@ -113,44 +84,16 @@ const findByProductAndBuyer = async (productId, { phone, email }) => {
   return rows[0] || null;
 };
 
-// Utilisé pour l'idempotence par paiement (un acheteur = une transaction = une
-// notification), contrairement à findPendingBySellerPhone qui regroupe par vendeur
-// (utile côté webhook WhatsApp entrant, où seul le numéro du vendeur est connu).
-const findByPaymentId = async (paymentId) => {
-  await ensureTables();
-  const pool = getMysqlPool();
-  const [rows] = await pool.query(
-    `SELECT * FROM contact_requests WHERE payment_id = ? LIMIT 1`,
-    [paymentId]
-  );
-  return rows[0] || null;
-};
-
-const markResponded = async (id) => {
-  const pool = getMysqlPool();
-  await pool.query(
-    `UPDATE contact_requests SET status = 'responded', responded_at = NOW() WHERE id = ?`,
-    [id]
-  );
-};
-
 const getExpiredPending = async () => {
   const pool = getMysqlPool();
   const [rows] = await pool.query(
-    `SELECT cr.*, u.nom AS seller_nom, u.contact AS seller_contact
+    `SELECT cr.*, u.nom AS seller_nom, u.contact AS seller_contact, pp.amount AS payment_amount
      FROM contact_requests cr
      JOIN users u ON u.id = cr.seller_id
+     LEFT JOIN product_payments pp ON pp.transaction_id = cr.payment_id
      WHERE cr.status = 'pending' AND cr.expires_at < NOW()`
   );
   return rows;
-};
-
-const markExpired = async (id) => {
-  const pool = getMysqlPool();
-  await pool.query(
-    `UPDATE contact_requests SET status = 'expired' WHERE id = ?`,
-    [id]
-  );
 };
 
 // Seul un contact échoué peut être remboursé, et une seule fois
@@ -161,15 +104,6 @@ const markRefunded = async (id) => {
     [id]
   );
   return result.affectedRows > 0;
-};
-
-const suspendSeller = async (sellerId) => {
-  const pool = getMysqlPool();
-  await pool.query(
-    `UPDATE users SET suspended = 1, suspended_at = NOW(), penalty_amount = penalty_amount + 300
-     WHERE id = ?`,
-    [sellerId]
-  );
 };
 
 const getPendingRefunds = async () => {
@@ -342,15 +276,9 @@ const getDistinctBuyerIdsForSeller = async (sellerId) => {
 
 module.exports = {
   ensureTables,
-  createContactRequest,
-  findPendingBySellerPhone,
-  findByPaymentId,
   findByProductAndBuyer,
-  markResponded,
   getExpiredPending,
-  markExpired,
   markRefunded,
-  suspendSeller,
   getPendingRefunds,
   getDistinctBuyerIdsForSeller,
   insertIfAbsent,
