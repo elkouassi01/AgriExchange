@@ -108,15 +108,20 @@ The VPS was reinstalled in Dec 2026; the old IP `31.207.37.95` and the old Nginx
 - **SSL**: Let's Encrypt via Certbot (`certbot.timer` active), auto-renews; check with `certbot renew --dry-run`. Certs: `vivrimarket.net` (expires 2027-03-13) and `vps127995.serveur-vps.net_ecc`
 - **Public URLs in `server/.env`**: `CLIENT_URL` and `SERVER_URL` are `https://vivrimarket.net` (used for CinetPay return/notify URLs); `CORS_ORIGIN` is a comma-separated list
 - **Admin account**: no public way to create one — register normally, then `UPDATE users SET role='admin' WHERE email=...` in MariaDB
+- **Network exposure** (since 2026-12-17):
+  - The API listens on `127.0.0.1:5000` only (`HOST=127.0.0.1` in `server/.env`). Never expose it directly: with `trust proxy 1` a forged `X-Forwarded-For` would bypass rate limiting
+  - MariaDB listens on loopback only (`/etc/mysql/mariadb.conf.d/99-local-only.cnf`: `127.0.0.1,::1`). Keep `::1`: the app's `MYSQL_HOST=localhost` resolves to IPv6
+  - `ufw` is active, default deny incoming: SSH (rate-limited), web, ISPConfig 8080/8081, mail, FTP 21 + passive 40110-40210, DNS 53. Before changing rules, schedule a rollback (`systemd-run --on-active=300 /usr/sbin/ufw --force disable`) and cancel it only after a fresh SSH login works. fail2ban (nftables) is active
 
-### Still to do (as of 2026-12-14)
-- CinetPay: whitelist `185.98.128.20`, enter production credentials in the admin UI (`CINETPAY_ENV` is still `sandbox`)
+### Still to do (as of 2026-12-17)
+- CinetPay: whitelist `185.98.128.20`, enter production credentials in the admin UI
 - Brevo: authenticate `vivrimarket.net` (SPF/DKIM) and change `EMAIL_FROM` (still `noreply@vivrimarket.com`) — until then password-reset e-mails may not be delivered
-- Server hardening: MariaDB listens on `0.0.0.0:3306` and `ufw` is inactive; change the root password
+- SSH: change the root password; consider `PasswordAuthentication no` (key login works; fail2ban had banned 140 IPs by 2026-12-17)
+- Dependencies: `mongoose`/`mongodb` (2 critical advisories) are still installed but never connect in production — remove them with the legacy Mongo code paths (`models/`, `!isMysql()` branches)
 
 ## Key Business Rules
 
 - Farmer subscription promo (free inscription) active until `2026-12-31` — controlled by `PROMO_FIN_AGRICULTEUR` in `client/src/config/constants.js`
 - Accessing seller contact details costs 150 XOF (consumer) or 300 XOF (visitor) — `PRICE_CONSUMER` / `PRICE_VISITOR` in `constants.js`, must match `server/routes/productPayments.js`
 - Rate limiting: 100 requests per 15 min in production (applied to `/api/` only)
-- WhatsApp notifications: the code only disables them when `WHATSAPP_ENABLED=false` is set **explicitly** (`!== 'false'` in `server.js`), so production sets it in `server/.env`. Otherwise it launches Puppeteer/Chrome, which is not installed on the VPS
+- WhatsApp notifications: the code only disables them when `WHATSAPP_ENABLED=false` is set **explicitly** (`!== 'false'` in `server.js`). Production currently has `WHATSAPP_ENABLED=true`: whatsapp-web.js runs a Puppeteer Chrome (`/root/.cache/puppeteer`, ~1 GB RAM) with its session in `server/.wwebjs_auth`. OTP delivery reports which channel actually worked (`server/utils/otpDelivery.js`)
