@@ -28,6 +28,14 @@ const attachListeners = (c) => {
       c.pupBrowser.on('disconnected', () => {
         if (client === c) console.warn('[WhatsApp] Chrome s\'est arrêté — WhatsApp hors service');
       });
+      // Diagnostic : plantage (code de sortie) ou arrêt par un signal (et lequel) ?
+      const proc = typeof c.pupBrowser.process === 'function' ? c.pupBrowser.process() : null;
+      if (proc) {
+        console.log(`[WhatsApp] Chrome pid ${proc.pid}`);
+        proc.on('exit', (code, signal) => {
+          console.warn(`[WhatsApp] Chrome (pid ${proc.pid}) terminé — code ${code}, signal ${signal}`);
+        });
+      }
     }
   });
 
