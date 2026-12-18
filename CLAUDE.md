@@ -113,6 +113,11 @@ The VPS was reinstalled in Dec 2026; the old IP `31.207.37.95` and the old Nginx
 - **Web server**: Apache (not Nginx) — vhosts in `/etc/apache2/sites-available/vivrimarket.conf`: one `:443` vhost per domain, each with its own cert; serves `client/dist/` (SPA fallback to `index.html`) and proxies `/api/`, `/uploads/` and `/socket.io/` (websocket) to `127.0.0.1:5000`. Edit that file by hand: `certbot --apache` rewrites and duplicates vhosts. Always `apache2ctl configtest` before `systemctl reload apache2`
 - **Domains**: **vivrimarket.net** + `www` (GoDaddy DNS, A records → `185.98.128.20`) is the live domain; `https://vps127995.serveur-vps.net` also works. **vivrimarket.com** is unreachable (GoDaddy account access lost; DNS is a parking page) — it is still listed in `CORS_ORIGIN` for when it's recovered
 - **SSL**: Let's Encrypt via Certbot (`certbot.timer` active), auto-renews; check with `certbot renew --dry-run`. Certs: `vivrimarket.net` (expires 2027-03-13) and `vps127995.serveur-vps.net_ecc`
+- **E-mail (Brevo SMTP, working since 2026-12-18)**:
+  - Account settings: SMTP login `aadff2001@smtp-brevo.com`, SMTP key `vivrimarket-serveur` in `SMTP_PASS` (**expires 2027-12-18**), `EMAIL_FROM=noreply@vivrimarket.net`.
+  - Brevo only accepts SMTP from authorized IPs: `185.98.128.20` is authorized under Settings → Security → Authorized IPs. If the server IP changes, add it there or every send fails with `535 Authentication failed`.
+  - `vivrimarket.net` is authenticated in Brevo: `brevo-code` TXT, DKIM CNAMEs `brevo1`/`brevo2._domainkey`, and GoDaddy's existing `_dmarc`.
+  - E-mail templates still say "AgriExchange".
 - **Public URLs in `server/.env`**: `CLIENT_URL` and `SERVER_URL` are `https://vivrimarket.net` (used for CinetPay return/notify URLs); `CORS_ORIGIN` is a comma-separated list
 - **Admin account**: no public way to create one — register normally, then `UPDATE users SET role='admin' WHERE email=...` in MariaDB
 - **Network exposure** (since 2026-12-17):
@@ -121,7 +126,6 @@ The VPS was reinstalled in Dec 2026; the old IP `31.207.37.95` and the old Nginx
   - `ufw` is active, default deny incoming: SSH (rate-limited), web, ISPConfig 8080/8081, mail, FTP 21 + passive 40110-40210, DNS 53. Before changing rules, schedule a rollback (`systemd-run --on-active=300 /usr/sbin/ufw --force disable`) and cancel it only after a fresh SSH login works. fail2ban (nftables) is active
 
 ### Still to do (as of 2026-12-17)
-- Brevo: authenticate `vivrimarket.net` (SPF/DKIM) and change `EMAIL_FROM` (still `noreply@vivrimarket.com`) — until then password-reset e-mails may not be delivered
 - SSH: change the root password; consider `PasswordAuthentication no` (key login works; fail2ban had banned 140 IPs by 2026-12-17)
 
 ## Key Business Rules
