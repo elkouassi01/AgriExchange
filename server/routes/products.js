@@ -1,7 +1,6 @@
 const express = require('express');
 const router = express.Router();
 const sharp = require('sharp');
-const Product = require('../models/Product');
 const { protect, authorize } = require('../middlewares/auth');
 const { upload, cloudinary } = require('../config/upload');
 const mysqlProductRepository = require('../repositories/mysqlProductRepository');
@@ -13,7 +12,6 @@ const { sendPushToUser } = require('../utils/pushNotificationService');
 // Seuil sous lequel on prévient le vendeur que son stock s'épuise — 0 est déjà
 // "épuisé" (autre situation), on vise le nudge juste avant.
 const LOW_STOCK_THRESHOLD = 2;
-const { isMysql } = require('../utils/authHelpers');
 
 const paymentService = require('../utils/paymentService');
 const paymentTransactions = require('../utils/paymentTransactions');
@@ -119,52 +117,32 @@ router.post('/add', protect, authorize(['agriculteur', 'farmer']), upload.single
     payload.imageUrl = await resolveImageUrl(req, payload.imageUrl);
     payload.sellerId = req.user.id || req.user._id;
 
-    if (isMysql()) {
-      const createdProduct = await mysqlProductRepository.createProduct(payload);
+    const createdProduct = await mysqlProductRepository.createProduct(payload);
 
-      // Notifier tous les admins via WhatsApp + Email + message in-app
-      const admins = await mysqlUserRepository.getAdmins().catch(() => []);
-      const sellerNom = req.user.nom || req.user.name || 'un agriculteur';
-      const adminMessage =
-        `Nouvelle denrée soumise\n\n` +
-        `Denrée : ${payload.nom}\n` +
-        `Agriculteur : ${sellerNom}\n` +
-        `Prix : ${Number(payload.prix).toLocaleString('fr-FR')} FCFA\n\n` +
-        `Panel admin : https://vivrimarket.com/admin/moderation`;
+    // Notifier tous les admins via WhatsApp + Email + message in-app
+    const admins = await mysqlUserRepository.getAdmins().catch(() => []);
+    const sellerNom = req.user.nom || req.user.name || 'un agriculteur';
+    const adminMessage =
+      `Nouvelle denrée soumise\n\n` +
+      `Denrée : ${payload.nom}\n` +
+      `Agriculteur : ${sellerNom}\n` +
+      `Prix : ${Number(payload.prix).toLocaleString('fr-FR')} FCFA\n\n` +
+      `Panel admin : https://vivrimarket.com/admin/moderation`;
 
-      for (const admin of admins) {
-        await notificationService.sendByPhone(
-          admin.contact,
-          'Nouvelle denrée en attente',
-          adminMessage,
-          { channels: ['whatsapp', 'email', 'inapp'] }
-        ).catch(err => console.error('[NotifyAdmin]', err.message));
-      }
-
-      return res.status(201).json({
-        success: true,
-        code: 'PRODUCT_CREATED',
-        message: 'Denrée soumise avec succès ! Elle sera visible après validation par un administrateur.',
-        product: createdProduct
-      });
+    for (const admin of admins) {
+      await notificationService.sendByPhone(
+        admin.contact,
+        'Nouvelle denrée en attente',
+        adminMessage,
+        { channels: ['whatsapp', 'email', 'inapp'] }
+      ).catch(err => console.error('[NotifyAdmin]', err.message));
     }
-
-    const nouveauProduit = new Product({
-      ...payload,
-      sellerId: payload.sellerId
-    });
-
-    const produitSauvegarde = await nouveauProduit.save();
-    await produitSauvegarde.populate({
-      path: 'vendeur',
-      select: 'nom email contact fermeNom rating'
-    });
 
     return res.status(201).json({
       success: true,
       code: 'PRODUCT_CREATED',
-      message: 'Denrée ajoutée avec succès !',
-      product: produitSauvegarde
+      message: 'Denrée soumise avec succès ! Elle sera visible après validation par un administrateur.',
+      product: createdProduct
     });
   } catch (error) {
     console.error('Erreur ajout produit:', error);
@@ -174,19 +152,6 @@ router.post('/add', protect, authorize(['agriculteur', 'farmer']), upload.single
         success: false,
         code: error.code || 'VALIDATION_ERROR',
         message: error.message
-      });
-    }
-
-    if (error.name === 'ValidationError') {
-      const errors = Object.values(error.errors).map((err) => ({
-        field: err.path,
-        message: err.message
-      }));
-      return res.status(400).json({
-        success: false,
-        code: 'VALIDATION_ERROR',
-        message: 'Données de la denrée invalides',
-        errors
       });
     }
 
@@ -225,48 +190,11 @@ router.get('/', async (req, res) => {
       sortOrder = 'desc'
     } = req.query;
 
-    if (isMysql()) {
-      const result = await mysqlProductRepository.listProducts(
-        { page, limit, categorie, etat, minPrix, maxPrix, search, sortBy, sortOrder },
-        { onlyInStock: true, onlyApproved: true }
-      );
+    const result = await mysqlProductRepository.listProducts(
+      { page, limit, categorie, etat, minPrix, maxPrix, search, sortBy, sortOrder },
+      { onlyInStock: true, onlyApproved: true }
+    );
 
-      return res.json({
-        success: true,
-        code: 'PRODUCTS_FETCHED',
-        message: 'Denrées récupérées avec succès',
-        data: {
-          products: result.docs,
-          pagination: {
-            currentPage: result.page,
-            totalPages: result.totalPages,
-            totalProducts: result.totalDocs,
-            hasNext: result.hasNextPage,
-            hasPrev: result.hasPrevPage,
-            limit: result.limit
-          }
-        }
-      });
-    }
-
-    const filter = { stock: { $gt: 0 } };
-    if (categorie) filter.categorie = categorie.toLowerCase();
-    if (etat) filter.etat = etat.toLowerCase();
-    if (minPrix || maxPrix) {
-      filter.prix = {};
-      if (minPrix) filter.prix.$gte = parseFloat(minPrix);
-      if (maxPrix) filter.prix.$lte = parseFloat(maxPrix);
-    }
-    if (search && search.trim() !== '') filter.$text = { $search: search.trim() };
-
-    const options = {
-      page: parseInt(page, 10),
-      limit: parseInt(limit, 10) > 50 ? 50 : parseInt(limit, 10),
-      sort: { [sortBy]: sortOrder === 'desc' ? -1 : 1 },
-      populate: { path: 'vendeur', select: 'nom email contact fermeNom rating' }
-    };
-
-    const result = await Product.paginate(filter, options);
     return res.json({
       success: true,
       code: 'PRODUCTS_FETCHED',
@@ -299,41 +227,11 @@ router.get('/my-products', protect, authorize(['agriculteur', 'farmer']), async 
     const { page = 1, limit = 10, includeOutOfStock = false } = req.query;
     const sellerId = req.user.id || req.user._id;
 
-    if (isMysql()) {
-      const result = await mysqlProductRepository.listProducts(
-        { page, limit, sellerId, sortBy: 'createdAt', sortOrder: 'desc' },
-        { onlyInStock: includeOutOfStock !== 'true' }
-      );
+    const result = await mysqlProductRepository.listProducts(
+      { page, limit, sellerId, sortBy: 'createdAt', sortOrder: 'desc' },
+      { onlyInStock: includeOutOfStock !== 'true' }
+    );
 
-      return res.json({
-        success: true,
-        code: 'USER_PRODUCTS_FETCHED',
-        message: 'Vos denrées ont été récupérées avec succès',
-        data: {
-          products: result.docs,
-          pagination: {
-            currentPage: result.page,
-            totalPages: result.totalPages,
-            totalProducts: result.totalDocs,
-            hasNext: result.hasNextPage,
-            hasPrev: result.hasPrevPage,
-            limit: result.limit
-          }
-        }
-      });
-    }
-
-    const filter = { sellerId };
-    if (includeOutOfStock !== 'true') filter.stock = { $gt: 0 };
-
-    const options = {
-      page: parseInt(page, 10),
-      limit: parseInt(limit, 10),
-      sort: { createdAt: -1 },
-      populate: { path: 'vendeur', select: 'nom email contact fermeNom rating' }
-    };
-
-    const result = await Product.paginate(filter, options);
     return res.json({
       success: true,
       code: 'USER_PRODUCTS_FETCHED',
@@ -362,7 +260,6 @@ router.get('/my-products', protect, authorize(['agriculteur', 'farmer']), async 
 
 // GET /products/sponsored — liste publique des produits mis en avant (max 8)
 router.get('/sponsored', async (req, res) => {
-  if (!isMysql()) return res.json({ success: true, products: [] });
   let products = [];
   try {
     products = await mysqlProductRepository.getSponsoredProducts(8);
@@ -382,7 +279,6 @@ const SPONSOR_LIMITS = { BLEU: 1, GOLD: 3, PLATINUM: 5 };
 
 router.put('/:id/sponsor', protect, authorize(['agriculteur', 'farmer']), async (req, res) => {
   try {
-    if (!isMysql()) return res.status(501).json({ success: false, message: 'Non disponible' });
 
     const sellerId = req.user.id || req.user._id;
     const { activate } = req.body; // boolean
@@ -424,7 +320,6 @@ router.put('/:id/sponsor', protect, authorize(['agriculteur', 'farmer']), async 
 // POST /products/:id/sponsor/initiate — paiement CinetPay 5 000 FCFA / 2 semaines
 router.post('/:id/sponsor/initiate', protect, authorize(['agriculteur', 'farmer']), async (req, res) => {
   try {
-    if (!isMysql()) return res.status(501).json({ success: false, message: 'Non disponible' });
 
     const sellerId  = req.user.id || req.user._id;
     const productId = req.params.id;
@@ -482,7 +377,6 @@ router.post('/:id/sponsor/initiate', protect, authorize(['agriculteur', 'farmer'
 // GET /products/:id/sponsor/check?tx_id=xxx — vérifie le paiement et active la sponsorisation
 router.get('/:id/sponsor/check', protect, authorize(['agriculteur', 'farmer']), async (req, res) => {
   try {
-    if (!isMysql()) return res.status(501).json({ success: false, message: 'Non disponible' });
 
     const { tx_id } = req.query;
     if (!tx_id) return res.status(400).json({ success: false, message: 'tx_id requis' });
@@ -518,7 +412,7 @@ router.post('/sponsor/webhook', async (req, res) => {
     const verifyResult = await paymentService.checkPayment(providerId, txId);
     const accepted = verifyResult.accepted;
 
-    if (accepted && isMysql()) {
+    if (accepted) {
       await sponsoredRepo.activateSponsor(txId);
     }
     return res.status(200).send('OK');
@@ -532,7 +426,6 @@ router.post('/sponsor/webhook', async (req, res) => {
 router.get('/my-stats', protect, authorize(['agriculteur', 'farmer']), async (req, res) => {
   try {
     const sellerId = req.user.id || req.user._id;
-    if (!isMysql()) return res.json({ success: true, stats: null });
     const stats = await mysqlProductRepository.getSellerStats(sellerId);
     return res.json({ success: true, stats });
   } catch (err) {
@@ -543,39 +436,7 @@ router.get('/my-stats', protect, authorize(['agriculteur', 'farmer']), async (re
 
 router.get('/:id', async (req, res) => {
   try {
-    if (isMysql()) {
-      const product = await mysqlProductRepository.findProductById(req.params.id);
-      if (!product) {
-        return res.status(404).json({
-          success: false,
-          code: 'PRODUCT_NOT_FOUND',
-          message: 'Denrée introuvable'
-        });
-      }
-
-      // Best-effort, non bloquant — alimente sponsorViewsGained (vues gagnées grâce
-      // au sponsoring, affiché dans "Mes denrées").
-      mysqlProductRepository.incrementViewCount(product.id);
-
-      // Strip seller contact info — gated behind 300 FCFA payment (see /api/v1/product-payments)
-      const publicProduct = {
-        ...product,
-        vendeur: product.vendeur
-          ? { nom: product.vendeur.nom, fermeNom: product.vendeur.fermeNom }
-          : null,
-      };
-
-      return res.json({
-        success: true,
-        code: 'PRODUCT_FETCHED',
-        message: 'Denrée récupérée avec succès',
-        data: { product: publicProduct }
-      });
-    }
-
-    const product = await Product.findById(req.params.id)
-      .populate({ path: 'vendeur', select: 'nom email contact fermeNom rating adresse description' });
-
+    const product = await mysqlProductRepository.findProductById(req.params.id);
     if (!product) {
       return res.status(404).json({
         success: false,
@@ -584,11 +445,23 @@ router.get('/:id', async (req, res) => {
       });
     }
 
+    // Best-effort, non bloquant — alimente sponsorViewsGained (vues gagnées grâce
+    // au sponsoring, affiché dans "Mes denrées").
+    mysqlProductRepository.incrementViewCount(product.id);
+
+    // Strip seller contact info — gated behind 300 FCFA payment (see /api/v1/product-payments)
+    const publicProduct = {
+      ...product,
+      vendeur: product.vendeur
+        ? { nom: product.vendeur.nom, fermeNom: product.vendeur.fermeNom }
+        : null,
+    };
+
     return res.json({
       success: true,
       code: 'PRODUCT_FETCHED',
       message: 'Denrée récupérée avec succès',
-      data: { product }
+      data: { product: publicProduct }
     });
   } catch (error) {
     console.error('Erreur récupération denrée:', error);
@@ -604,56 +477,30 @@ router.put('/:id', protect, authorize(['agriculteur', 'farmer']), upload.single(
   try {
     const sellerId = req.user.id || req.user._id;
 
-    if (isMysql()) {
-      const updates = {};
-      const allowedUpdates = [
-        'nom', 'prix', 'description', 'categorie', 'stock', 'unite',
-        'dateRecolte', 'mensurations', 'etat', 'tags', 'certifications',
-        'imageUrl', 'images'
-      ];
+    const updates = {};
+    const allowedUpdates = [
+      'nom', 'prix', 'description', 'categorie', 'stock', 'unite',
+      'dateRecolte', 'mensurations', 'etat', 'tags', 'certifications',
+      'imageUrl', 'images'
+    ];
 
-      allowedUpdates.forEach((key) => {
-        if (!Object.prototype.hasOwnProperty.call(req.body, key)) return;
+    allowedUpdates.forEach((key) => {
+      if (!Object.prototype.hasOwnProperty.call(req.body, key)) return;
 
-        if (key === 'prix') updates.prix = parseFloat(req.body.prix);
-        else if (key === 'stock') updates.stock = parseInt(req.body.stock, 10);
-        else if (key === 'categorie' || key === 'unite' || key === 'etat') updates[key] = String(req.body[key]).toLowerCase();
-        else if (key === 'dateRecolte') updates.dateRecolte = new Date(req.body.dateRecolte);
-        else if (key === 'tags' || key === 'certifications' || key === 'images') updates[key] = parseJsonArray(req.body[key]);
-        else updates[key] = req.body[key];
-      });
+      if (key === 'prix') updates.prix = parseFloat(req.body.prix);
+      else if (key === 'stock') updates.stock = parseInt(req.body.stock, 10);
+      else if (key === 'categorie' || key === 'unite' || key === 'etat') updates[key] = String(req.body[key]).toLowerCase();
+      else if (key === 'dateRecolte') updates.dateRecolte = new Date(req.body.dateRecolte);
+      else if (key === 'tags' || key === 'certifications' || key === 'images') updates[key] = parseJsonArray(req.body[key]);
+      else updates[key] = req.body[key];
+    });
 
-      if (req.file) {
-        updates.imageUrl = await resolveImageUrl(req, req.body.imageUrl || '');
-      }
-
-      const updatedProduct = await mysqlProductRepository.updateProduct(req.params.id, sellerId, updates);
-      if (!updatedProduct) {
-        return res.status(404).json({
-          success: false,
-          code: 'PRODUCT_NOT_FOUND',
-          message: "Denrée introuvable ou vous n'êtes pas autorisé à la modifier"
-        });
-      }
-
-      if (Number.isInteger(updates.stock) && updates.stock > 0 && updates.stock <= LOW_STOCK_THRESHOLD) {
-        sendPushToUser(sellerId, {
-          title: 'Produit bientôt indisponible',
-          body: `Il ne reste plus que ${updates.stock} ${updatedProduct.unite || 'unité(s)'} pour "${updatedProduct.nom}".`,
-          data: { type: 'low_stock', productId: updatedProduct.id },
-        }).catch(() => {});
-      }
-
-      return res.json({
-        success: true,
-        code: 'PRODUCT_UPDATED',
-        message: 'Denrée modifiée avec succès',
-        data: { product: updatedProduct }
-      });
+    if (req.file) {
+      updates.imageUrl = await resolveImageUrl(req, req.body.imageUrl || '');
     }
 
-    const product = await Product.findOne({ _id: req.params.id, sellerId });
-    if (!product) {
+    const updatedProduct = await mysqlProductRepository.updateProduct(req.params.id, sellerId, updates);
+    if (!updatedProduct) {
       return res.status(404).json({
         success: false,
         code: 'PRODUCT_NOT_FOUND',
@@ -661,23 +508,13 @@ router.put('/:id', protect, authorize(['agriculteur', 'farmer']), upload.single(
       });
     }
 
-    const allowedUpdates = [
-      'nom', 'prix', 'description', 'categorie', 'stock', 'unite',
-      'dateRecolte', 'mensurations', 'etat', 'tags', 'certifications',
-      'imageUrl', 'images'
-    ];
-
-    const updates = Object.keys(req.body)
-      .filter((key) => allowedUpdates.includes(key))
-      .reduce((obj, key) => {
-        obj[key] = req.body[key];
-        return obj;
-      }, {});
-
-    Object.keys(updates).forEach((key) => { product[key] = updates[key]; });
-
-    const updatedProduct = await product.save();
-    await updatedProduct.populate({ path: 'vendeur', select: 'nom email contact fermeNom rating' });
+    if (Number.isInteger(updates.stock) && updates.stock > 0 && updates.stock <= LOW_STOCK_THRESHOLD) {
+      sendPushToUser(sellerId, {
+        title: 'Produit bientôt indisponible',
+        body: `Il ne reste plus que ${updates.stock} ${updatedProduct.unite || 'unité(s)'} pour "${updatedProduct.nom}".`,
+        data: { type: 'low_stock', productId: updatedProduct.id },
+      }).catch(() => {});
+    }
 
     return res.json({
       success: true,
@@ -699,25 +536,8 @@ router.delete('/:id', protect, authorize(['agriculteur', 'farmer']), async (req,
   try {
     const sellerId = req.user.id || req.user._id;
 
-    if (isMysql()) {
-      const deleted = await mysqlProductRepository.deleteProduct(req.params.id, sellerId);
-      if (!deleted) {
-        return res.status(404).json({
-          success: false,
-          code: 'PRODUCT_NOT_FOUND',
-          message: "Denrée introuvable ou vous n'êtes pas autorisé à la supprimer"
-        });
-      }
-
-      return res.json({
-        success: true,
-        code: 'PRODUCT_DELETED',
-        message: 'Denrée supprimée avec succès'
-      });
-    }
-
-    const product = await Product.findOneAndDelete({ _id: req.params.id, sellerId });
-    if (!product) {
+    const deleted = await mysqlProductRepository.deleteProduct(req.params.id, sellerId);
+    if (!deleted) {
       return res.status(404).json({
         success: false,
         code: 'PRODUCT_NOT_FOUND',
@@ -776,9 +596,7 @@ router.post(
         uploadedUrls.push(url);
       }
 
-      if (isMysql()) {
-        await mysqlProductRepository.addProductImages(req.params.id, uploadedUrls);
-      }
+      await mysqlProductRepository.addProductImages(req.params.id, uploadedUrls);
 
       return res.json({ success: true, images: uploadedUrls });
     } catch (err) {
@@ -796,15 +614,13 @@ router.delete(
   async (req, res) => {
     try {
       const sellerId = req.user.id || req.user._id;
-      if (isMysql()) {
-        const deleted = await mysqlProductRepository.deleteProductImage(
-          req.params.id,
-          req.params.imageId,
-          sellerId
-        );
-        if (!deleted) {
-          return res.status(404).json({ success: false, message: 'Image non trouvée' });
-        }
+      const deleted = await mysqlProductRepository.deleteProductImage(
+        req.params.id,
+        req.params.imageId,
+        sellerId
+      );
+      if (!deleted) {
+        return res.status(404).json({ success: false, message: 'Image non trouvée' });
       }
       return res.json({ success: true, message: 'Image supprimée' });
     } catch (err) {

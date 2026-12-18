@@ -3,13 +3,12 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const rateLimit = require('express-rate-limit');
 const router = express.Router();
-const User = require('../models/User');
 const { protect } = require('../middlewares/auth');
 const notificationService = require('../utils/notificationService');
 const { sendOtpSafely, registrationMessage, resendMessage, resetMessage } = require('../utils/otpDelivery');
 const { normalizePhone } = require('../utils/contactRules');
 const mysqlUserRepository = require('../repositories/mysqlUserRepository');
-const { isMysql, sanitizeUser } = require('../utils/authHelpers');
+const { sanitizeUser } = require('../utils/authHelpers');
 const { isValidPassword, PASSWORD_TOO_SHORT_MESSAGE } = require('../utils/passwordPolicy');
 const { resolveRegistrationTarget } = require('../utils/registrationHelpers');
 const { upload, cloudinary } = require('../config/upload');
@@ -45,9 +44,7 @@ router.post('/connexion', async (req, res) => {
   }
 
   try {
-    const user = isMysql()
-      ? await mysqlUserRepository.findUserByEmail(email)
-      : await User.findOne({ email }).select('+motDePasse');
+    const user = await mysqlUserRepository.findUserByEmail(email);
 
     if (!user) {
       return res.status(401).json({ success: false, message: 'Identifiants invalides' });
@@ -69,9 +66,7 @@ router.post('/connexion', async (req, res) => {
       { expiresIn: process.env.JWT_EXPIRE || '1h' }
     );
 
-    if (isMysql()) {
-      await mysqlUserRepository.updateUserLastLogin(userId);
-    }
+    await mysqlUserRepository.updateUserLastLogin(userId);
 
     res.cookie('token', token, {
       httpOnly: true,
@@ -99,9 +94,7 @@ router.post('/verify-otp', verifyOtpRateLimit, async (req, res) => {
   }
 
   try {
-    const user = isMysql()
-      ? await mysqlUserRepository.findUserByContact(telephone)
-      : await User.findOne({ contact: telephone });
+    const user = await mysqlUserRepository.findUserByContact(telephone);
 
     if (!user) {
       return res.status(404).json({ message: 'Utilisateur non trouve' });
@@ -117,14 +110,7 @@ router.post('/verify-otp', verifyOtpRateLimit, async (req, res) => {
 
     const userId = user.id || user._id;
 
-    if (isMysql()) {
-      await mysqlUserRepository.markUserVerified(userId);
-    } else {
-      user.isVerified = true;
-      user.otp = null;
-      user.otpExpire = null;
-      await user.save();
-    }
+    await mysqlUserRepository.markUserVerified(userId);
 
     // Générer un token JWT et connecter l'utilisateur automatiquement
     const token = jwt.sign(
@@ -140,9 +126,7 @@ router.post('/verify-otp', verifyOtpRateLimit, async (req, res) => {
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
-    const verifiedUser = isMysql()
-      ? await mysqlUserRepository.findUserById(userId)
-      : user;
+    const verifiedUser = await mysqlUserRepository.findUserById(userId);
 
     return res.status(200).json({
       message: 'Compte verifie avec succes !',
@@ -170,9 +154,7 @@ router.post('/resend-otp', otpRateLimit, async (req, res) => {
   }
 
   try {
-    const user = isMysql()
-      ? await mysqlUserRepository.findUserByContact(telephone)
-      : await User.findOne({ contact: telephone });
+    const user = await mysqlUserRepository.findUserByContact(telephone);
 
     if (!user) {
       return res.status(404).json({ message: 'Utilisateur non trouve' });
@@ -181,13 +163,7 @@ router.post('/resend-otp', otpRateLimit, async (req, res) => {
     const otp = generateOtp();
     const otpExpire = new Date(Date.now() + 10 * 60 * 1000);
 
-    if (isMysql()) {
-      await mysqlUserRepository.updateUserOtp(user.id || user._id, String(otp), otpExpire);
-    } else {
-      user.otp = otp;
-      user.otpExpire = otpExpire.getTime();
-      await user.save();
-    }
+    await mysqlUserRepository.updateUserOtp(user.id || user._id, String(otp), otpExpire);
 
     // Envoyer OTP via WhatsApp + Email + sauvegarde in-app
     const otpDelivery = await sendOtpSafely(
@@ -216,9 +192,7 @@ router.get('/me', protect, async (req, res) => {
       return res.status(401).json({ success: false, message: 'Session expiree' });
     }
 
-    const user = isMysql()
-      ? await mysqlUserRepository.findUserById(req.user.id || req.user._id)
-      : await User.findById(req.user.id).select('-motDePasse');
+    const user = await mysqlUserRepository.findUserById(req.user.id || req.user._id);
 
     if (!user) {
       return res.status(404).json({ success: false, message: 'Utilisateur non trouve' });
@@ -322,9 +296,7 @@ router.post('/forgot-password', otpRateLimit, async (req, res) => {
   }
 
   try {
-    const user = isMysql()
-      ? await findUserByPhoneLoose(telephone)
-      : await User.findOne({ contact: telephone });
+    const user = await findUserByPhoneLoose(telephone);
 
     // On ne révèle pas si le numéro existe — réponse identique dans tous les cas
     let otpDelivery = null;
@@ -332,13 +304,7 @@ router.post('/forgot-password', otpRateLimit, async (req, res) => {
       const otp = generateOtp();
       const otpExpire = new Date(Date.now() + 10 * 60 * 1000);
 
-      if (isMysql()) {
-        await mysqlUserRepository.updateUserOtp(user.id, String(otp), otpExpire);
-      } else {
-        user.otp = otp;
-        user.otpExpire = otpExpire.getTime();
-        await user.save();
-      }
+      await mysqlUserRepository.updateUserOtp(user.id, String(otp), otpExpire);
 
       const msg =
         `*VivriMarket* — Réinitialisation de mot de passe\n\n` +
@@ -384,9 +350,7 @@ router.post('/reset-password', verifyOtpRateLimit, async (req, res) => {
   }
 
   try {
-    const user = isMysql()
-      ? await findUserByPhoneLoose(telephone)
-      : await User.findOne({ contact: telephone });
+    const user = await findUserByPhoneLoose(telephone);
 
     if (!user) {
       return res.status(404).json({ success: false, message: 'Numéro introuvable' });
@@ -402,16 +366,9 @@ router.post('/reset-password', verifyOtpRateLimit, async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(nouveauMotDePasse, 12);
 
-    if (isMysql()) {
-      await mysqlUserRepository.updateUserPassword(user.id, hashedPassword);
-      // Compte léger (créé au paiement d'un contact) : choisir un mot de passe l'active
-      if (user.compteLeger) await mysqlUserRepository.activateLightUser(user.id);
-    } else {
-      user.motDePasse = hashedPassword;
-      user.otp = null;
-      user.otpExpire = null;
-      await user.save();
-    }
+    await mysqlUserRepository.updateUserPassword(user.id, hashedPassword);
+    // Compte léger (créé au paiement d'un contact) : choisir un mot de passe l'active
+    if (user.compteLeger) await mysqlUserRepository.activateLightUser(user.id);
 
     return res.json({ success: true, message: 'Mot de passe mis à jour avec succès !' });
   } catch (error) {
@@ -492,46 +449,42 @@ router.post('/inscription-consommateur', otpRateLimit, async (req, res) => {
   }
 
   try {
-    if (isMysql()) {
-      // Un compte jamais validé (inscription abandonnée) est repris au lieu de bloquer l'e-mail
-      const target = await resolveRegistrationTarget(email, contact);
-      if (target.conflict) return res.status(409).json({ message: target.conflict });
+    // Un compte jamais validé (inscription abandonnée) est repris au lieu de bloquer l'e-mail
+    const target = await resolveRegistrationTarget(email, contact);
+    if (target.conflict) return res.status(409).json({ message: target.conflict });
 
-      const hashedPassword = await bcrypt.hash(motDePasse, 12);
-      const data = { nom, email, motDePasse: hashedPassword, contact, role: 'consommateur', isVerified: false };
-      let user;
-      if (target.reusable && await mysqlUserRepository.reclaimUnverifiedUser(target.reusable.id, data)) {
-        user = await mysqlUserRepository.findUserById(target.reusable.id);
-      } else if (target.reusable) {
-        return res.status(409).json({ message: 'Email déjà utilisé.' }); // compte devenu actif entre-temps
-      } else {
-        user = await mysqlUserRepository.createUser(data);
-      }
-
-      const otp = generateOtp();
-      const otpExpire = new Date(Date.now() + 10 * 60 * 1000);
-      await mysqlUserRepository.updateUserOtp(user.id, otp, otpExpire);
-
-      // Envoyer OTP via WhatsApp + Email + sauvegarde in-app
-      const otpDelivery = await sendOtpSafely(
-        notificationService,
-        user.id,
-        contact,
-        user.email,
-        otp,
-        { expiryMinutes: 10 }
-      );
-
-      return res.status(201).json({
-        success: true,
-        pendingVerification: true,
-        message: registrationMessage(otpDelivery),
-        otpDelivery,
-        telephone: contact,
-      });
+    const hashedPassword = await bcrypt.hash(motDePasse, 12);
+    const data = { nom, email, motDePasse: hashedPassword, contact, role: 'consommateur', isVerified: false };
+    let user;
+    if (target.reusable && await mysqlUserRepository.reclaimUnverifiedUser(target.reusable.id, data)) {
+      user = await mysqlUserRepository.findUserById(target.reusable.id);
+    } else if (target.reusable) {
+      return res.status(409).json({ message: 'Email déjà utilisé.' }); // compte devenu actif entre-temps
+    } else {
+      user = await mysqlUserRepository.createUser(data);
     }
 
-    return res.status(400).json({ message: 'Fonctionnalité non disponible.' });
+    const otp = generateOtp();
+    const otpExpire = new Date(Date.now() + 10 * 60 * 1000);
+    await mysqlUserRepository.updateUserOtp(user.id, otp, otpExpire);
+
+    // Envoyer OTP via WhatsApp + Email + sauvegarde in-app
+    const otpDelivery = await sendOtpSafely(
+      notificationService,
+      user.id,
+      contact,
+      user.email,
+      otp,
+      { expiryMinutes: 10 }
+    );
+
+    return res.status(201).json({
+      success: true,
+      pendingVerification: true,
+      message: registrationMessage(otpDelivery),
+      otpDelivery,
+      telephone: contact,
+    });
   } catch (err) {
     console.error('[Inscription consommateur]', err);
     return res.status(500).json({ message: 'Erreur serveur.' });

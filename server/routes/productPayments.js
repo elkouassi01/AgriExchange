@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const { randomUUID } = require('crypto');
-const { isMysql } = require('../utils/authHelpers');
 const mysqlPaymentRepository = require('../repositories/mysqlPaymentRepository');
 const mysqlProductRepository = require('../repositories/mysqlProductRepository');
 const mysqlContactRequestRepository = require('../repositories/mysqlContactRequestRepository');
@@ -39,7 +38,7 @@ router.post('/webhook', async (req, res) => {
     const verifyResult = await paymentService.checkPayment(providerId, txId);
     const isAccepted = verifyResult.accepted;
 
-    if (isAccepted && isMysql()) {
+    if (isAccepted) {
       await mysqlPaymentRepository.markAsPaid(txId);
       // Ouvre la conversation même si l'acheteur ne revient jamais sur la page (pas de doublon avec /check)
       openContactFromPayment(txId).catch((e) => console.error('[ProductPayment] Ouverture contact (webhook) :', e.message));
@@ -58,14 +57,12 @@ router.post('/:productId/initiate', async (req, res) => {
   try {
     const decoded = optionalAuth(req);
 
-    if (isMysql()) {
-      const product = await mysqlProductRepository.findProductById(productId);
-      if (!product) {
-        return res.status(404).json({ success: false, message: 'Denrée introuvable' });
-      }
-      if (decoded?.id && decoded.id === product.sellerId) {
-        return res.status(400).json({ success: false, message: 'Vous ne pouvez pas débloquer votre propre denrée.' });
-      }
+    const product = await mysqlProductRepository.findProductById(productId);
+    if (!product) {
+      return res.status(404).json({ success: false, message: 'Denrée introuvable' });
+    }
+    if (decoded?.id && decoded.id === product.sellerId) {
+      return res.status(400).json({ success: false, message: 'Vous ne pouvez pas débloquer votre propre denrée.' });
     }
 
     // Un visiteur sans compte est mis en relation via WhatsApp : son numéro est indispensable
@@ -100,15 +97,13 @@ router.post('/:productId/initiate', async (req, res) => {
 
     if (result.paymentUrl) {
       await paymentTransactions.record(transactionId, providerId);
-      if (isMysql()) {
-        await mysqlPaymentRepository.createPendingPayment(transactionId, productId, {
-          amount,
-          buyerPhone: req.body.customer_phone || null,
-          buyerEmail: req.body.customer_email || null,
-          buyerUserId: decoded?.id || null,
-          buyerName: req.body.customer_name ? String(req.body.customer_name).slice(0, 100) : null,
-        });
-      }
+      await mysqlPaymentRepository.createPendingPayment(transactionId, productId, {
+        amount,
+        buyerPhone: req.body.customer_phone || null,
+        buyerEmail: req.body.customer_email || null,
+        buyerUserId: decoded?.id || null,
+        buyerName: req.body.customer_name ? String(req.body.customer_name).slice(0, 100) : null,
+      });
       return res.json({
         success: true,
         payment_url: result.paymentUrl,
@@ -139,10 +134,6 @@ router.get('/:productId/check', async (req, res) => {
   }
 
   try {
-    if (!isMysql()) {
-      return res.status(400).json({ success: false, message: 'Fonctionnalité non disponible' });
-    }
-
     const product = await mysqlProductRepository.findProductById(productId);
     if (!product) {
       return res.status(404).json({ success: false, message: 'Denrée introuvable' });

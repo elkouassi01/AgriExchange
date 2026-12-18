@@ -16,7 +16,6 @@ if (process.env.NODE_ENV === 'production' && process.env.JWT_SECRET === 'CHANGE_
 const express = require('express');
 const http = require('http');
 const { Server: SocketIOServer } = require('socket.io');
-const mongoose = require('mongoose');
 const cors = require('cors');
 const path = require('path');
 const helmet = require('helmet');
@@ -34,7 +33,6 @@ const errorHandler = require('./middlewares/errorHandler');
 
 const authRoutes = require('./routes/auth');
 const productsRoutes = require('./routes/products');
-const contactRoutes = require('./routes/contact');
 const adminRoutes = require('./routes/adminRoutes');
 const cinetpayNotifyRoutes = require('./routes/cinetpayNotify');
 const chatRoutes = require('./routes/chatRoutes');
@@ -58,8 +56,6 @@ const PORT = process.env.PORT || 5000;
 // En production, HOST=127.0.0.1 : seul Apache (reverse proxy) joint l'API. Exposée en direct,
 // elle accepterait un X-Forwarded-For forgé (trust proxy) et le rate limiting serait contournable.
 const HOST = process.env.HOST || undefined;
-const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI;
-const DATABASE_PROVIDER = (process.env.DATABASE_PROVIDER || 'mysql').toLowerCase();
 
 const getCorsOrigins = () => {
   const origins = [];
@@ -140,62 +136,6 @@ const limiter = rateLimit({
 
 app.use('/api/', limiter);
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-const explainMongoError = (message) => {
-  if (message.includes('querySrv')) {
-    return 'DNS lookup failed for MongoDB Atlas. Try again, change DNS to 8.8.8.8 or 1.1.1.1, and verify Atlas network access.';
-  }
-
-  if (message.includes('Authentication failed')) {
-    return 'MongoDB credentials look invalid. Recheck the username, password, and database user permissions in Atlas.';
-  }
-
-  if (message.includes('ECONNREFUSED') || message.includes('ETIMEDOUT')) {
-    return 'Network access to MongoDB Atlas failed. Check your internet connection and Atlas IP allowlist.';
-  }
-
-  return null;
-};
-
-const connectToMongo = async () => {
-  if (!MONGO_URI) {
-    throw new Error('Missing MONGO_URI or MONGODB_URI in .env');
-  }
-
-  const maxAttempts = process.env.NODE_ENV === 'production' ? 3 : 5;
-
-  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-    try {
-      await mongoose.connect(MONGO_URI, {
-        serverSelectionTimeoutMS: 10000,
-      });
-      console.log('MongoDB Atlas connected');
-      return;
-    } catch (err) {
-      const hint = explainMongoError(err.message);
-      console.error(`MongoDB connection error (${attempt}/${maxAttempts}): ${err.message}`);
-      if (hint) {
-        console.error(`Hint: ${hint}`);
-      }
-
-      // En mode développement, si la connexion échoue, on logue un avertissement mais continue
-      // pour permettre de tester l'architecture PostgreSQL qui est la cible de la migration
-      if (attempt === maxAttempts) {
-        if (process.env.NODE_ENV !== 'production') {
-          console.warn('MongoDB non disponible - Démarrage en mode dégradé (PostgreSQL ready)');
-          // On ne throw pas pour permettre au serveur de démarrer
-          return;
-        } else {
-          throw err;
-        }
-      }
-
-      await wait(3000);
-    }
-  }
-};
-
 const connectToMysql = async () => {
   await testMysqlConnection();
   console.log('MySQL connected');
@@ -221,25 +161,11 @@ const connectToMysql = async () => {
 };
 
 const connectToDatabase = async () => {
-  if (DATABASE_PROVIDER === 'mysql') {
-    try {
-      await connectToMysql();
-    } catch (err) {
-      console.warn(`MySQL indisponible: ${err.message}`);
-    }
-    return;
+  try {
+    await connectToMysql();
+  } catch (err) {
+    console.warn(`MySQL indisponible: ${err.message}`);
   }
-
-  if (DATABASE_PROVIDER === 'mongo') {
-    try {
-      await connectToMongo();
-    } catch (err) {
-      console.warn(`MongoDB indisponible: ${err.message}`);
-    }
-    return;
-  }
-
-  console.warn(`DATABASE_PROVIDER inconnu: ${DATABASE_PROVIDER}`);
 };
 
 app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
@@ -255,7 +181,6 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/inscription-gratuite', inscriptionGratuiteRoutes);
 app.use('/api/v1/products', productsRoutes);
-app.use('/api/v1/contact', contactRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/cinetpay-notify', cinetpayNotifyRoutes);
 app.use('/api/v1/paiement', paiementRoutes);
@@ -273,7 +198,7 @@ app.use('/api/v1/notifications', notificationsRoutes);
 app.get('/api/v1/health', (req, res) => {
   res.status(200).json({
       status: 'OK',
-      databaseProvider: DATABASE_PROVIDER,
+      databaseProvider: 'mysql',
       env: process.env.NODE_ENV || 'development',
       timestamp: new Date().toISOString(),
     corsOrigins: getCorsOrigins(),
@@ -386,7 +311,7 @@ const startServer = async () => {
     server = httpServer.listen(PORT, HOST, () => {
       const mode = process.env.NODE_ENV === 'production' ? 'production' : 'development';
       console.log(`Server listening on ${HOST || 'all interfaces'}:${PORT} (${mode})`);
-      console.log(`Database provider: ${DATABASE_PROVIDER}`);
+      console.log('Database provider: mysql');
       console.log(`Allowed CORS origins: ${getCorsOrigins().join(', ')}`);
       console.log(`Cloudinary cloud: ${process.env.CLD_CLOUD || 'not configured'}`);
 
@@ -395,14 +320,12 @@ const startServer = async () => {
       startBackgroundJobs({ whatsappEnabled: process.env.WHATSAPP_ENABLED !== 'false' });
 
       // Cron : expirer les sponsorisations payantes + rappel de renouvellement, toutes les heures
-      if (process.env.DATABASE_PROVIDER !== 'mongo') {
-        setInterval(() => {
-          sponsoredRepo.expireOldSponsorships();
-          remindExpiringSponsorships();
-        }, 60 * 60 * 1000); // toutes les heures
-        sponsoredRepo.expireOldSponsorships(); // run immédiatement au démarrage
+      setInterval(() => {
+        sponsoredRepo.expireOldSponsorships();
         remindExpiringSponsorships();
-      }
+      }, 60 * 60 * 1000); // toutes les heures
+      sponsoredRepo.expireOldSponsorships(); // run immédiatement au démarrage
+      remindExpiringSponsorships();
     });
   } catch (err) {
     console.error(`Server startup failed: ${err.message}`);

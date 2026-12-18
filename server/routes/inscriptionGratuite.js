@@ -1,10 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const User = require('../models/User');
-const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const mysqlUserRepository = require('../repositories/mysqlUserRepository');
-const { isMysql } = require('../utils/authHelpers');
 const { isValidPassword, PASSWORD_TOO_SHORT_MESSAGE } = require('../utils/passwordPolicy');
 const { resolveRegistrationTarget } = require('../utils/registrationHelpers');
 const notificationService = require('../utils/notificationService');
@@ -34,125 +31,72 @@ router.post('/', async (req, res) => {
     const formule = VALID_FORMULES.includes(rawFormule) ? rawFormule : 'BLEU';
     const durationMonths = FORMULE_DURATIONS_MONTHS[formule];
 
-    if (isMysql()) {
-      // Un compte jamais validé (inscription abandonnée) est repris au lieu de bloquer l'e-mail
-      const target = await resolveRegistrationTarget(email, contact);
-      if (target.conflict) {
-        return res.status(409).json({ message: target.conflict });
-      }
-
-      const hashedPassword = await bcrypt.hash(motDePasse, 12);
-
-      const data = {
-        nom,
-        email,
-        motDePasse: hashedPassword,
-        contact,
-        role: 'agriculteur',
-        fermeNom,
-        localisation,
-        typeExploitation,
-        surface: surface || null,
-        description: description || null,
-        isVerified: false,
-      };
-      let user;
-      if (target.reusable) {
-        if (!(await mysqlUserRepository.reclaimUnverifiedUser(target.reusable.id, data))) {
-          return res.status(409).json({ message: 'Email déjà utilisé.' }); // compte devenu actif entre-temps
-        }
-        user = await mysqlUserRepository.findUserById(target.reusable.id);
-      } else {
-        user = await mysqlUserRepository.createUser(data);
-      }
-
-      const dateDebut = new Date();
-      const dateFin = new Date();
-      dateFin.setMonth(dateFin.getMonth() + durationMonths);
-
-      await mysqlUserRepository.updateUserSubscription(user.id, {
-        formule,
-        dateDebut,
-        dateFin,
-        montant: 0,
-        statut: 'actif',
-      });
-
-      const otp = generateOtp();
-      const otpExpire = new Date(Date.now() + 10 * 60 * 1000);
-      await mysqlUserRepository.updateUserOtp(user.id, otp, otpExpire);
-
-      // Envoyer OTP via WhatsApp + Email + sauvegarde in-app
-      const otpDelivery = await sendOtpSafely(
-        notificationService,
-        user.id,
-        contact,
-        user.email,
-        otp,
-        { expiryMinutes: 10, userName: user.nom }
-      );
-
-      return res.status(201).json({
-        success: true,
-        pendingVerification: true,
-        message: registrationMessage(otpDelivery),
-        otpDelivery,
-        telephone: contact,
-      });
+    // Un compte jamais validé (inscription abandonnée) est repris au lieu de bloquer l'e-mail
+    const target = await resolveRegistrationTarget(email, contact);
+    if (target.conflict) {
+      return res.status(409).json({ message: target.conflict });
     }
 
-    // MongoDB path
-    const emailExists = await User.findOne({ email });
-    if (emailExists) {
-      return res.status(409).json({ message: 'Email déjà utilisé.' });
-    }
+    const hashedPassword = await bcrypt.hash(motDePasse, 12);
 
-    const contactExists = await User.findOne({ contact });
-    if (contactExists) {
-      return res.status(409).json({ message: 'Contact déjà utilisé.' });
+    const data = {
+      nom,
+      email,
+      motDePasse: hashedPassword,
+      contact,
+      role: 'agriculteur',
+      fermeNom,
+      localisation,
+      typeExploitation,
+      surface: surface || null,
+      description: description || null,
+      isVerified: false,
+    };
+    let user;
+    if (target.reusable) {
+      if (!(await mysqlUserRepository.reclaimUnverifiedUser(target.reusable.id, data))) {
+        return res.status(409).json({ message: 'Email déjà utilisé.' }); // compte devenu actif entre-temps
+      }
+      user = await mysqlUserRepository.findUserById(target.reusable.id);
+    } else {
+      user = await mysqlUserRepository.createUser(data);
     }
 
     const dateDebut = new Date();
     const dateFin = new Date();
     dateFin.setMonth(dateFin.getMonth() + durationMonths);
 
-    const nouvelUtilisateur = new User({
-      nom,
-      email,
-      motDePasse,
-      contact,
-      role: 'agriculteur',
-      fermeNom,
-      localisation,
-      typeExploitation,
-      description: description || '',
-      status: 'active',
+    await mysqlUserRepository.updateUserSubscription(user.id, {
+      formule,
+      dateDebut,
+      dateFin,
+      montant: 0,
+      statut: 'actif',
     });
 
-    await nouvelUtilisateur.save();
+    const otp = generateOtp();
+    const otpExpire = new Date(Date.now() + 10 * 60 * 1000);
+    await mysqlUserRepository.updateUserOtp(user.id, otp, otpExpire);
 
-    const token = jwt.sign(
-      { id: nouvelUtilisateur._id, role: 'agriculteur', email: nouvelUtilisateur.email },
-      process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRE || '1h' }
+    // Envoyer OTP via WhatsApp + Email + sauvegarde in-app
+    const otpDelivery = await sendOtpSafely(
+      notificationService,
+      user.id,
+      contact,
+      user.email,
+      otp,
+      { expiryMinutes: 10, userName: user.nom }
     );
 
     return res.status(201).json({
       success: true,
-      message: 'Inscription gratuite réussie !',
-      data: {
-        id: nouvelUtilisateur._id,
-        nom: nouvelUtilisateur.nom,
-        email: nouvelUtilisateur.email,
-      },
-      token,
+      pendingVerification: true,
+      message: registrationMessage(otpDelivery),
+      otpDelivery,
+      telephone: contact,
     });
   } catch (err) {
     console.error('Erreur inscription gratuite:', err);
-    if (err.name === 'ValidationError') {
-      const messages = Object.values(err.errors).map((val) => val.message);
-      return res.status(400).json({ message: messages.join(', ') });
-    }
     res.status(500).json({ message: 'Erreur interne du serveur' });
   }
 });

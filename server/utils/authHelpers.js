@@ -1,8 +1,3 @@
-const DATABASE_PROVIDER = (process.env.DATABASE_PROVIDER || 'mysql').toLowerCase();
-
-const isMysql = () => DATABASE_PROVIDER === 'mysql';
-const isPostgres = () => DATABASE_PROVIDER === 'postgres';
-
 const subscriptionQuotas = {
   BLEU: 1,
   GOLD: 5,
@@ -31,9 +26,6 @@ const sanitizeUser = (user) => {
 };
 
 module.exports = {
-  DATABASE_PROVIDER,
-  isMysql,
-  isPostgres,
   sanitizeUser,
   subscriptionQuotas,
 };

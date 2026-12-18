@@ -1,7 +1,5 @@
 const mysqlMessageRepository = require('../repositories/mysqlMessageRepository');
 const mysqlUserRepository = require('../repositories/mysqlUserRepository');
-const { isMysql } = require('../utils/authHelpers');
-const Message = require('../models/Message');
 const { sendPushToUser } = require('../utils/pushNotificationService');
 const chatService = require('../services/chatService');
 
@@ -23,15 +21,8 @@ exports.envoyerMessage = async (req, res) => {
       texte,
     };
 
-    // MySQL : via le service de messagerie (émission socket + relais WhatsApp des contacts payés)
-    const message = isMysql()
-      ? await chatService.send(payload)
-      : await Message.create({
-          produitId: produitId || null,
-          sender: senderId,
-          receiver: receiverId,
-          texte,
-        });
+    // Via le service de messagerie (émission socket + relais WhatsApp des contacts payés)
+    const message = await chatService.send(payload);
 
     mysqlUserRepository.findUserById(senderId).then((sender) => {
       sendPushToUser(receiverId, {
@@ -53,15 +44,7 @@ exports.lireMessages = async (req, res) => {
     const { produitId, autreUserId } = req.params;
     const userId = req.user.id || req.user._id;
 
-    const messages = isMysql()
-      ? await mysqlMessageRepository.getMessages(produitId, userId, autreUserId)
-      : await Message.find({
-          produitId,
-          $or: [
-            { sender: userId, receiver: autreUserId },
-            { sender: autreUserId, receiver: userId }
-          ]
-        }).sort({ date: 1 });
+    const messages = await mysqlMessageRepository.getMessages(produitId, userId, autreUserId);
 
     return res.json({ success: true, messages });
   } catch (error) {

@@ -1,7 +1,5 @@
 const jwt = require('jsonwebtoken');
-const User = require('../models/User');
 const mysqlUserRepository = require('../repositories/mysqlUserRepository');
-const { isMysql } = require('../utils/authHelpers');
 
 const TOKEN_EXPIRATION = process.env.JWT_EXPIRE || '7d';
 const REFRESH_EXPIRATION = process.env.REFRESH_EXPIRE || '30d';
@@ -40,9 +38,7 @@ const protect = async (req, res, next) => {
     }
 
     // 3. Utilisateur
-    const user = isMysql()
-      ? await mysqlUserRepository.findUserById(decoded.id)
-      : await User.findById(decoded.id).select('-motDePasse');
+    const user = await mysqlUserRepository.findUserById(decoded.id);
     if (!user) {
       return res.status(401).json({
         success: false,
