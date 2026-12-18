@@ -121,7 +121,6 @@ The VPS was reinstalled in Dec 2026; the old IP `31.207.37.95` and the old Nginx
   - `ufw` is active, default deny incoming: SSH (rate-limited), web, ISPConfig 8080/8081, mail, FTP 21 + passive 40110-40210, DNS 53. Before changing rules, schedule a rollback (`systemd-run --on-active=300 /usr/sbin/ufw --force disable`) and cancel it only after a fresh SSH login works. fail2ban (nftables) is active
 
 ### Still to do (as of 2026-12-17)
-- CinetPay: whitelist `185.98.128.20`, enter production credentials in the admin UI
 - Brevo: authenticate `vivrimarket.net` (SPF/DKIM) and change `EMAIL_FROM` (still `noreply@vivrimarket.com`) — until then password-reset e-mails may not be delivered
 - SSH: change the root password; consider `PasswordAuthentication no` (key login works; fail2ban had banned 140 IPs by 2026-12-17)
 
