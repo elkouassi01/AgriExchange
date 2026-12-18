@@ -143,7 +143,7 @@ const sendOTPNotification = async (userId, phone, email, otp, options = {}) => {
     try {
       const whatsappNumber = formatPhoneForWhatsApp(phone);
       if (whatsappNumber && (await isWhatsAppReady())) {
-        const message = `*AgriExchange*\n\nBonjour ${userName},\nVotre code de vérification est : *${otp}*\n\nNe partagez jamais ce code.\nValide pendant ${expiryMinutes} minutes.`;
+        const message = `*VivriMarket*\n\nBonjour ${userName},\nVotre code de vérification est : *${otp}*\n\nNe partagez jamais ce code.\nValide pendant ${expiryMinutes} minutes.`;
         const sent = await sendWhatsApp(whatsappNumber, message);
         if (sent && sent.success) {
           results.whatsapp.success = true;

@@ -54,10 +54,13 @@ const createTransport = () => {
   }
 };
 
+// Nom affiché comme expéditeur de tous les e-mails
+const SENDER_NAME = 'VivriMarket';
+
 // Template email OTP
 const getOTPTemplate = (otp, userNom, expiryMinutes = 10) => {
   return {
-    subject: `Code de vérification AgriExchange - ${otp}`,
+    subject: `Code de vérification VivriMarket - ${otp}`,
     html: `
       <!DOCTYPE html>
       <html>
@@ -77,7 +80,7 @@ const getOTPTemplate = (otp, userNom, expiryMinutes = 10) => {
         <body>
           <div class="container">
             <div class="header">
-              <div class="logo">AgriExchange</div>
+              <div class="logo">VivriMarket</div>
               <div>Vérification de votre compte</div>
             </div>
             
@@ -90,18 +93,18 @@ const getOTPTemplate = (otp, userNom, expiryMinutes = 10) => {
             </div>
             
             <p><strong>Ne partagez jamais ce code avec personne.</strong></p>
-            <p>Si vous n'avez pas demandé ce code,ignorez cet email.</p>
+            <p>Si vous n'avez pas demandé ce code, ignorez cet email.</p>
             
             <div class="footer">
-              <p>Cet email a été envoyé à votre demande depuis AgriExchange.</p>
-              <p>© ${new Date().getFullYear()} AgriExchange - Tous droits réservés.</p>
+              <p>Cet email a été envoyé à votre demande depuis VivriMarket.</p>
+              <p>© ${new Date().getFullYear()} VivriMarket - Tous droits réservés.</p>
             </div>
           </div>
         </body>
       </html>
     `,
     text: `
-      Code de vérification AgriExchange
+      Code de vérification VivriMarket
 
       Bonjour ${userNom},
 
@@ -113,7 +116,7 @@ const getOTPTemplate = (otp, userNom, expiryMinutes = 10) => {
       Si vous n'avez pas demandé ce code, ignorez cet email.
 
       —
-      AgriExchange
+      VivriMarket
     `,
   };
 };
@@ -139,11 +142,11 @@ const getGenericTemplate = (subject, htmlContent, textContent) => {
         <body>
           <div class="container">
             <div class="header">
-              <div class="logo">AgriExchange</div>
+              <div class="logo">VivriMarket</div>
             </div>
             <div class="content">${htmlContent}</div>
             <div class="footer">
-              <p>© ${new Date().getFullYear()} AgriExchange</p>
+              <p>© ${new Date().getFullYear()} VivriMarket</p>
             </div>
           </div>
         </body>
@@ -183,8 +186,8 @@ const sendEmail = async (to, template) => {
   try {
     const info = await transporter.sendMail({
       from: {
-        name: 'AgriExchange',
-        address: process.env.EMAIL_FROM || 'noreply@agriexchange.com',
+        name: SENDER_NAME,
+        address: process.env.EMAIL_FROM || 'noreply@vivrimarket.net',
       },
       to,
       ...template,
@@ -209,6 +212,9 @@ const sendGeneric = async (to, subject, html, text) => {
 };
 
 module.exports = {
+  SENDER_NAME,
+  getOTPTemplate,
+  getGenericTemplate,
   initializeEmail,
   sendEmail,
   sendOTP,
