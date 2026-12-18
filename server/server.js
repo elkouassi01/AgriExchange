@@ -42,7 +42,6 @@ const paiementRoutes = require('./routes/paiement');
 const inscriptionGratuiteRoutes = require('./routes/inscriptionGratuite');
 const productPaymentsRoutes = require('./routes/productPayments');
 const contactRequestsRoutes = require('./routes/contactRequests');
-const { startContactRequestCron } = require('./routes/contactRequests');
 const sponsoredRepo = require('./repositories/mysqlSponsoredRepository');
 const notificationService = require('./utils/notificationService');
 const reviewsRoutes = require('./routes/reviews');
@@ -51,8 +50,7 @@ const categoriesRoutes = require('./routes/categoriesRoutes');
 const mapRoutes = require('./routes/mapRoutes');
 const countriesRoutes = require('./routes/countries');
 const notificationsRoutes = require('./routes/notifications');
-const { getClient: initWhatsApp } = require('./utils/whatsappClient');
-const { startWhatsAppWatchdog } = require('./utils/whatsappWatchdog');
+const { startBackgroundJobs } = require('./utils/startupJobs');
 
 const app = express();
 const httpServer = http.createServer(app);
@@ -393,13 +391,8 @@ const startServer = async () => {
       console.log(`Cloudinary cloud: ${process.env.CLD_CLOUD || 'not configured'}`);
 
       // WhatsApp + cron (ne bloque pas le démarrage)
-      if (process.env.WHATSAPP_ENABLED !== 'false') {
-        initWhatsApp();
-        // Relance le processus si WhatsApp reste bloqué (ni prêt ni QR) — voir whatsappWatchdog.js
-        const { isWhatsAppReady, hasPendingQr } = require('./utils/whatsappClient');
-        startWhatsAppWatchdog({ getState: () => ({ ready: isWhatsAppReady(), qr: hasPendingQr() }) });
-        startContactRequestCron();
-      }
+      // WhatsApp (+ surveillance) si activé ; échéances des contacts payés dans tous les cas
+      startBackgroundJobs({ whatsappEnabled: process.env.WHATSAPP_ENABLED !== 'false' });
 
       // Cron : expirer les sponsorisations payantes + rappel de renouvellement, toutes les heures
       if (process.env.DATABASE_PROVIDER !== 'mongo') {
