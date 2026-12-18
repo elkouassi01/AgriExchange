@@ -8,6 +8,7 @@ const sponsoredRepo = require('../repositories/mysqlSponsoredRepository');
 const mysqlUserRepository = require('../repositories/mysqlUserRepository');
 const notificationService = require('../utils/notificationService');
 const { sendPushToUser } = require('../utils/pushNotificationService');
+const { addImagesToProduct } = require('../services/productImages');
 
 // Seuil sous lequel on prévient le vendeur que son stock s'épuise — 0 est déjà
 // "épuisé" (autre situation), on vise le nudge juste avant.
@@ -560,45 +561,20 @@ router.delete('/:id', protect, authorize(['agriculteur', 'farmer']), async (req,
   }
 });
 
-// Helper : traite un buffer image → Cloudinary
-const uploadImageBuffer = async (buffer) => {
-  const processed = await sharp(buffer)
-    .resize(1200, 1200, { fit: 'inside', withoutEnlargement: true })
-    .jpeg({ quality: 85 })
-    .toBuffer();
-
-  return new Promise((resolve, reject) => {
-    cloudinary.uploader
-      .upload_stream({ folder: 'farm_products' }, (err, result) => {
-        if (err) return reject(err);
-        resolve(result.secure_url);
-      })
-      .end(processed);
-  });
-};
-
-// POST /products/:id/images — ajoute des photos à la galerie d'un produit
+// POST /products/:id/images — ajoute des photos à la galerie d'une denrée (son vendeur uniquement)
 router.post(
   '/:id/images',
   protect,
   authorize(['agriculteur', 'farmer']),
   upload.array('images', 4),
   async (req, res) => {
-    const files = req.files || [];
-    if (files.length === 0) {
-      return res.status(400).json({ success: false, message: 'Aucune image fournie' });
-    }
-
     try {
-      const uploadedUrls = [];
-      for (const file of files) {
-        const url = await uploadImageBuffer(file.buffer);
-        uploadedUrls.push(url);
-      }
-
-      await mysqlProductRepository.addProductImages(req.params.id, uploadedUrls);
-
-      return res.json({ success: true, images: uploadedUrls });
+      const { status, body } = await addImagesToProduct({
+        productId: req.params.id,
+        sellerId: req.user.id || req.user._id,
+        files: req.files || [],
+      });
+      return res.status(status).json(body);
     } catch (err) {
       console.error('[product images upload]', err);
       return res.status(500).json({ success: false, message: "Erreur lors de l'upload des images" });

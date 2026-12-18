@@ -351,6 +351,13 @@ const deleteProduct = async (id, sellerId) => {
   return result.affectedRows > 0;
 };
 
+const isProductOwnedBy = async (productId, sellerId) => {
+  if (!productId || !sellerId) return false;
+  const pool = getMysqlPool();
+  const [rows] = await pool.query('SELECT 1 FROM products WHERE id = ? AND seller_id = ? LIMIT 1', [productId, sellerId]);
+  return rows.length > 0;
+};
+
 const addProductImages = async (productId, urls) => {
   const pool = getMysqlPool();
   for (const url of urls) {
@@ -532,6 +539,7 @@ module.exports = {
   listProducts,
   parseArrayParam,
   updateProduct,
+  isProductOwnedBy,
   addProductImages,
   deleteProductImage,
   getSellerStats,
