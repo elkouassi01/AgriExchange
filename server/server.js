@@ -335,17 +335,25 @@ const startServer = async () => {
 
 startServer();
 
-process.on('SIGTERM', () => {
-  console.log('Stopping server...');
-  if (!server) {
-    process.exit(0);
+// Arrêt (PM2 envoie SIGINT, systemd/docker SIGTERM) : fermer le Chrome de WhatsApp avant de
+// sortir, sinon il verrouille la session et le prochain démarrage de WhatsApp reste bloqué.
+// PM2 tue le processus 1,6 s après la demande : shutdownWhatsApp ne prend jamais plus de ~1,2 s.
+let stopping = false;
+const gracefulStop = async (signal) => {
+  if (stopping) return;
+  stopping = true;
+  console.log(`Stopping server (${signal})...`);
+  if (server) server.close();
+  try {
+    const result = await require('./utils/whatsappClient').shutdownWhatsApp();
+    console.log(`WhatsApp fermé (${result})`);
+  } catch (err) {
+    console.error('Fermeture WhatsApp :', err.message);
   }
-
-  server.close(() => {
-    console.log('Server stopped cleanly');
-    process.exit(0);
-  });
-});
+  process.exit(0);
+};
+process.on('SIGINT', () => gracefulStop('SIGINT'));
+process.on('SIGTERM', () => gracefulStop('SIGTERM'));
 
 process.on('unhandledRejection', (err) => {
   console.error('Unhandled rejection:', err);

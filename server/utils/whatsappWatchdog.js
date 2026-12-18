@@ -57,12 +57,15 @@ const fileStore = (file = path.join(os.tmpdir(), 'vivrimarket-whatsapp-watchdog.
 });
 
 // Branché par server.js quand WhatsApp est activé
-const startWhatsAppWatchdog = ({ getState, intervalMs = 60 * 1000 }) => {
+const startWhatsAppWatchdog = ({ getState, shutdown = async () => {}, intervalMs = 60 * 1000 }) => {
   const watchdog = createWatchdog({
     getState,
     store: fileStore(),
-    // Code de sortie ≠ 0 : PM2 relance l'application
-    restart: () => setTimeout(() => process.exit(1), 500),
+    // Fermer Chrome proprement d'abord (sinon il verrouille la session au redémarrage),
+    // puis code de sortie ≠ 0 : PM2 relance l'application
+    restart: () => {
+      shutdown().catch(() => {}).finally(() => process.exit(1));
+    },
   });
   const timer = setInterval(watchdog.check, intervalMs);
   timer.unref();

@@ -9,6 +9,7 @@ const defaultDeps = () => {
     // Relance le processus si WhatsApp reste bloqué (ni prêt ni QR) — voir whatsappWatchdog.js
     startWhatsAppWatchdog: () => require('./whatsappWatchdog').startWhatsAppWatchdog({
       getState: () => ({ ready: whatsapp.isWhatsAppReady(), qr: whatsapp.hasPendingQr() }),
+      shutdown: whatsapp.shutdownWhatsApp,
     }),
     startContactRequestCron: require('../routes/contactRequests').startContactRequestCron,
   };

@@ -1,6 +1,7 @@
 const { Client, LocalAuth } = require('whatsapp-web.js');
 const qrcodeTerminal = require('qrcode-terminal');
 const qrcode = require('qrcode');
+const { cleanupStaleBrowser, shutdownWithTimeout, defaultSessionDir } = require('./whatsappLifecycle');
 
 let client = null;
 let isReady = false;
@@ -57,11 +58,27 @@ const getClient = () => {
 
   attachListeners(client);
 
-  client.initialize().catch((err) => {
-    console.error('WhatsApp init error:', err.message);
-  });
+  // Un Chrome laissé par un arrêt précédent verrouille la session : on le nettoie d'abord
+  const starting = client;
+  cleanupStaleBrowser({ sessionDir: defaultSessionDir() })
+    .then(() => starting.initialize())
+    .catch((err) => {
+      console.error('WhatsApp init error:', err.message);
+    });
 
   return client;
+};
+
+// Arrêt de l'API (PM2, déploiement, surveillance) : fermer Chrome proprement et vite,
+// puis arrêter ce qui traînerait encore, pour que le prochain démarrage ne bloque pas.
+const shutdownWhatsApp = async () => {
+  const closing = client;
+  client = null;
+  isReady = false;
+  lastQr = null;
+  const result = await shutdownWithTimeout({ destroy: closing ? () => closing.destroy() : null });
+  await cleanupStaleBrowser({ sessionDir: defaultSessionDir() });
+  return result;
 };
 
 // Détruit la session en cours (si bloquée/déconnectée) et en redémarre une neuve,
@@ -118,4 +135,4 @@ const getPhoneForLid = async (lid) => {
   return entry && entry.pn ? entry.pn : null;
 };
 
-module.exports = { getClient, sendWhatsApp, isWhatsAppReady, hasPendingQr, reconnect, getQrImage, getPhoneForLid };
+module.exports = { getClient, sendWhatsApp, isWhatsAppReady, hasPendingQr, reconnect, getQrImage, getPhoneForLid, shutdownWhatsApp };
