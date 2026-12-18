@@ -52,6 +52,7 @@ const mapRoutes = require('./routes/mapRoutes');
 const countriesRoutes = require('./routes/countries');
 const notificationsRoutes = require('./routes/notifications');
 const { getClient: initWhatsApp } = require('./utils/whatsappClient');
+const { startWhatsAppWatchdog } = require('./utils/whatsappWatchdog');
 
 const app = express();
 const httpServer = http.createServer(app);
@@ -394,6 +395,9 @@ const startServer = async () => {
       // WhatsApp + cron (ne bloque pas le démarrage)
       if (process.env.WHATSAPP_ENABLED !== 'false') {
         initWhatsApp();
+        // Relance le processus si WhatsApp reste bloqué (ni prêt ni QR) — voir whatsappWatchdog.js
+        const { isWhatsAppReady, hasPendingQr } = require('./utils/whatsappClient');
+        startWhatsAppWatchdog({ getState: () => ({ ready: isWhatsAppReady(), qr: hasPendingQr() }) });
         startContactRequestCron();
       }
 

@@ -108,6 +108,9 @@ const sendWhatsApp = async (phone, message) => {
 
 const isWhatsAppReady = () => isReady;
 
+// Un QR attend d'être scanné : l'état est connu, c'est à un humain d'agir (pas un blocage)
+const hasPendingQr = () => lastQr !== null;
+
 // Numéro de téléphone associé à un identifiant interne WhatsApp (…@lid), ou null
 const getPhoneForLid = async (lid) => {
   if (!isReady || !client || typeof client.getContactLidAndPhone !== 'function') return null;
@@ -115,4 +118,4 @@ const getPhoneForLid = async (lid) => {
   return entry && entry.pn ? entry.pn : null;
 };
 
-module.exports = { getClient, sendWhatsApp, isWhatsAppReady, reconnect, getQrImage, getPhoneForLid };
+module.exports = { getClient, sendWhatsApp, isWhatsAppReady, hasPendingQr, reconnect, getQrImage, getPhoneForLid };
