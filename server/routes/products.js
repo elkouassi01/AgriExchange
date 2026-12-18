@@ -187,12 +187,13 @@ router.get('/', async (req, res) => {
       minPrix,
       maxPrix,
       search,
+      vendeur,
       sortBy = 'createdAt',
       sortOrder = 'desc'
     } = req.query;
 
     const result = await mysqlProductRepository.listProducts(
-      { page, limit, categorie, etat, minPrix, maxPrix, search, sortBy, sortOrder },
+      { page, limit, categorie, etat, minPrix, maxPrix, search, sortBy, sortOrder, sellerId: vendeur },
       { onlyInStock: true, onlyApproved: true }
     );
 
