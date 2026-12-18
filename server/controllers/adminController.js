@@ -46,9 +46,13 @@ const checkSslCertificate = (host = process.env.SSL_CHECK_HOST || 'vivrimarket.c
   });
 };
 
+// Ce que l'admin voit d'un utilisateur : jamais le mot de passe, ni le code OTP en cours
+// (un admin, ou quiconque obtiendrait sa session, pourrait sinon valider un compte ou
+// réinitialiser un mot de passe à la place de son titulaire).
 const sanitizeUser = (user) => {
   if (!user) return null;
-  const { motDePasse, mot_de_passe, ...rest } = user;
+  // eslint-disable-next-line no-unused-vars
+  const { motDePasse, mot_de_passe, otp, otpExpire, otp_expire, ...rest } = user;
   return rest;
 };
 
@@ -834,6 +838,7 @@ const getAuditLogs = async (req, res) => {
 };
 
 module.exports = {
+  sanitizeUser,
   getDashboardStats,
   getUsers,
   getUserById,
