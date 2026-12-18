@@ -10,6 +10,11 @@ test('« prêt » exige que le Chrome de WhatsApp soit réellement vivant', () =
   assert.equal(isClientAlive({ ready: false, browser: { isConnected: () => true } }), false);
 });
 
+test('Puppeteer récent (propriété connected, sans isConnected()) : détecté aussi', () => {
+  assert.equal(isClientAlive({ ready: true, browser: { connected: true } }), true);
+  assert.equal(isClientAlive({ ready: true, browser: { connected: false } }), false);
+});
+
 const SESSION = '/var/www/agriexchange/.wwebjs_auth/session';
 
 const fakeFs = (existing) => {

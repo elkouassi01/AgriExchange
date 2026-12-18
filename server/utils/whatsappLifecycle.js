@@ -44,8 +44,12 @@ const shutdownWithTimeout = async ({ destroy, timeoutMs = 1200 }) => {
 
 // whatsapp-web.js ne signale pas toujours la mort de son Chrome : « prêt » doit aussi
 // vérifier que le navigateur est réellement connecté (sinon la surveillance ne voit rien).
-const isClientAlive = ({ ready, browser }) =>
-  Boolean(ready && browser && typeof browser.isConnected === 'function' && browser.isConnected());
+const isClientAlive = ({ ready, browser }) => {
+  if (!ready || !browser) return false;
+  // Puppeteer ≥ 22 : propriété « connected » ; isConnected() n'existe plus que pour compatibilité
+  if (typeof browser.connected === 'boolean') return browser.connected;
+  return typeof browser.isConnected === 'function' && browser.isConnected() === true;
+};
 
 // Dossier de profil Chrome utilisé par LocalAuth({ dataPath: '.wwebjs_auth' }) (relatif au cwd de PM2)
 const defaultSessionDir = () => path.resolve('.wwebjs_auth', 'session');
