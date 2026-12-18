@@ -1,6 +1,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { cleanupStaleBrowser, shutdownWithTimeout } = require('../utils/whatsappLifecycle');
+const { cleanupStaleBrowser, shutdownWithTimeout, isClientAlive } = require('../utils/whatsappLifecycle');
+
+test('« prêt » exige que le Chrome de WhatsApp soit réellement vivant', () => {
+  assert.equal(isClientAlive({ ready: true, browser: { isConnected: () => true } }), true);
+  // Chrome mort après la connexion : plus prêt (la surveillance peut alors réagir)
+  assert.equal(isClientAlive({ ready: true, browser: { isConnected: () => false } }), false);
+  assert.equal(isClientAlive({ ready: true, browser: null }), false);
+  assert.equal(isClientAlive({ ready: false, browser: { isConnected: () => true } }), false);
+});
 
 const SESSION = '/var/www/agriexchange/.wwebjs_auth/session';
 

@@ -42,7 +42,12 @@ const shutdownWithTimeout = async ({ destroy, timeoutMs = 1200 }) => {
   return result;
 };
 
+// whatsapp-web.js ne signale pas toujours la mort de son Chrome : « prêt » doit aussi
+// vérifier que le navigateur est réellement connecté (sinon la surveillance ne voit rien).
+const isClientAlive = ({ ready, browser }) =>
+  Boolean(ready && browser && typeof browser.isConnected === 'function' && browser.isConnected());
+
 // Dossier de profil Chrome utilisé par LocalAuth({ dataPath: '.wwebjs_auth' }) (relatif au cwd de PM2)
 const defaultSessionDir = () => path.resolve('.wwebjs_auth', 'session');
 
-module.exports = { cleanupStaleBrowser, shutdownWithTimeout, defaultSessionDir };
+module.exports = { cleanupStaleBrowser, shutdownWithTimeout, isClientAlive, defaultSessionDir };

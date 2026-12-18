@@ -1,7 +1,7 @@
 const { Client, LocalAuth } = require('whatsapp-web.js');
 const qrcodeTerminal = require('qrcode-terminal');
 const qrcode = require('qrcode');
-const { cleanupStaleBrowser, shutdownWithTimeout, defaultSessionDir } = require('./whatsappLifecycle');
+const { cleanupStaleBrowser, shutdownWithTimeout, isClientAlive, defaultSessionDir } = require('./whatsappLifecycle');
 
 let client = null;
 let isReady = false;
@@ -22,6 +22,13 @@ const attachListeners = (c) => {
     isReady = true;
     lastQr = null;
     console.log('WhatsApp VivriMarket connecté');
+    // Trace la mort du navigateur : la surveillance relancera l'API au bout de 5 min
+    if (c.pupBrowser && !c.pupBrowser.__vmWatched) {
+      c.pupBrowser.__vmWatched = true;
+      c.pupBrowser.on('disconnected', () => {
+        if (client === c) console.warn('[WhatsApp] Chrome s\'est arrêté — WhatsApp hors service');
+      });
+    }
   });
 
   c.on('disconnected', (reason) => {
@@ -106,7 +113,7 @@ const sendWhatsApp = async (phone, message) => {
   const normalized = phone.replace(/\D/g, '');
   const chatId = `${normalized}@c.us`;
 
-  if (!isReady) {
+  if (!isWhatsAppReady()) {
     console.warn(`[WhatsApp] Client non prêt — message simulé vers ${phone}`);
     console.log(`[WhatsApp SIM] ${message}`);
     return { success: false, simulated: true };
@@ -123,14 +130,15 @@ const sendWhatsApp = async (phone, message) => {
   }
 };
 
-const isWhatsAppReady = () => isReady;
+// Prêt = connecté ET Chrome réellement vivant (sa mort n'est pas toujours signalée)
+const isWhatsAppReady = () => isClientAlive({ ready: isReady, browser: client && client.pupBrowser });
 
 // Un QR attend d'être scanné : l'état est connu, c'est à un humain d'agir (pas un blocage)
 const hasPendingQr = () => lastQr !== null;
 
 // Numéro de téléphone associé à un identifiant interne WhatsApp (…@lid), ou null
 const getPhoneForLid = async (lid) => {
-  if (!isReady || !client || typeof client.getContactLidAndPhone !== 'function') return null;
+  if (!isWhatsAppReady() || typeof client.getContactLidAndPhone !== 'function') return null;
   const [entry] = await client.getContactLidAndPhone([lid]);
   return entry && entry.pn ? entry.pn : null;
 };
