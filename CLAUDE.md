@@ -13,7 +13,7 @@ AgriExchange/
 ├── package.json          # Backend root — scripts run from here
 ├── server/               # Node.js + Express API (port 5000)
 │   ├── server.js         # Entry point: Express, Socket.IO, DB connect
-│   ├── config/           # mysql.js, db.js, postgres.js, upload.js
+│   ├── config/           # mysql.js, upload.js
 │   ├── routes/           # All routes under /api/v1/
 │   ├── controllers/      # Business logic
 │   ├── repositories/     # mysql*.js (active DB layer)
@@ -71,7 +71,7 @@ When building from a git worktree, don't link `node_modules` with a junction and
 ## Architecture
 
 ### Database
-`DATABASE_PROVIDER` env var controls the active DB. Currently **MySQL** in production. The repository layer (`server/repositories/mysql*.js`) abstracts all queries. On every startup, `server/utils/dbMigrations.js` runs `ALTER TABLE` to add any missing columns — new columns must be registered there instead of modifying `initMysql.js`.
+**MySQL/MariaDB only.** The legacy MongoDB and PostgreSQL code (models, `pg*` repositories, `isMysql()` branches, `DATABASE_PROVIDER`) was removed on 2026-12-18; use git history if you ever need it. The repository layer (`server/repositories/mysql*.js`) abstracts all queries. On every startup, `server/utils/dbMigrations.js` runs `ALTER TABLE` to add any missing columns — new columns must be registered there instead of modifying `initMysql.js`.
 
 ### Authentication
 Dual-token: httpOnly cookie (set by server) + JWT stored in `localStorage`. `UserContext` calls `GET /api/v1/auth/me` on startup to restore session. Axios (`axiosConfig.js`) sends `withCredentials: true` on every request. A global 401 interceptor in `UserContext` clears the session automatically.
@@ -124,7 +124,6 @@ The VPS was reinstalled in Dec 2026; the old IP `31.207.37.95` and the old Nginx
 - CinetPay: whitelist `185.98.128.20`, enter production credentials in the admin UI
 - Brevo: authenticate `vivrimarket.net` (SPF/DKIM) and change `EMAIL_FROM` (still `noreply@vivrimarket.com`) — until then password-reset e-mails may not be delivered
 - SSH: change the root password; consider `PasswordAuthentication no` (key login works; fail2ban had banned 140 IPs by 2026-12-17)
-- Dependencies: `mongoose`/`mongodb` (2 critical advisories) are still installed but never connect in production — remove them with the legacy Mongo code paths (`models/`, `!isMysql()` branches)
 
 ## Key Business Rules
 
