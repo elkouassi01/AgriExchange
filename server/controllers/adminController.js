@@ -7,6 +7,7 @@ const { getMysqlPool } = require('../config/mysql');
 const auditLog = require('../repositories/mysqlAuditLogRepository');
 const { isWhatsAppReady } = require('../utils/whatsappClient');
 const { sendGeneric } = require('../utils/emailService');
+const { parseEmailList } = require('../utils/emailList');
 const tls = require('tls');
 
 // Vérifie le certificat SSL via une vraie poignée de main TLS vers le domaine
@@ -797,14 +798,15 @@ const getSystemStatus = async (req, res) => {
 
 const sendTestNotification = async (req, res) => {
   const admin = req.user;
-  // Priorité : email configuré en base, sinon email du compte connecté
-  let to = admin.email;
+  // Priorité : adresse(s) configurée(s) en base (plusieurs possibles), sinon email du compte connecté
+  let recipients = admin.email ? [admin.email] : [];
   try {
     const { get } = require('../repositories/mysqlAppSettingsRepository');
-    const configured = await get('admin_email');
-    if (configured) to = configured;
+    const configured = parseEmailList(await get('admin_email')).valid;
+    if (configured.length) recipients = configured;
   } catch { /* ignore si DB pas prête */ }
-  if (!to) return res.status(400).json({ message: 'Email admin introuvable' });
+  if (!recipients.length) return res.status(400).json({ message: 'Email admin introuvable' });
+  const to = recipients.join(', ');
 
   try {
     await sendGeneric(

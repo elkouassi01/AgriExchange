@@ -65,7 +65,7 @@ const GeneralTab = ({ status }) => {
     setSaving(true); setMsg('');
     try {
       await api.put('/admin/general-settings', { adminEmail });
-      setMsg('Email administrateur mis à jour.');
+      setMsg('Adresse(s) administrateur mise(s) à jour.');
       setTimeout(() => setMsg(''), 4000);
     } catch (e) {
       setMsg(e.response?.data?.message || 'Erreur.');
@@ -81,17 +81,20 @@ const GeneralTab = ({ status }) => {
       {/* Email admin */}
       <h3 className="set-section-title">Compte administrateur</h3>
       <p className="set-section-desc">
-        Cet email est utilisé pour les notifications système et les emails de test.
+        Ces adresses reçoivent les emails de test. Vous pouvez en mettre plusieurs, séparées par des virgules.
       </p>
-      <div className="pay-form" style={{ maxWidth: 420 }}>
+      <div className="pay-form" style={{ maxWidth: 520 }}>
         <div className="pay-field">
-          <label className="pay-label">Email administrateur</label>
+          <label className="pay-label" htmlFor="admin-emails">Email(s) administrateur</label>
           <input
+            id="admin-emails"
             className="pay-input"
-            type="email"
+            type="text"
+            inputMode="email"
+            autoComplete="off"
             value={adminEmail}
             onChange={e => setAdminEmail(e.target.value)}
-            placeholder="admin@vivrimarket.com"
+            placeholder="admin@vivrimarket.net, autre@exemple.com"
             disabled={!loaded}
           />
         </div>

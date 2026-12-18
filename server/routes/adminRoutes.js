@@ -218,6 +218,7 @@ router.post('/whatsapp/reconnect', async (req, res) => {
 
 // ── Paramètres paiement multi-providers ──────────────────────────────────────
 const appSettings     = require('../repositories/mysqlAppSettingsRepository');
+const { parseEmailList } = require('../utils/emailList');
 const providerRepo    = require('../repositories/mysqlPaymentProviderRepository');
 const paymentService  = require('../utils/paymentService');
 
@@ -332,7 +333,14 @@ router.get('/general-settings', async (req, res) => {
 router.put('/general-settings', async (req, res) => {
   try {
     const { adminEmail, platformName } = req.body;
-    if (adminEmail !== undefined)    await appSettings.set('admin_email',    adminEmail.trim());
+    if (adminEmail !== undefined) {
+      // Plusieurs adresses possibles (séparées par des virgules) : toutes reçoivent les e-mails de test
+      const { valid, invalid } = parseEmailList(adminEmail);
+      if (invalid.length) {
+        return res.status(400).json({ success: false, message: `Adresse(s) invalide(s) : ${invalid.join(', ')}` });
+      }
+      await appSettings.set('admin_email', valid.join(', '));
+    }
     if (platformName !== undefined)  await appSettings.set('platform_name',  platformName.trim());
     return res.json({ success: true, message: 'Paramètres généraux mis à jour.' });
   } catch (err) {
