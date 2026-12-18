@@ -117,7 +117,7 @@ The VPS was reinstalled in Dec 2026; the old IP `31.207.37.95` and the old Nginx
   - Account settings: SMTP login `aadff2001@smtp-brevo.com`, SMTP key `vivrimarket-serveur` in `SMTP_PASS` (**expires 2027-12-18**), `EMAIL_FROM=noreply@vivrimarket.net`.
   - Brevo only accepts SMTP from authorized IPs: `185.98.128.20` is authorized under Settings → Security → Authorized IPs. If the server IP changes, add it there or every send fails with `535 Authentication failed`.
   - `vivrimarket.net` is authenticated in Brevo: `brevo-code` TXT, DKIM CNAMEs `brevo1`/`brevo2._domainkey`, and GoDaddy's existing `_dmarc`.
-  - E-mail templates still say "AgriExchange".
+  - E-mails are branded "VivriMarket" (`SENDER_NAME` in `emailService.js`).
 - **Public URLs in `server/.env`**: `CLIENT_URL` and `SERVER_URL` are `https://vivrimarket.net` (used for CinetPay return/notify URLs); `CORS_ORIGIN` is a comma-separated list
 - **Admin account**: no public way to create one — register normally, then `UPDATE users SET role='admin' WHERE email=...` in MariaDB
 - **Network exposure** (since 2026-12-17):
