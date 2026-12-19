@@ -5,7 +5,7 @@ import { Eye, EyeOff, Gift } from 'lucide-react';
 import './InscriptionPage.css';
 import useCallingCodes from '../hooks/useCallingCodes';
 import { SERVER_BASE_URL, buildApiUrl } from '../config/api';
-import { PROMO_FIN_AGRICULTEUR } from '../config/constants';
+import { PROMO_FIN_AGRICULTEUR, TYPE_EXPLOITATION_OPTIONS } from '../config/constants';
 
 const FARMER_PLANS = {
   BLEU: {
@@ -54,16 +54,6 @@ const FARMER_PLANS = {
 // Les consommateurs n'ont plus de formule payante (paiement à l'unité, cf. productPayments.js).
 const FARMER_AMOUNTS = { BLEU: 500, GOLD: 1500, PLATINUM: 3000 };
 
-const TYPE_EXPLOITATION_OPTIONS = [
-  { value: '', label: "Sélectionnez un type d'exploitation" },
-  { value: 'cultures vivrières', label: 'Cultures vivrières (igname, manioc, maïs…)' },
-  { value: 'maraîchage', label: 'Maraîchage (légumes, tomates, piments…)' },
-  { value: 'cultures de rente', label: 'Cultures de rente (cacao, café, coton…)' },
-  { value: 'élevage', label: 'Élevage (bovins, ovins, volaille…)' },
-  { value: 'arboriculture', label: 'Arboriculture fruitière (mangue, anacarde…)' },
-  { value: 'pisciculture', label: 'Pisciculture / Aquaculture' },
-  { value: 'mixte', label: 'Exploitation mixte (plusieurs activités)' },
-];
 
 const InscriptionPage = () => {
   const location = useLocation();
@@ -481,6 +471,7 @@ const InscriptionPage = () => {
                 onChange={handleChange}
                 className={errors.typeExploitation ? 'error' : ''}
               >
+                <option value="">Sélectionnez un type d'exploitation</option>
                 {TYPE_EXPLOITATION_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
                 ))}

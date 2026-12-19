@@ -7,6 +7,7 @@ const { protect } = require('../middlewares/auth');
 const notificationService = require('../utils/notificationService');
 const { sendOtpSafely, registrationMessage, resendMessage, resetMessage } = require('../utils/otpDelivery');
 const { normalizePhone } = require('../utils/contactRules');
+const { profileUpdateError } = require('../utils/profileErrors');
 const mysqlUserRepository = require('../repositories/mysqlUserRepository');
 const { sanitizeUser } = require('../utils/authHelpers');
 const { isValidPassword, PASSWORD_TOO_SHORT_MESSAGE } = require('../utils/passwordPolicy');
@@ -283,8 +284,9 @@ router.put('/profil', protect, async (req, res) => {
     const updated = await mysqlUserRepository.findUserById(userId);
     return res.json({ success: true, utilisateur: sanitizeUser(updated) });
   } catch (error) {
-    console.error('[Profil PUT]', error);
-    return res.status(500).json({ message: 'Erreur lors de la mise à jour du profil' });
+    const { status, message } = profileUpdateError(error);
+    if (status === 500) console.error('[Profil PUT]', error);
+    return res.status(status).json({ message });
   }
 });
 

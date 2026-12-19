@@ -3,11 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import './ProfilUtilisateur.css';
 import { useUser } from '../contexts/UserContext';
 import api from '../services/axiosConfig';
+import { TYPE_EXPLOITATION_OPTIONS } from '../config/constants';
 
-const TYPE_EXPLOITATION_OPTIONS = [
-  'Maraîchage', 'Arboriculture', 'Élevage bovin', 'Élevage ovin',
-  'Élevage porcin', 'Aviculture', 'Agriculture mixte', 'Autre',
-];
+// Valeur déjà enregistrée mais absente de la liste (ancienne saisie) : on la propose aussi,
+// pour l'afficher et ne pas l'effacer à l'enregistrement.
+const exploitationOptions = (current) =>
+  current && !TYPE_EXPLOITATION_OPTIONS.some((o) => o.value === current)
+    ? [...TYPE_EXPLOITATION_OPTIONS, { value: current, label: current }]
+    : TYPE_EXPLOITATION_OPTIONS;
 
 const ProfilUtilisateur = () => {
   const { user, refreshUserData } = useUser();
@@ -277,8 +280,8 @@ const ProfilUtilisateur = () => {
                     className="profil-input"
                   >
                     <option value="">— Sélectionner —</option>
-                    {TYPE_EXPLOITATION_OPTIONS.map(o => (
-                      <option key={o} value={o}>{o}</option>
+                    {exploitationOptions(formData.typeExploitation).map(o => (
+                      <option key={o.value} value={o.value}>{o.label}</option>
                     ))}
                   </select>
                 </div>
