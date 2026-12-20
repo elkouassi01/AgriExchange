@@ -65,24 +65,6 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="hp-journey" aria-labelledby="hp-journey-title">
-        <h2 id="hp-journey-title">Du champ au panier</h2>
-        <div className="hp-journey__grid">
-          <figure className="hp-photo hp-photo--tall">
-            <div className="hp-photo__frame"><img src={plantationImg} alt="Allée d'une plantation de bananiers plantains" loading="lazy" decoding="async" /></div>
-            <figcaption><span>01</span> La récolte</figcaption>
-          </figure>
-          <figure className="hp-photo">
-            <div className="hp-photo__frame"><img src={ignamesImg} alt="Ignames chargées dans une brouette sur un marché" loading="lazy" decoding="async" /></div>
-            <figcaption><span>02</span> Le marché</figcaption>
-          </figure>
-          <figure className="hp-photo">
-            <div className="hp-photo__frame"><img src={panierImg} alt="Panier tressé rempli de légumes frais" loading="lazy" decoding="async" /></div>
-            <figcaption><span>03</span> Le panier</figcaption>
-          </figure>
-        </div>
-      </section>
-
       <section className="hp-featured">
         <h2>Denrées à la une</h2>
         {loading ? (
@@ -108,6 +90,24 @@ function HomePage() {
         )}
         <Link to="/produits" className="hp-cta">Voir toutes les denrées</Link>
         <p className="hp-cta-subtext">Découvrez notre large catalogue et trouvez vos aliments préférés.</p>
+      </section>
+
+      <section className="hp-journey" aria-labelledby="hp-journey-title">
+        <h2 id="hp-journey-title">Du champ au panier</h2>
+        <div className="hp-journey__grid">
+          <figure className="hp-photo hp-photo--tall">
+            <div className="hp-photo__frame"><img src={plantationImg} alt="Allée d'une plantation de bananiers plantains" loading="lazy" decoding="async" /></div>
+            <figcaption><span>01</span> La récolte</figcaption>
+          </figure>
+          <figure className="hp-photo">
+            <div className="hp-photo__frame"><img src={ignamesImg} alt="Ignames chargées dans une brouette sur un marché" loading="lazy" decoding="async" /></div>
+            <figcaption><span>02</span> Le marché</figcaption>
+          </figure>
+          <figure className="hp-photo">
+            <div className="hp-photo__frame"><img src={panierImg} alt="Panier tressé rempli de légumes frais" loading="lazy" decoding="async" /></div>
+            <figcaption><span>03</span> Le panier</figcaption>
+          </figure>
+        </div>
       </section>
 
       <section className="hp-notice">
