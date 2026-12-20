@@ -23,7 +23,9 @@ function SponsoredCard({ product, onClick }) {
           className="sp-card__img"
           onError={() => setImgSrc(DEFAULT_PRODUCT_IMAGE)}
         />
-        <span className="sp-card__badge">Sponsorisé</span>
+        {(product.isFeatured || product.isPaidSponsor) && (
+          <span className="sp-card__badge">Sponsorisé</span>
+        )}
       </div>
       <div className="sp-card__body">
         <p className="sp-card__nom">{product.nom}</p>

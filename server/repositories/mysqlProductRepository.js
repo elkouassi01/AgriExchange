@@ -427,6 +427,7 @@ const getRecentApprovedProducts = async (limit = 8) => {
   const [rows] = await pool.query(
     `${baseSelect}
      WHERE p.stock > 0
+       AND COALESCE(p.moderation_status, 'approved') = 'approved'
      ORDER BY p.created_at DESC
      LIMIT ?`,
     [limit],
