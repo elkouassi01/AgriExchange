@@ -20,6 +20,12 @@ test('e-mail déjà utilisé par un autre compte : 409 avec un message clair', (
   });
 });
 
+test('message générique personnalisable (admin), doublon toujours explicite', () => {
+  const ADMIN_MSG = "Échec de mise à jour de l'utilisateur";
+  assert.deepEqual(profileUpdateError(new Error('x'), ADMIN_MSG), { status: 500, message: ADMIN_MSG });
+  assert.equal(profileUpdateError(dup('uq_users_contact'), ADMIN_MSG).status, 409);
+});
+
 test('autre erreur : 500 générique, inchangé', () => {
   assert.deepEqual(profileUpdateError(new Error('connexion perdue')), {
     status: 500,

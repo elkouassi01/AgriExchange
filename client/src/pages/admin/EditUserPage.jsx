@@ -2,17 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff, KeyRound, Mail, MapPin, Phone, Save, ShieldCheck, Sprout, ToggleLeft, User } from 'lucide-react';
 import { getUserById, updateUserInfo, changeUserRole, resetUserPassword } from '../../services/adminService';
+import { TYPE_EXPLOITATION_OPTIONS as SHARED_TYPE_EXPLOITATION_OPTIONS } from '../../config/constants';
 import './EditUserPage.css';
 
+// Liste partagée avec l'inscription et la fiche profil (constants.js), précédée du choix vide
 const TYPE_EXPLOITATION_OPTIONS = [
   { value: '', label: "Sélectionnez un type d'exploitation" },
-  { value: 'cultures vivrières', label: 'Cultures vivrières (igname, manioc, maïs…)' },
-  { value: 'maraîchage', label: 'Maraîchage (légumes, tomates, piments…)' },
-  { value: 'cultures de rente', label: 'Cultures de rente (cacao, café, coton…)' },
-  { value: 'élevage', label: 'Élevage (bovins, ovins, volaille…)' },
-  { value: 'arboriculture', label: 'Arboriculture fruitière (mangue, anacarde…)' },
-  { value: 'pisciculture', label: 'Pisciculture / Aquaculture' },
-  { value: 'mixte', label: 'Exploitation mixte (plusieurs activités)' },
+  ...SHARED_TYPE_EXPLOITATION_OPTIONS,
 ];
 
 const ROLE_LABELS = { agriculteur: 'Agriculteur', consommateur: 'Acheteur', admin: 'Administrateur' };

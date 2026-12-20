@@ -8,6 +8,7 @@ const auditLog = require('../repositories/mysqlAuditLogRepository');
 const { isWhatsAppReady } = require('../utils/whatsappClient');
 const { sendGeneric } = require('../utils/emailService');
 const { parseEmailList } = require('../utils/emailList');
+const { profileUpdateError } = require('../utils/profileErrors');
 const tls = require('tls');
 
 // Vérifie le certificat SSL via une vraie poignée de main TLS vers le domaine
@@ -315,8 +316,10 @@ const updateUser = async (req, res) => {
     const user = await mysqlUserRepository.findUserById(id);
     res.json(sanitizeUser(user));
   } catch (error) {
-    console.error('Update user error:', error);
-    res.status(500).json({ code: 'USER_UPDATE_ERROR', message: "Échec de mise à jour de l'utilisateur" });
+    // Numéro ou e-mail déjà pris par un autre compte → 409 explicite
+    const { status, message } = profileUpdateError(error, "Échec de mise à jour de l'utilisateur");
+    if (status === 500) console.error('Update user error:', error);
+    res.status(status).json({ code: status === 409 ? 'USER_DUPLICATE' : 'USER_UPDATE_ERROR', message });
   }
 };
 
