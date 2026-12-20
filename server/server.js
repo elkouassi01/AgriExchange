@@ -49,6 +49,7 @@ const mapRoutes = require('./routes/mapRoutes');
 const countriesRoutes = require('./routes/countries');
 const notificationsRoutes = require('./routes/notifications');
 const { startBackgroundJobs } = require('./utils/startupJobs');
+const { checkDatabase, checkWhatsApp } = require('./utils/healthChecks');
 
 const app = express();
 const httpServer = http.createServer(app);
@@ -204,6 +205,24 @@ app.get('/api/v1/health', (req, res) => {
     corsOrigins: getCorsOrigins(),
     domain: 'vivrimarket.com',
   });
+});
+
+// Contrôles réels pour la surveillance externe (UptimeRobot) : 200 si OK, 503 sinon
+app.get('/api/v1/health/db', async (req, res) => {
+  const { httpStatus, body } = await checkDatabase({
+    ping: () => require('./config/mysql').getMysqlPool().query('SELECT 1'),
+  });
+  res.status(httpStatus).json(body);
+});
+
+app.get('/api/v1/health/whatsapp', (req, res) => {
+  const whatsapp = require('./utils/whatsappClient');
+  const { httpStatus, body } = checkWhatsApp({
+    enabled: process.env.WHATSAPP_ENABLED !== 'false',
+    ready: whatsapp.isWhatsAppReady(),
+    qr: whatsapp.hasPendingQr(),
+  });
+  res.status(httpStatus).json(body);
 });
 
 app.get('/api/v1/cors-test', (req, res) => {
